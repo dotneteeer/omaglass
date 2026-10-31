@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Icon files, current icon theme first (find -L: MacTahoe variants are symlink trees),
+# then every other theme. Consumers keep the first hit per name.
+t=$(gsettings get org.gnome.desktop.interface icon-theme | tr -d "'")
+dirs="$HOME/.local/share/icons/$t /usr/share/icons/$t $HOME/.icons $HOME/.local/share/icons"
+IFS=":"; for d in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do dirs="$dirs $d/icons"; done; unset IFS
+{
+# Uniform squircle tiles for third-party icons MacTahoe lacks (generated, see CHANGES-polish.md)
+find "$HOME/.local/share/icons/polish-tiles" -name "*.png" 2>/dev/null
+for ext in svg png; do
+  for base in $dirs; do
+    [[ -d $base ]] && find -L "$base" \( -path "*/apps/*" -o -path "*/devices/*" -o -path "*/mimes/scalable/*" -o -path "*/places/scalable/*" \) -not -path "*symbolic*" -not -path "*@2x*" -name "*.$ext" 2>/dev/null
+  done
+  find /usr/share/pixmaps -maxdepth 1 -name "*.$ext" 2>/dev/null
+done
+} | awk -F/ '{ n = $NF; sub(/\.(svg|png)$/, "", n); if (!seen[n]++) print }' # first hit per name only

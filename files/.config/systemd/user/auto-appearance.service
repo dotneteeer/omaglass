@@ -1,0 +1,6 @@
+[Unit]
+Description=Switch light/dark theme at sunrise/sunset
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/omarchy/polish-bin/auto-appearance

@@ -1,0 +1,15 @@
+[Unit]
+Description=Punto Switcher for Hyprland (automatic keyboard layout correction)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/punto daemon
+Restart=on-failure
+RestartSec=3
+# It needs next to nothing; keep it that way.
+MemoryMax=32M
+TasksMax=8
+
+[Install]
+WantedBy=graphical-session.target

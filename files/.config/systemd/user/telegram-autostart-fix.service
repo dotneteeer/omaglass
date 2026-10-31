@@ -1,0 +1,5 @@
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/sh -c 'f=%h/.config/autostart/org.telegram.desktop.desktop; grep -q "^Exec=Telegram " "$f" && sed -i "/^Exec=Telegram /s|^Exec=|Exec=env WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 QT_QPA_PLATFORM=xcb |" "$f"; true'
+[Install]
+WantedBy=default.target

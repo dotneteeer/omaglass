@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "user.shot-preview",
+  "name": "Screenshot preview",
+  "version": "1.0.0",
+  "description": "macOS-style floating screenshot thumbnail: click to edit, drag to drop into apps.",
+  "kinds": [
+    "panel"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "panel": "ShotPreview.qml"
+  }
+}

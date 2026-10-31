@@ -1,0 +1,45 @@
+#!/bin/bash
+# Spotlight-style preview data for user.menu (polish-32). Prints:
+#   line 1: kind (image|markdown|plain|code|folder|none)   line 2: size<TAB>mtime   line 3: mime
+#   then: image path (image), file text (markdown/plain/code), or entries (folder).
+# PDF/office pages and video frames are rendered once and cached as PNG in $XDG_RUNTIME_DIR/menu-preview.
+f=$1
+[[ -e $f ]] || exit 1
+mime=$(file --mime-type -b -- "$f")
+cache=${XDG_RUNTIME_DIR:-/tmp}/menu-preview
+if [[ -d $f ]]; then
+  echo folder; printf '%s\t%s\n%s\n' "$(find -- "$f" -mindepth 1 -maxdepth 1 -not -name '.*' | wc -l)" "$(stat -c %Y -- "$f")" "$mime"
+  ls -p --group-directories-first -- "$f" | head -40
+  exit
+fi
+printf -v meta '%s\t%s\n%s' "$(stat -c %s -- "$f")" "$(stat -c %Y -- "$f")" "$mime"
+pdf_page() { pdftoppm -png -f 1 -l 1 -singlefile -scale-to 900 -- "$1" "${2%.png}"; }
+office_page() {
+  # Own LibreOffice profile: a running LibreOffice window would otherwise swallow the conversion.
+  local tmp; tmp=$(mktemp -d)
+  timeout 30 soffice -env:UserInstallation=file://$cache/lo-profile --headless --convert-to pdf --outdir "$tmp" "$1" &&
+    pdf_page "$tmp"/*.pdf "$2"
+  rm -rf "$tmp"
+}
+thumb() {
+  mkdir -p "$cache"
+  local t=$cache/$(printf '%s' "$f$(stat -c %Y -- "$f")" | md5sum | cut -c1-16).png
+  [[ -s $t ]] || "$@" "$f" "$t" >/dev/null 2>&1
+  [[ -s $t ]] && { echo image; echo "$meta"; echo "$t"; } || { echo none; echo "$meta"; }
+}
+case ${f,,} in
+  *.md|*.markdown) echo markdown; echo "$meta"; head -c 30000 -- "$f"; exit ;;
+  # By extension too: `file` reports some Office files as plain application/zip.
+  *.doc|*.docx|*.xls|*.xlsx|*.ppt|*.pptx|*.odt|*.ods|*.odp|*.rtf) thumb office_page; exit ;;
+esac
+case $mime in
+  image/*) echo image; echo "$meta"; echo "$f" ;;
+  application/pdf) thumb pdf_page ;;
+  video/*) thumb ffmpegthumbnailer -s 900 -i ;;
+  application/msword|application/vnd.ms-*|application/vnd.openxmlformats-officedocument.*|application/vnd.oasis.opendocument.*|application/rtf|text/rtf)
+    thumb office_page ;;
+  text/plain) echo plain; echo "$meta"; head -c 8000 -- "$f" ;;
+  text/*|application/json|application/xml|application/javascript|application/x-shellscript|inode/x-empty)
+    echo code; echo "$meta"; head -c 6000 -- "$f" | head -n 80 ;;
+  *) echo none; echo "$meta" ;;
+esac

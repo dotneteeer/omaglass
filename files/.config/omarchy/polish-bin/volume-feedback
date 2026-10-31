@@ -1,0 +1,9 @@
+#!/bin/bash
+# Volume keys with a tick at the new system level (stream at 100%, so it is exactly as loud as the sink; polish-19/23). Throttled so a held key does not rattle.
+omarchy-audio-output-volume "$@" || exit
+[[ $1 == mute-toggle ]] && [[ $(pactl get-sink-mute @DEFAULT_SINK@) == *yes ]] && exit 0
+stamp=${XDG_RUNTIME_DIR:-/tmp}/volume-feedback.stamp
+now=$(date +%s%3N); last=$(cat "$stamp" 2>/dev/null || echo 0)
+(( now - last < 150 )) && exit 0
+echo "$now" > "$stamp"
+pw-play --volume 1.0 /usr/share/sounds/ocean/stereo/audio-volume-change.oga &

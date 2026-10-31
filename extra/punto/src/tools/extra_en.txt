@@ -1,0 +1,19 @@
+# Words merged into the English dictionary at build time (tech vocabulary the
+# subtitle-based frequency list lacks). One per line, letters and ' only.
+http https www url uri html css scss js ts jsx tsx json yaml yml toml xml csv tsv pdf png jpg jpeg gif svg webp mp3 mp4 mkv wav flac
+api sdk cli tui gui ide ui ux os vm vms cpu gpu ram vram ssd hdd nvme usb hdmi wifi lan wan vpn dns dhcp ssh ssl tls tcp udp ip ipv
+src dst tmp dev prod env config conf cfg init sys proc etc usr var opt lib bin sbin boot efi uefi bios grub
+git github gitlab gitea repo repos commit commits rebase merge diff diffs stash fork forks pr prs ci cd
+linux arch omarchy hyprland hyprctl hyprlock hypridle hyprpaper wayland xorg xwayland waybar walker mako swaync rofi wofi
+systemd systemctl journalctl udev udevadm dbus pipewire wireplumber pulseaudio alsa bluez bluetoothctl nmcli iwctl
+pacman yay paru makepkg pkgbuild aur flatpak snap apt dnf brew npm npx pnpm yarn bun deno node nodejs pip pipx uv venv conda cargo rustc rustup go golang gcc clang llvm cmake make ninja meson
+bash zsh fish sh tmux zellij nvim vim neovim emacs nano vscode vscodium zed cursor jetbrains idea pycharm
+grep rg ripgrep sed awk curl wget jq yq fzf fd bat eza exa ls cd mkdir rmdir rm cp mv ln chmod chown sudo doas su tar gzip zip unzip xz zstd rsync scp
+htop btop top ps kill pkill killall df du free lsblk lsusb lspci mount umount fstab fdisk parted mkfs btrfs ext4 zfs luks
+docker podman kubectl kubernetes k8s helm nginx apache caddy redis postgres postgresql mysql mariadb sqlite mongodb
+python java kotlin swift ruby php perl lua rust haskell elixir erlang scala dart flutter csharp cpp
+react vue svelte angular nextjs nuxt vite webpack tailwind bootstrap jquery django flask fastapi rails laravel spring express
+claude anthropic openai chatgpt gpt llm llms ai mcp copilot gemini ollama
+async await const var let func fn def struct enum impl println printf malloc nullptr bool int str dict tuple len argv argc stdin stdout stderr
+todo fixme wip lgtm tldr afaik imho imo btw brb lol lmao omg wtf idk thx pls plz np ty asap fyi eta
+ffmpeg mpv vlc obs gimp inkscape blender kdenlive steam proton wine lutris discord telegram slack zoom spotify firefox chromium brave

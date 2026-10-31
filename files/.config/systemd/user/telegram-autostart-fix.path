@@ -1,0 +1,4 @@
+[Path]
+PathChanged=%h/.config/autostart/org.telegram.desktop.desktop
+[Install]
+WantedBy=default.target

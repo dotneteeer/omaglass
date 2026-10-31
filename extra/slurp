@@ -1,0 +1,6 @@
+#!/bin/sh
+# macOS-style selection for Omarchy screenshots: blue translucent fill, light dim outside, no outline.
+# slurp can't round corners, and a square outline clashes with rounded windows. Omarchy's smart mode
+# highlights windows and drags with the same slurp call, so the outline is off in every mode.
+# Defaults go first so explicit flags from callers still win.
+exec /usr/bin/slurp -b '#0000002e' -c '#00000000' -s '#0a84ff26' -B '#00000000' -w 2 "$@"

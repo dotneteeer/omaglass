@@ -1,0 +1,91 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import qs.Commons
+import qs.Ui
+
+BarWidget {
+  id: root
+  moduleName: "omarchy.active-window"
+
+
+  readonly property var toplevel: ToplevelManager.activeToplevel
+  readonly property string fullTitle: toplevel ? (toplevel.title || toplevel.appId || "") : ""
+  // App name from the .desktop entry (e.g. "Google Chrome"), falls back to window title.
+  // PWA windows have appId "chrome-<host>_<path with / as _>-<profile>"; match the launcher by its URL.
+  function pwaEntry(appId) {
+    const m = /^chrome-(.+?)-[^-]+$/.exec(appId)
+    if (!m) return null
+    let hostOnly = null
+    for (const e of DesktopEntries.applications.values) {
+      const u = /omarchy-launch-webapp\s+"?https?:\/\/([^\/"\s?#]+)([^"\s?#]*)/.exec(e.execString || "")
+      if (!u) continue
+      const key = u[1] + "_" + (u[2] || "/").replace(/\//g, "_")
+      if (key === m[1]) return e
+      if (!hostOnly && m[1].startsWith(u[1] + "_")) hostOnly = e
+    }
+    return hostOnly
+  }
+  readonly property var desktopEntry: toplevel && toplevel.appId ? (pwaEntry(toplevel.appId) || DesktopEntries.heuristicLookup(toplevel.appId)) : null
+  readonly property var nameOverrides: ({ "org.omarchy.agent": "Claude Code" })
+  // Never show the window title: .desktop name, else override, else capitalised last appId segment.
+  readonly property string title: {
+    if (!toplevel) return ""
+    if (desktopEntry && desktopEntry.name) return desktopEntry.name
+    const id = toplevel.appId || ""
+    if (nameOverrides[id]) return nameOverrides[id]
+    const last = id.split(".").pop()
+    return last ? last.charAt(0).toUpperCase() + last.slice(1) : fullTitle
+  }
+  readonly property int maxLabelWidth: Number(setting("maxWidth", 280))
+
+  visible: title !== "" && !vertical
+  implicitWidth: visible ? Math.min(maxLabelWidth, labelText.implicitWidth) + Style.spacing.controlPaddingX * 2 : 0
+  implicitHeight: barSize
+
+  Behavior on implicitWidth {
+    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+  }
+
+  Item {
+    anchors.fill: parent
+    anchors.leftMargin: Style.space(8)
+    anchors.rightMargin: Style.space(8)
+    clip: true
+
+    Text {
+      id: labelText
+      textFormat: Text.PlainText
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      width: parent.width
+      text: root.title
+      color: root.bar ? root.bar.barForeground : Color.foreground
+      font.family: root.bar ? root.bar.fontFamily : Style.font.family
+      font.pixelSize: Style.font.body
+      font.weight: Font.Bold
+      elide: Text.ElideRight
+      opacity: 0.85
+    }
+  }
+
+  MouseArea {
+    anchors.fill: parent
+    hoverEnabled: true
+    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+    cursorShape: Qt.PointingHandCursor
+
+    onClicked: function(mouse) {
+      if (!root.toplevel) return
+      if (mouse.button === Qt.MiddleButton) {
+        root.toplevel.close()
+      } else if (mouse.button === Qt.RightButton) {
+        root.toplevel.close()
+      } else {
+        root.toplevel.activate()
+      }
+    }
+    onEntered: if (root.bar) root.bar.showTooltip(root, root.fullTitle)
+    onExited: if (root.bar) root.bar.hideTooltip(root)
+  }
+}

@@ -1,0 +1,10 @@
+#!/bin/bash
+# Screenshot → file + clipboard, shutter sound, macOS-style floating thumbnail (user.shot-preview).
+# Falls back to Omarchy's notification if the shell plugin doesn't answer (polish-19, polish-31).
+out=$(omarchy-capture-screenshot "${1:-smart}" save)
+[[ -n $out && -f $out ]] || exit 0
+wl-copy --type image/png <"$out"
+pw-play --volume 0.25 /usr/share/sounds/ocean/stereo/completion-success.oga &
+omarchy-shell shot-preview show "$out" >/dev/null 2>&1 ||
+  omarchy-notification-send "Screenshot saved to clipboard and file" "Click to edit" --image "$out" --exec tensaku-edit "$out"
+echo "$out"

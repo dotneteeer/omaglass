@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+# macOS "Appearance: Auto": switch a theme to its light pair at sunrise and its dark pair at sunset
+# (polish-31). Acts only when day/night flips, so a manual theme change sticks until the next flip.
+# Location = weather widget's coordinates. Run by ~/.config/systemd/user/auto-appearance.timer.
+import json, math, os, subprocess, sys, time
+
+PAIRS = {  # light: dark
+    "firewatch": "firewatch-night",
+    "tahoe-light": "tahoe",
+    "catppuccin-latte": "catppuccin-mocha",
+    "tokyo-day": "tokyo-night",
+}
+STATE = os.path.expanduser("~/.local/state/omarchy")
+
+
+def sun_times(lat, lon, now):
+    """Sunrise/sunset (unix time) for the solar day around `now` — standard sunrise equation."""
+    # Julian days start at noon UTC, so ceil() of the current date jumps to tomorrow's sun from
+    # 12:00 UTC on: take the day whose solar noon is nearest to now.
+    d = now / 86400 + 2440587.5 - 2451545.0 + 0.0008
+    return min((_sun_times(lat, lon, n) for n in (math.floor(d), math.ceil(d), math.ceil(d) + 1)),
+               key=lambda rs: abs((rs[0] + rs[1]) / 2 - now))
+
+
+def _sun_times(lat, lon, n):
+    r = math.radians
+    j = n - lon / 360
+    m = (357.5291 + 0.98560028 * j) % 360
+    c = 1.9148 * math.sin(r(m)) + 0.02 * math.sin(r(2 * m)) + 0.0003 * math.sin(r(3 * m))
+    lam = (m + c + 180 + 102.9372) % 360
+    transit = 2451545.0 + j + 0.0053 * math.sin(r(m)) - 0.0069 * math.sin(r(2 * lam))
+    dec = math.asin(math.sin(r(lam)) * math.sin(r(23.4397)))
+    cos_w = (math.sin(r(-0.833)) - math.sin(r(lat)) * math.sin(dec)) / (math.cos(r(lat)) * math.cos(dec))
+    w = math.degrees(math.acos(max(-1, min(1, cos_w))))
+    to_unix = lambda jd: (jd - 2440587.5) * 86400
+    return to_unix(transit - w / 360), to_unix(transit + w / 360)
+
+
+try:  # no location until the weather widget has one
+    loc = json.load(open(f"{STATE}/settings/weather.json"))
+except (OSError, ValueError):
+    sys.exit()
+now = time.time()
+rise, sset = sun_times(loc["latitude"], loc["longitude"], now)
+period = "day" if rise <= now < sset else "night"
+
+if "--print" in sys.argv:
+    print(period, time.strftime("rise %H:%M", time.localtime(rise)), time.strftime("set %H:%M", time.localtime(sset)))
+    sys.exit()
+
+last_file = f"{STATE}/auto-appearance"
+last = open(last_file).read().strip() if os.path.exists(last_file) else ""
+if period == last:
+    sys.exit()
+open(last_file, "w").write(period + "\n")
+
+theme = open(f"{STATE}/current/theme.name").read().strip()
+for light, dark in PAIRS.items():
+    if theme in (light, dark):
+        want = light if period == "day" else dark
+        if theme != want:
+            subprocess.run(["omarchy-theme-set", want])
+        break

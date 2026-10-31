@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.telegram.desktop
+Exec=/usr/bin/env WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 QT_QPA_PLATFORM=xcb /usr/bin/Telegram

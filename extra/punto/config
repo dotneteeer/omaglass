@@ -1,0 +1,35 @@
+# Punto config — copy to ~/.config/punto/config, then: punto reload
+
+# Fix words typed in the wrong layout automatically.
+auto_switch = yes
+# Switch mid-word after a few "impossible" letters (re-checked at Space).
+early_switch = yes
+early_min = 3
+
+# Detector sensitivity (trigram margin, 1/8 bit). Higher = fewer switches.
+margin = 16
+early_margin = 16
+
+# "ПРивет" -> "Привет"
+fix_two_caps = yes
+
+# Desktop notification on toggle / errors.
+notify = yes
+
+# Delay between synthetic key events. Raise to 1000+ if an app drops keys.
+key_delay_us = 300
+
+# Window classes (substring, case-insensitive) where auto-switch is off.
+# Listing any here replaces the defaults (keepassxc, 1password, bitwarden).
+#exclude = keepassxc
+#exclude = 1password
+#exclude = bitwarden
+#exclude = steam_app
+exclude = keepassxc
+exclude = 1password
+exclude = bitwarden
+exclude = rider
+
+# Abbreviation expansion on Space (matched exactly, in the layout typed).
+#replace = omw => on my way
+#replace = спс => спасибо

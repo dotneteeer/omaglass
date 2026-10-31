@@ -1,0 +1,3 @@
+punto
+*.o
+tests/test_detect
