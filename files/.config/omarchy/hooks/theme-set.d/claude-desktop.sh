@@ -30,6 +30,10 @@ red, green = g("red", "c0392b"), g("green", "2e7d32")
 warn = g("orange", g("yellow", "b26a00"))
 bgs = [g("lighter_background", bg), bg, g("dark_background", mix(bg, fg, .04)),
        g("darker_background", mix(bg, fg, .08)), mix(bg, fg, .14), mix(bg, fg, .2)]
+# Stock dark mode ends the scale at black (bg-400/500 = 0 0% 0%, e.g. the selected chat row);
+# mixing toward fg made those rows a light band.
+if re.search(r'^mode\s*=\s*"dark"', open(sys.argv[1]).read(), re.M):
+    bgs[4] = bgs[5] = mix(bgs[3], "000000", .5)
 txt = [g("bright_foreground", fg), fg, g("light_foreground", fg), g("light_foreground", fg),
        g("dark_foreground", g("muted", fg)), g("muted", g("dark_foreground", fg))]
 v = {}
@@ -59,6 +63,13 @@ v.update({"--claude-accent-clay": "#" + clay, "--claude-foreground-color": "#" +
 # The engine paints the composer chin (--cds-page-bg/--cds-surface-0) with bg-200, the
 # sidebar tone; on a tinted palette that shows as a band under the chat input.
 v["customCss"] = (":root,.cds-root,.epitaxy-root,[data-mode=dark],[data-mode=light]"
-                  "{--cds-page-bg:hsl(var(--bg-100))!important;--cds-surface-0:hsl(var(--bg-100))!important}")
+                  "{--cds-page-bg:hsl(var(--bg-100))!important;--cds-surface-0:hsl(var(--bg-100))!important}"
+# claude-desktop-extra's custom-theme base CSS glows every hovered button (chat rows too) and
+# rims dialogs/menus with --accent-brand, which stays clay here. :not(#_) outranks its selectors.
+                  "[data-mode=dark] button:not([disabled]):not(#_):hover,.darkTheme button:not([disabled]):not(#_):hover{box-shadow:none!important}"
+                  "[data-mode=dark] :is([role=dialog],[role=menu],[role=listbox]):not(#_),.darkTheme :is([role=dialog],[role=menu],[role=listbox]):not(#_)"
+                  "{box-shadow:0 0 0 1px hsl(var(--text-500) / 0.25),0 8px 24px rgba(0,0,0,0.4)!important}"
+                  "::-webkit-scrollbar-thumb{background:hsl(var(--text-500) / 0.4)!important}"
+                  "::-webkit-scrollbar-thumb:hover{background:hsl(var(--text-500) / 0.6)!important}")
 json.dump(v, sys.stdout, indent=1)
 PY

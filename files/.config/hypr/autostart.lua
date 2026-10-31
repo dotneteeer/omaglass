@@ -10,3 +10,7 @@ o.exec_on_start("nice -n 19 ionice -c3 cat /opt/google/chrome/chrome /usr/lib/ch
 
 -- Seafile tray applet (starts its own daemon, no window).
 o.exec_on_start("seafile-applet")
+
+-- macOS-style popovers: bar panels close when a window opens, focus/workspace changes
+-- or the launcher appears (polish-34).
+o.exec_on_start("omarchy-popover-dismiss")

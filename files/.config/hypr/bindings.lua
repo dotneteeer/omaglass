@@ -193,3 +193,7 @@ for _, event in ipairs({ "layer.opened", "layer.closed" }) do
     if not ok then capture_log(err) end
   end)
 end
+
+-- Super+Space over Super+K opens the menu instead of only closing Super+K (polish-35).
+hl.unbind("SUPER + SPACE")
+o.bind("SUPER + SPACE", "Omarchy menu", "omarchy-menu-space")

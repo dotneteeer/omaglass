@@ -48,8 +48,9 @@ hg.preset("liquid", {
   bevel_size = 4,
   bevel_tint = 0.3,
   bevel_shadow = 0.25,
-  dark = { tint_color = 0x1c1c1e33, brightness = 1.0, saturation = 1.15, vibrancy = 0.2 },
-  light = { tint_color = 0xffffff33, brightness = 1.08, saturation = 1.2, vibrancy = 0.15 },
+  dark = { tint_color = 0x1c1c1e8c, brightness = 0.9, saturation = 1.15, vibrancy = 0.2 },
+  -- tints ~55%: at 20% light text sat on white windows unreadable (polish-33)
+  light = { tint_color = 0xf5f5f78c, brightness = 1.08, saturation = 1.2, vibrancy = 0.15 },
 })
 -- The thin bar: no lens rim (it would just bend the bar's own edge), only light glass.
 hg.preset("liquid_bar", { inherits = "liquid", edge_height = 0, edge_thickness_px = 6, refraction_strength = 0.3 })

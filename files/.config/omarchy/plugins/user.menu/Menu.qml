@@ -925,7 +925,12 @@ Item {
     filterText = ""
   }
 
+  // Super+Space checks this: over a dmenu (Super+K) it switches to the menu, not closes.
+  function menuState() { return root.opened ? root.mode : "closed" }
+
   function openExistingMenu(initialMenu) {
+    // Replacing a dmenu (Super+K) must answer its caller, or that script waits forever.
+    if (root.dmenuActive && root.requestActive) root.finishRequest(null)
     root.snapHighlight()
     requestSerial += 1
     mode = "menu"
@@ -1351,9 +1356,19 @@ Item {
     Connections {
       target: root
       function onOpenedChanged() {
-        if (root.opened) { fadeOut.stop(); panel.shown = 1 } else fadeOut.start()
+        if (root.opened) {
+          fadeOut.stop(); panel.shown = 1
+          settleTimer.restart()
+          // Super+Space and Super+K share this window: a reopen must take the new size at
+          // once, not morph from the previous menu's card (polish-35).
+          panel.cardTop = -1; panel.maxRowsHeight = -1; panel.settled = false
+        } else { fadeOut.start(); panel.settled = false }
       }
     }
+    // False from a fresh open until the card has its first size; a menu opened over an
+    // open one (Super+K over Super+Space) keeps true, so that switch still morphs.
+    property bool settled: false
+    Timer { id: settleTimer; interval: 50; onTriggered: panel.settled = true }
     visible: (root.opened || shown > 0) && root.rowsLoaded
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
@@ -1411,14 +1426,14 @@ Item {
       opacity: panel.shown
       // The preview pane widens the card to the right; the card stays centered like Spotlight.
       width: root.cardWidth + (root.previewActive ? root.previewWidth : 0)
-      Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+      Behavior on width { enabled: panel.settled; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
       height: Math.min(root.cardHeight, panel.height - Style.gapsOut - panel.effectiveCardTop)
       radius: root.cardRadius
       x: Math.round((parent.width - width) / 2)
       y: panel.effectiveCardTop
       // Grow and shrink smoothly between submenus and search results (the top is
       // frozen by then, so the card only changes at the bottom edge).
-      Behavior on height { enabled: panel.cardTop >= 0; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+      Behavior on height { enabled: panel.settled && panel.cardTop >= 0; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
       // Spotlight-like entrance: settle from slightly smaller while the layer fades in.
       transformOrigin: Item.Top
       scale: root.opened ? 1 : 0.97

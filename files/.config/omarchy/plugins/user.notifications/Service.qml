@@ -1143,6 +1143,13 @@ Item {
             // so clicks and the close button underneath still work.
             Item {
               anchors.fill: card
+              // The DragHandler's grab kept left presses from the card's MouseArea
+              // (right-click still reached it), so the left click lives here.
+              TapHandler {
+                acceptedButtons: Qt.LeftButton
+                enabled: !cardSlot.leaving
+                onTapped: service.invokePopupDefault(cardSlot.index)
+              }
               DragHandler {
                 target: null
                 yAxis.enabled: false
