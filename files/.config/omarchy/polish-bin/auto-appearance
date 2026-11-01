@@ -48,6 +48,15 @@ if "--print" in sys.argv:
     print(period, time.strftime("rise %H:%M", time.localtime(rise)), time.strftime("set %H:%M", time.localtime(sset)))
     sys.exit()
 
+# Arm a one-shot timer for the exact next flip; the 5-minute timer stays as a fallback.
+# The unit name carries the time, so re-arming the same flip is a no-op.
+nxt = min(t for t in (rise, sset, *sun_times(loc["latitude"], loc["longitude"], now + 86400)) if t > now) + 1
+subprocess.run(["systemd-run", "--user", "--quiet", f"--unit=auto-appearance-at-{int(nxt)}",
+                "--on-calendar=" + time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(nxt)),
+                "--timer-property=AccuracySec=1s",
+                "systemctl", "--user", "--no-block", "start", "auto-appearance.service"],
+               stderr=subprocess.DEVNULL)
+
 last_file = f"{STATE}/auto-appearance"
 last = open(last_file).read().strip() if os.path.exists(last_file) else ""
 if period == last:
