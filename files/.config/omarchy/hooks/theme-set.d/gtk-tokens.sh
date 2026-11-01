@@ -67,3 +67,6 @@ if [[ -d /usr/share/themes/adw-gtk3 ]]; then
   gsettings set org.gnome.desktop.interface color-scheme default
   gsettings set org.gnome.desktop.interface color-scheme $cs
 fi
+
+# xdg-desktop-portal-gtk (file pickers) loads ~/.config/gtk-3.0/gtk.css only at start
+systemctl --user try-restart xdg-desktop-portal-gtk.service
