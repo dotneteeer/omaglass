@@ -1,0 +1,10 @@
+#!/bin/bash
+# Close the terminal screensaver on any user activity: any key (Super combos too),
+# mouse movement, click or scroll. Runs for the whole session from hypr/autostart.lua.
+# After 1s without input the timeout arms; the first input after that fires resume.
+
+# Only one watcher per session, however many times this gets started
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/screensaver-wake.lock"
+flock -n 9 || exit 0
+
+exec swayidle timeout 1 'true' resume "$HOME/.config/omarchy/polish-bin/screensaver-close"

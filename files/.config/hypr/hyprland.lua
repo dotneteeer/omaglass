@@ -33,8 +33,9 @@ o.window({ class = "^jetbrains-rider$", title = "^Welcome to JetBrains Rider$" }
   center = true,
 })
 
--- GNOME Calculator: small floating window in the center.
-o.window({ class = "^org.gnome.Calculator$" }, {
+-- Omarchy Calculator (gnome-calculator fork, ~/Work/ClaudeProjects/Omarchy Calculator):
+-- floating, centered; height follows the keypad toggle.
+o.window({ class = "^org.omarchy.Calculator$" }, {
   float = true,
   center = true,
   size = "760 616",

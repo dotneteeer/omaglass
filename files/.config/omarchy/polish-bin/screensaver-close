@@ -1,0 +1,7 @@
+#!/bin/bash
+# Close the terminal screensaver windows. The window class goes through the environment
+# so it never shows up in any command line (Omarchy's launcher pgreps for it).
+pids=$(hyprctl clients -j | SS_CLASS="org.omarchy.screensaver" jq -r '.[] | select(.class == env.SS_CLASS) | .pid')
+[[ -n $pids ]] || exit 0
+kill $pids
+echo "$(date +%T) closed $pids" >> "${XDG_RUNTIME_DIR:-/tmp}/screensaver-wake.log"

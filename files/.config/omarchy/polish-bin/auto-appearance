@@ -2,7 +2,7 @@
 # macOS "Appearance: Auto": switch a theme to its light pair at sunrise and its dark pair at sunset
 # (polish-31). Acts only when day/night flips, so a manual theme change sticks until the next flip.
 # Location = weather widget's coordinates. Run by ~/.config/systemd/user/auto-appearance.timer.
-import json, math, os, subprocess, sys, time
+import json, math, os, subprocess, sys, threading, time
 
 PAIRS = {  # light: dark
     "firewatch": "firewatch-night",
@@ -11,6 +11,50 @@ PAIRS = {  # light: dark
     "tokyo-day": "tokyo-night",
 }
 STATE = os.path.expanduser("~/.local/state/omarchy")
+
+
+def screensaver_ttys():
+    """Terminals of running terminal-based screensavers."""
+    pids = subprocess.run(["pgrep", "-f", "[b]in/omarchy-screensaver"],
+                          capture_output=True, text=True).stdout.split()
+    ttys = []
+    for pid in pids:
+        try:
+            tty = os.readlink(f"/proc/{pid}/fd/1")
+        except OSError:
+            continue
+        if tty.startswith("/dev/pts/"):
+            ttys.append(tty)
+    return ttys
+
+
+def paint_black(ttys):
+    for tty in ttys:
+        try:
+            with open(tty, "w") as f:
+                f.write("\033]11;rgb:00/00/00\007")
+        except OSError:
+            pass
+
+
+def set_theme_keep_screensaver_black(name):
+    """Apply a theme while repainting the screensaver black, since terminal reloads give it theme colors."""
+    if not screensaver_ttys():
+        subprocess.run(["omarchy-theme-set", name])
+        return
+    done = threading.Event()
+
+    def keeper():
+        while not done.is_set():
+            paint_black(screensaver_ttys())
+            done.wait(0.1)
+
+    thread = threading.Thread(target=keeper, daemon=True)
+    thread.start()
+    subprocess.run(["omarchy-theme-set", name])
+    time.sleep(1)  # terminals may finish reloading right after theme-set returns
+    done.set()
+    thread.join()
 
 
 def sun_times(lat, lon, now):
@@ -68,5 +112,5 @@ for light, dark in PAIRS.items():
     if theme in (light, dark):
         want = light if period == "day" else dark
         if theme != want:
-            subprocess.run(["omarchy-theme-set", want])
+            set_theme_keep_screensaver_black(want)
         break

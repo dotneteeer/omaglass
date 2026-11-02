@@ -26,7 +26,7 @@ o.bind("XF86AudioLowerVolume", "Real F11", send_plain_key("F11"), { locked = tru
 o.bind("XF86AudioRaiseVolume", "Real F12", send_plain_key("F12"), { locked = true })
 
 -- F4 opens the calculator
-o.bind("F4", "Calculator", { launch = "gnome-calculator" })
+o.bind("F4", "Calculator", { launch = "omarchy-calculator" })
 
 -- SUPER+SHIFT+CTRL+A launches the default agent with bypass permissions
 hl.unbind("SUPER + SHIFT + CTRL + A")
@@ -197,3 +197,4 @@ end
 -- Super+Space over Super+K opens the menu instead of only closing Super+K (polish-35).
 hl.unbind("SUPER + SPACE")
 o.bind("SUPER + SPACE", "Omarchy menu", "omarchy-menu-space")
+

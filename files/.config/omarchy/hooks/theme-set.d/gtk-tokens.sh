@@ -1,7 +1,10 @@
 #!/bin/bash
 # GTK3/GTK4/Qt apps follow the current theme's colors.toml (adw-gtk3 + libadwaita named colors).
-# Writes ~/.config/gtk-4.0/omarchy-tokens.css and ~/.config/gtk-3.0/gtk.css; tahoe themes keep MacTahoe.
-# Qt follows via QT_QPA_PLATFORMTHEME=gtk3. Safe to run by hand: bash gtk-tokens.sh <theme>
+# Writes ~/.config/gtk-4.0/omarchy-tokens.css and a GTK3 theme ~/.local/share/themes/omarchy-<theme>;
+# tahoe themes keep MacTahoe. Qt follows via QT_QPA_PLATFORMTHEME=gtk3. Safe to run by hand: bash gtk-tokens.sh <theme>
+# GTK3 reads ~/.config/gtk-3.0/gtk.css only at process start (running Electron apps kept the old
+# colors in native dialogs), but reloads its theme when gtk-theme changes — so the colors live
+# in a per-theme GTK3 theme and that file stays empty.
 COLORS=${COLORS:-~/.local/state/omarchy/current/theme/colors.toml}
 G3=~/.config/gtk-3.0 G4=~/.config/gtk-4.0
 mkdir -p $G3 $G4
@@ -54,11 +57,15 @@ C
 :root { --accent-bg-color: $acc; --accent-fg-color: $afg; --accent-color: $acc; --window-bg-color: $bg; --window-fg-color: $fg; --view-bg-color: $lbg; --view-fg-color: $fg; --headerbar-bg-color: $bg; --sidebar-bg-color: $dbg; --card-bg-color: $lbg; --popover-bg-color: $lbg; --dialog-bg-color: $bg; }
 C
 } > $G4/omarchy-tokens.css
-css > $G3/gtk.css
+: > $G3/gtk.css
 
-# GTK3/Qt theme that honours the named colors (runs after omarchy-theme-set-gnome)
+# GTK3/Qt theme = adw-gtk3 + the named colors (runs after omarchy-theme-set-gnome)
 if [[ -d /usr/share/themes/adw-gtk3 ]]; then
-  [[ $mode == light ]] && t=adw-gtk3 || t=adw-gtk3-dark
+  [[ $mode == light ]] && base=adw-gtk3 || base=adw-gtk3-dark
+  name=${1:-$(cat ~/.local/state/omarchy/current/theme.name)}
+  t=omarchy-$name; [[ $mode == light ]] || t+=-dark
+  mkdir -p ~/.local/share/themes/$t/gtk-3.0
+    { echo "@import url(\"file:///usr/share/themes/$base/gtk-3.0/gtk.css\");"; css; } > ~/.local/share/themes/$t/gtk-3.0/gtk.css
   gsettings set org.gnome.desktop.interface gtk-theme $t
   # Chromium/Electron (Claude Desktop) guesses its mode from the gtk-theme name and keeps
   # a stale guess either way; a fresh portal color-scheme signal afterwards wins.
@@ -67,6 +74,3 @@ if [[ -d /usr/share/themes/adw-gtk3 ]]; then
   gsettings set org.gnome.desktop.interface color-scheme default
   gsettings set org.gnome.desktop.interface color-scheme $cs
 fi
-
-# xdg-desktop-portal-gtk (file pickers) loads ~/.config/gtk-3.0/gtk.css only at start
-systemctl --user try-restart xdg-desktop-portal-gtk.service

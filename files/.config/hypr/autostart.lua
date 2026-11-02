@@ -14,3 +14,4 @@ o.exec_on_start("seafile-applet")
 -- macOS-style popovers: bar panels close when a window opens, focus/workspace changes
 -- or the launcher appears (polish-34).
 o.exec_on_start("omarchy-popover-dismiss")
+o.launch_on_start(os.getenv("HOME") .. "/.config/omarchy/polish-bin/screensaver-wake")
