@@ -1,0 +1,31 @@
+# Local Arch package: `cd packaging/arch && makepkg -si` builds the current checkout.
+_repo="$(readlink -f "$startdir/../..")"
+pkgname=omarchy-calculator
+pkgver=51.1.r9.g25280033
+pkgrel=1
+pkgdesc="Google Calculator-style fork of GNOME Calculator for Omarchy"
+arch=(x86_64 aarch64)
+url="https://github.com/dotneteeer/omarchy-calculator"
+license=(GPL-3.0-or-later)
+depends=(gtk4 libadwaita gtksourceview5 libgee libsoup3 libxml2 mpfr libmpc gmp glib2)
+makedepends=(meson vala blueprint-compiler gettext git)
+options=(!debug)  # makepkg debug flags break on paths with spaces
+
+pkgver() {
+  cd "$_repo"
+  printf "51.1.r%s.g%s" "$(git rev-list --count 51.1..HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  arch-meson "$_repo" build \
+    -Dgcalc=false -Dgci=false -Ddoc=false -Ddisable-introspection=true
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --no-suite blueprint-compiler
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --skip-subprojects
+}

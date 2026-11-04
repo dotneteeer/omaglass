@@ -1,0 +1,643 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $AdvancedButtonPanel: Adw.Bin {
+  child: Grid buttons_grid {
+    hexpand: true;
+    row-homogeneous: true;
+    column-homogeneous: true;
+
+    styles [
+      "buttons",
+      "google",
+    ]
+
+    ToggleButton calc_inverse_modifier_button {
+      label: "Inv";
+      focus-on-click: false;
+      tooltip-text: _("Inverse functions [Shift]");
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "2";
+        row: "0";
+      }
+    }
+
+    Button calc_root_button {
+      visible: bind calc_inverse_modifier_button.active inverted;
+      label: "√";
+      focus-on-click: false;
+      action-name: "cal.insert-symbol-before";
+      action-target: "'√'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "0";
+        row: "0";
+      }
+    }
+
+    Button calc_square_button {
+      visible: bind calc_inverse_modifier_button.active;
+      label: "x²";
+      focus-on-click: false;
+      action-name: "cal.square";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "0";
+        row: "0";
+      }
+    }
+
+    Button calc_angle_units_button {
+      focus-on-click: false;
+      action-name: "cal.set-angle-units";
+
+      Box {
+        halign: center;
+        spacing: 8;
+
+        Label rad_label {
+          label: "Rad";
+          styles [ "angle-unit" ]
+        }
+
+        Label deg_label {
+          label: "Deg";
+          styles [ "angle-unit" ]
+        }
+      }
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "1";
+        row: "0";
+      }
+    }
+
+    Button calc_pi_button {
+      label: "π";
+      focus-on-click: false;
+      action-name: "cal.insert-alpha";
+      action-target: "'π'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "0";
+        row: "1";
+      }
+    }
+
+    Button calc_sin_button {
+      visible: bind calc_inverse_modifier_button.active inverted;
+      label: "sin";
+      focus-on-click: false;
+      action-name: "cal.insert-function";
+      action-target: "'sin'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "1";
+        row: "1";
+      }
+    }
+
+    Button calc_arcsin_button {
+      visible: bind calc_inverse_modifier_button.active;
+      label: "arcsin";
+      focus-on-click: false;
+      action-name: "cal.insert-function";
+      action-target: "'arcsin'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "1";
+        row: "1";
+      }
+    }
+
+    Button calc_e_button {
+      label: "e";
+      focus-on-click: false;
+      action-name: "cal.insert-alpha";
+      action-target: "'e'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "2";
+        row: "1";
+      }
+    }
+
+    Button calc_power_button {
+      label: "^";
+      focus-on-click: false;
+      action-name: "cal.insert-symbol-after";
+      action-target: "'^'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "0";
+        row: "2";
+      }
+    }
+
+    Button calc_cos_button {
+      visible: bind calc_inverse_modifier_button.active inverted;
+      label: "cos";
+      focus-on-click: false;
+      action-name: "cal.insert-function";
+      action-target: "'cos'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "1";
+        row: "2";
+      }
+    }
+
+    Button calc_arccos_button {
+      visible: bind calc_inverse_modifier_button.active;
+      label: "arccos";
+      focus-on-click: false;
+      action-name: "cal.insert-function";
+      action-target: "'arccos'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "1";
+        row: "2";
+      }
+    }
+
+    Button calc_ln_button {
+      visible: bind calc_inverse_modifier_button.active inverted;
+      label: "ln";
+      focus-on-click: false;
+      action-name: "cal.insert-function";
+      action-target: "'ln'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "2";
+        row: "2";
+      }
+    }
+
+    Button calc_exp_button {
+      visible: bind calc_inverse_modifier_button.active;
+      label: "eˣ";
+      focus-on-click: false;
+      action-name: "cal.insert-exponent";
+      action-target: "'e'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "2";
+        row: "2";
+      }
+    }
+
+    Button calc_factorial_button {
+      label: "!";
+      focus-on-click: false;
+      action-name: "cal.insert-symbol-after";
+      action-target: "'!'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "0";
+        row: "3";
+      }
+    }
+
+    Button calc_tan_button {
+      visible: bind calc_inverse_modifier_button.active inverted;
+      label: "tan";
+      focus-on-click: false;
+      action-name: "cal.insert-function";
+      action-target: "'tan'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "1";
+        row: "3";
+      }
+    }
+
+    Button calc_arctan_button {
+      visible: bind calc_inverse_modifier_button.active;
+      label: "arctan";
+      focus-on-click: false;
+      action-name: "cal.insert-function";
+      action-target: "'arctan'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "1";
+        row: "3";
+      }
+    }
+
+    Button calc_log_button {
+      visible: bind calc_inverse_modifier_button.active inverted;
+      label: "log";
+      focus-on-click: false;
+      action-name: "cal.insert-function";
+      action-target: "'log'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "2";
+        row: "3";
+      }
+    }
+
+    Button calc_pow10_button {
+      visible: bind calc_inverse_modifier_button.active;
+      label: "10ˣ";
+      focus-on-click: false;
+      action-name: "cal.insert-exponent";
+      action-target: "'10'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "2";
+        row: "3";
+      }
+    }
+
+    Button calc_7_button {
+      label: "7";
+      focus-on-click: false;
+      action-name: "cal.insert-digit";
+      action-target: "7";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "3";
+        row: "0";
+      }
+    }
+
+    Button calc_8_button {
+      label: "8";
+      focus-on-click: false;
+      action-name: "cal.insert-digit";
+      action-target: "8";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "4";
+        row: "0";
+      }
+    }
+
+    Button calc_9_button {
+      label: "9";
+      focus-on-click: false;
+      action-name: "cal.insert-digit";
+      action-target: "9";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "5";
+        row: "0";
+      }
+    }
+
+    Button calc_4_button {
+      label: "4";
+      focus-on-click: false;
+      action-name: "cal.insert-digit";
+      action-target: "4";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "3";
+        row: "1";
+      }
+    }
+
+    Button calc_5_button {
+      label: "5";
+      focus-on-click: false;
+      action-name: "cal.insert-digit";
+      action-target: "5";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "4";
+        row: "1";
+      }
+    }
+
+    Button calc_6_button {
+      label: "6";
+      focus-on-click: false;
+      action-name: "cal.insert-digit";
+      action-target: "6";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "5";
+        row: "1";
+      }
+    }
+
+    Button calc_1_button {
+      label: "1";
+      focus-on-click: false;
+      action-name: "cal.insert-digit";
+      action-target: "1";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "3";
+        row: "2";
+      }
+    }
+
+    Button calc_2_button {
+      label: "2";
+      focus-on-click: false;
+      action-name: "cal.insert-digit";
+      action-target: "2";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "4";
+        row: "2";
+      }
+    }
+
+    Button calc_3_button {
+      label: "3";
+      focus-on-click: false;
+      action-name: "cal.insert-digit";
+      action-target: "3";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "5";
+        row: "2";
+      }
+    }
+
+    Button calc_0_button {
+      label: "0";
+      focus-on-click: false;
+      action-name: "cal.insert-digit";
+      action-target: "0";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "3";
+        row: "3";
+      }
+    }
+
+    Button calc_numeric_point_button {
+      label: ".";
+      focus-on-click: false;
+      action-name: "cal.insert-numeric-point";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "4";
+        row: "3";
+      }
+    }
+
+    Button calc_backspace_button {
+      icon-name: "edit-clear-symbolic";
+      tooltip-text: _("Backspace");
+      focus-on-click: false;
+      action-name: "cal.backspace";
+
+      styles [
+        "number-button",
+      ]
+
+      layout {
+        column: "5";
+        row: "3";
+      }
+    }
+
+    Button calc_clear_button {
+      label: "AC";
+      focus-on-click: false;
+      action-name: "cal.clear";
+
+      styles [
+        "clear-button",
+      ]
+
+      layout {
+        column: "6";
+        row: "0";
+      }
+    }
+
+    Button calc_multiply_button {
+      label: "×";
+      focus-on-click: false;
+      action-name: "cal.insert-general";
+      action-target: "'×'";
+
+      styles [
+        "operator-button",
+      ]
+
+      layout {
+        column: "7";
+        row: "0";
+      }
+    }
+
+    Button calc_group_button {
+      label: "( )";
+      focus-on-click: false;
+      action-name: "cal.insert-brackets";
+      action-target: "('(',')')";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "6";
+        row: "1";
+      }
+    }
+
+    Button calc_subtract_button {
+      label: "−";
+      focus-on-click: false;
+      action-name: "cal.subtract";
+
+      styles [
+        "operator-button",
+      ]
+
+      layout {
+        column: "7";
+        row: "1";
+      }
+    }
+
+    Button calc_percentage_button {
+      label: "%";
+      focus-on-click: false;
+      action-name: "cal.insert-general";
+      action-target: "'%'";
+
+      styles [
+        "function-button",
+      ]
+
+      layout {
+        column: "6";
+        row: "2";
+      }
+    }
+
+    Button calc_add_button {
+      label: "+";
+      focus-on-click: false;
+      action-name: "cal.insert-general";
+      action-target: "'+'";
+
+      styles [
+        "operator-button",
+      ]
+
+      layout {
+        column: "7";
+        row: "2";
+      }
+    }
+
+    Button calc_divide_button {
+      label: "÷";
+      focus-on-click: false;
+      action-name: "cal.insert-general";
+      action-target: "'÷'";
+
+      styles [
+        "operator-button",
+      ]
+
+      layout {
+        column: "6";
+        row: "3";
+      }
+    }
+
+    Button calc_result_button {
+      label: "=";
+      focus-on-click: false;
+      action-name: "cal.solve";
+
+      styles [
+        "suggested-action",
+      ]
+
+      layout {
+        column: "7";
+        row: "3";
+      }
+    }
+
+  };
+}

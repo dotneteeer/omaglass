@@ -27,9 +27,9 @@
 
 ## Что ставится
 
-- Пакеты: `adw-gtk-theme ocean-sound-theme 7zip gnome-calculator poppler python`; AUR: `mactahoe-gtk-theme mactahoe-icon-theme-git apple_cursor`.
+- Пакеты: `adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku`, сборка калькулятора: `meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc`; AUR: `mactahoe-gtk-theme mactahoe-icon-theme-git apple_cursor`.
 - `~/.config/hypr/*.lua`, `~/.config/omarchy/{shell.json,plugins,hooks,polish-bin,sf-icons,themes/firewatch*}`,
-  `fontconfig`, `gtk-4.0/gtk.css`, `kitty.conf`, город погоды (если ещё не задан), иконки/плитки, шрифт `Omarchy SF Icons`, user-юниты (Telegram, приоритет UI, auto-appearance — светлая/тёмная пара тем по восходу/закату).
+  `fontconfig`, `gtk-4.0/gtk.css`, город погоды (если ещё не задан), иконки/плитки, шрифт `Omarchy SF Icons`, user-юниты (Telegram, приоритет UI, auto-appearance — светлая/тёмная пара тем по восходу/закату).
 - hyprglass собирается из `github.com/hyprnux/hyprglass` на закреплённом коммите (`extra/hyprglass.rev`, Hyprland 0.56).
   После обновления Hyprland: `make -C ~/.local/share/hyprglass/src`.
 - Окна приложений: Telegram (меню и диалоги под XWayland, override `.desktop`/D-Bus, починка автозапуска) и Rider

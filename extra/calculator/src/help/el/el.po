@@ -1,0 +1,2654 @@
+# translation of gcalctool-gnome-2-26-help-el-191897_.merged.po to Greek
+# Jennie Petoumenou <epetoumenou@gmail.com>, 2009.
+# Marios Zindilis <m.zindilis@dmajor.org>, 2010.
+# Dimitris Spingos (Δημήτρης Σπίγγος) <dmtrs32@gmail.com>, 2013, 2014.
+msgid ""
+msgstr ""
+"Project-Id-Version: gcalctool-gnome-2-26-help-el-191897_.merged\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-03 10:56+0000\n"
+"PO-Revision-Date: 2015-02-25 14:48+0200\n"
+"Last-Translator: Tom Tryfonidis <tomtryf@gmail.com>\n"
+"Language-Team: team@lists.gnome.gr\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 1.7.4\n"
+"X-Project-Style: gnome\n"
+
+#. Put one translator per line, in the form NAME <EMAIL>, YEAR1, YEAR2
+msgctxt "_"
+msgid "translator-credits"
+msgstr ""
+"Ελληνική μεταφραστική ομάδα GNOME <team@gnome.gr>, 2009-2014\n"
+" Δημήτρης Σπίγγος <dmtrs32@gmail.com>, 2013, 2014\n"
+" Τζένη Πετούμενου <epetoumenou@gmail.com>, 2009\n"
+" Μάριος Ζηντίλης <m.zindilis@dmajor.org>, 2010"
+
+#. (itstool) path: page/title
+#: C/absolute.page:9
+msgid "Absolute Values"
+msgstr "Απόλυτες τιμές"
+
+#. (itstool) path: page/p
+#: C/absolute.page:11
+msgid ""
+"Absolute values are calculated using the | symbol or abs <link "
+"xref=\"function\">function</link>."
+msgstr ""
+"Οι απόλυτες τιμές υπολογίζονται χρησιμοποιώντας το σύμβολο | ή τη <link "
+"xref=\"function\">συνάρτηση</link> abs."
+
+#. (itstool) path: example/p
+#: C/absolute.page:15
+msgid "|−1|"
+msgstr "|−1|"
+
+#. (itstool) path: example/p
+#: C/absolute.page:18
+msgid "abs (−1)"
+msgstr "abs (−1)"
+
+#. (itstool) path: page/p
+#: C/absolute.page:22
+msgid ""
+"Signum x÷|x| is calculated using sgn <link xref=\"function\">function</link>."
+msgstr ""
+"Το πρόσημο x÷|x| υπολογίζεται χρησιμοποιώντας τη <link "
+"xref=\"function\">συνάρτηση</link> sgn."
+
+#. (itstool) path: example/p
+#: C/absolute.page:26
+msgid "sgn (−1)"
+msgstr "sgn (−1)"
+
+#. (itstool) path: page/title
+#: C/base.page:9 C/conv-base.page:9
+msgid "Number Bases"
+msgstr "Αριθμητική βάση"
+
+#. (itstool) path: page/p
+#: C/base.page:11
+msgid ""
+"To enter numbers in a particular number base use <link "
+"xref=\"superscript\">subscript numbers</link>. The following numbers are "
+"equivalent."
+msgstr ""
+"Για να εισάγετε αριθμούς σε συγκεκριμένη αριθμητική βάση χρησιμοποιήστε "
+"<link xref=\"superscript\">δείκτες</link>. Οι ακόλουθοι αριθμοί είναι "
+"ισάξιοι."
+
+#. (itstool) path: example/p
+#: C/base.page:16
+msgid "1001011₂"
+msgstr "1001011₂"
+
+#. (itstool) path: example/p
+#: C/base.page:19
+msgid "113₈"
+msgstr "113₈"
+
+#. (itstool) path: example/p
+#: C/base.page:22
+msgid "75"
+msgstr "75"
+
+#. (itstool) path: example/p
+#: C/base.page:25
+msgid "4B₁₆"
+msgstr "4B₁₆"
+
+#. (itstool) path: page/p
+#: C/base.page:29
+msgid ""
+"When in <link xref=\"mouse\">programming mode</link>, use the drop-down menu "
+"to change the base of the calculation."
+msgstr ""
+"Όταν είστε σε <link xref=\"mouse\">προγραμματιστική λειτουργία</link>, "
+"χρησιμοποιήστε το πτυσσόμενο μενού για να αλλάξετε τη βάση του υπολογισμού."
+
+#. (itstool) path: page/p
+#: C/base.page:32
+msgid ""
+"Keyboard shortcuts can be used to switch to <gui>Binary</gui> "
+"(<keyseq><key>Ctrl</key><key>B</key></keyseq>), <gui>Octal</gui> "
+"(<keyseq><key>Ctrl</key><key>O</key></keyseq>), <gui>Decimal</gui> "
+"(<keyseq><key>Ctrl</key><key>D</key></keyseq>) and <gui>Hexadecimal</gui> "
+"(<keyseq><key>Ctrl</key><key>H</key></keyseq>) modes."
+msgstr ""
+"Οι συντομεύσεων πληκτρολογίου μπορούν να χρησιμοποιηθούν για να αλλάξετε σε "
+"λειτουργίες <gui>δυαδικού</gui> (<keyseq><key>Ctrl</key><key>B</key></"
+"keyseq>), <gui>οκταδικού</gui> (<keyseq><key>Ctrl</key><key>O</key></"
+"keyseq>), <gui>δεκαδικού</gui> (<keyseq><key>Ctrl</key><key>D</key></"
+"keyseq>) και <gui>δεκαεξαδικό</gui> (<keyseq><key>Ctrl</key><key>H</key></"
+"keyseq>)."
+
+#. (itstool) path: page/p
+#: C/base.page:35
+msgid ""
+"To convert numbers to other base on the fly, <link xref=\"conv-base\">Number "
+"Base conversion</link> can be used."
+msgstr ""
+"Για να μετατρέψετε αριθμούς σε άλλη βάση δυναμικά, μπορείτε να "
+"χρησιμοποιήσετε <link xref=\"conv-base\">μετατροπή βάσης αριθμού</link>."
+
+#. (itstool) path: page/title
+#: C/boolean.page:9
+msgid "Bitwise Operations"
+msgstr "Πράξεις σε επίπεδο bit"
+
+#. (itstool) path: page/p
+#: C/boolean.page:11
+msgid "Bitwise operations can be calculated using the following operators."
+msgstr ""
+"Οι πράξεις σε επίπεδο bit μπορούν να υπολογιστούν χρησιμοποιώντας τους "
+"παρακάτω τελεστές."
+
+#. (itstool) path: page/p
+#: C/boolean.page:14
+msgid ""
+"The result of some operations depend on the word size. To set the word size, "
+"press the menu button in the top-right corner of the window and select <gui "
+"style=\"menuitem\">Preferences</gui>."
+msgstr ""
+"Το αποτέλεσμα ορισμένων πράξεων εξαρτάται από το μέγεθος λέξης (word size). "
+"Για να ορίσετε το μέγεθος λέξης, πατήστε το κουμπί μενού στην πάνω δεξιά "
+"γωνία του παραθύρου και επιλέξτε <gui style=\"menuitem\">Προτιμήσεις</gui>."
+
+#. (itstool) path: page/p
+#: C/boolean.page:19
+msgid ""
+"Buttons for the following symbols and to set the word size are available in "
+"<link xref=\"mode-programming\">programming mode</link>."
+msgstr ""
+"Κουμπιά για τα ακόλουθα σύμβολα και για τη ρύθμιση του μεγέθους λέξης είναι "
+"διαθέσιμα στην <link xref=\"mode-programming\">προγραμματιστική λειτουργία</"
+"link>."
+
+#. (itstool) path: page/p
+#: C/boolean.page:23
+msgid "Bitwise conjunction can be calculated using the ∧ or AND operators."
+msgstr ""
+"Η σύζευξη bit (bitwise conjunction) μπορεί να υπολογιστεί χρησιμοποιώντας "
+"τους τελεστές ∧ ή AND."
+
+#. (itstool) path: example/p
+#: C/boolean.page:27
+msgid "010011₂ ∧ 110101₂"
+msgstr "010011₂ ∧ 110101₂"
+
+#. (itstool) path: example/p
+#: C/boolean.page:30
+msgid "010011₂ AND 110101₂"
+msgstr "010011₂ AND 110101₂"
+
+#. (itstool) path: page/p
+#: C/boolean.page:35
+msgid "Bitwise disjunction can be calculated using the ∨ or OR operators."
+msgstr ""
+"Η διάζευξη bit (bitwise disjunction) μπορεί να υπολογιστεί χρησιμοποιώντας "
+"τους τελεστές ∨ ή OR."
+
+#. (itstool) path: example/p
+#: C/boolean.page:39
+msgid "010011₂ ∨ 110101₂"
+msgstr "010011₂ ∨ 110101₂"
+
+#. (itstool) path: example/p
+#: C/boolean.page:42
+msgid "010011₂ OR 110101₂"
+msgstr "010011₂ OR 110101₂"
+
+#. (itstool) path: page/p
+#: C/boolean.page:47
+msgid ""
+"Bitwise exclusive disjunction can be calculated using the ⊻, ⊕ or XOR "
+"operators."
+msgstr ""
+"Η αποκλειστική διάζευξη bit (bitwise exclusive disjunction) μπορεί να "
+"υπολογιστεί χρησιμοποιώντας τους τελεστές ⊻, ⊕ ή XOR."
+
+#. (itstool) path: example/p
+#: C/boolean.page:51
+msgid "010011₂ ⊻ 110101₂"
+msgstr "010011₂ ⊻ 110101₂"
+
+#. (itstool) path: example/p
+#: C/boolean.page:54
+msgid "010011₂ XOR 110101₂"
+msgstr "010011₂ XOR 110101₂"
+
+#. (itstool) path: page/p
+#: C/boolean.page:59
+msgid ""
+"Bitwise complement for the set word size can be calculated using the ¬, ~ or "
+"NOT operators."
+msgstr ""
+"Το συμπλήρωμα bit (bitwise complement) για το ορισμένο μέγεθος λέξης μπορεί "
+"να υπολογιστεί χρησιμοποιώντας τους τελεστές ¬, ~ ή NOT."
+
+#. (itstool) path: example/p
+#: C/boolean.page:63
+msgid "¬ 010011₂"
+msgstr "¬ 010011₂"
+
+#. (itstool) path: example/p
+#: C/boolean.page:66
+msgid "NOT 010011₂"
+msgstr "NOT 010011₂"
+
+#. (itstool) path: page/p
+#: C/boolean.page:71
+msgid ""
+"Bitwise alternative denial for the set word size can be calculated using the "
+"⊼ or NAND operators."
+msgstr ""
+"Η εναλλακτική άρνηση bit (bitwise alternative denial) για το ορισμένο "
+"μέγεθος λέξης μπορεί να υπολογιστεί χρησιμοποιώντας τους τελεστές ⊼ ή NAND."
+
+#. (itstool) path: example/p
+#: C/boolean.page:75
+msgid "010011₂ ⊼ 110101₂"
+msgstr "010011₂ ⊼ 110101₂"
+
+#. (itstool) path: example/p
+#: C/boolean.page:78
+msgid "010011₂ NAND 110101₂"
+msgstr "010011₂ NAND 110101₂"
+
+#. (itstool) path: page/p
+#: C/boolean.page:83
+msgid ""
+"Bitwise joint denial for the set word size can be calculated using the ⊽ or "
+"NOR operators."
+msgstr ""
+"Η από κοινού άρνηση bit (bitwise joint denial) για το ορισμένο μέγεθος λέξης "
+"μπορεί να υπολογιστεί χρησιμοποιώντας τους τελεστές ⊽ ή NOR."
+
+#. (itstool) path: example/p
+#: C/boolean.page:87
+msgid "010011₂ ⊽ 110101₂"
+msgstr "010011₂ ⊽ 110101₂"
+
+#. (itstool) path: example/p
+#: C/boolean.page:90
+msgid "010011₂ NOR 110101₂"
+msgstr "010011₂ NOR 110101₂"
+
+#. (itstool) path: page/p
+#: C/boolean.page:95
+msgid ""
+"Bitwise biconditional for the set word size can be calculated using the ⊙, "
+"XNOR or NXOR operators."
+msgstr ""
+"Η αμφίπλευρη συνεπαγωγή bit (bitwise biconditional) για το ορισμένο μέγεθος "
+"λέξης μπορεί να υπολογιστεί χρησιμοποιώντας τους τελεστές ⊙, XNOR ή NXOR."
+
+#. (itstool) path: example/p
+#: C/boolean.page:99
+msgid "010011₂ ⊙ 110101₂"
+msgstr "010011₂ ⊙ 110101₂"
+
+#. (itstool) path: example/p
+#: C/boolean.page:102
+msgid "010011₂ XNOR 110101₂"
+msgstr "010011₂ XNOR 110101₂"
+
+#. (itstool) path: page/title
+#: C/complex.page:9
+msgid "Complex Numbers"
+msgstr "Μιγαδικοί αριθμοί"
+
+#. (itstool) path: page/p
+#: C/complex.page:11
+msgid ""
+"<app>Calculator</app> supports complex numbers, as well as the following "
+"functions while in <link xref=\"mouse\">Advanced mode</link>."
+msgstr ""
+"Η <app>Αριθμομηχανή</app> υποστηρίζει μιγαδικούς αριθμούς, καθώς και τις "
+"ακόλουθες συναρτήσεις στην <link xref=\"mouse\">Προχωρημένη λειτουργία</"
+"link>."
+
+#. (itstool) path: td/p
+#: C/complex.page:18
+msgid "Re"
+msgstr "Re"
+
+#. (itstool) path: td/p
+#: C/complex.page:19
+msgid "Returns the real part of a complex number. For example:"
+msgstr "Επιστρέφει το πραγματικό μέρος ενός μιγαδικού αριθμού. Για παράδειγμα:"
+
+#. (itstool) path: example/p
+#: C/complex.page:21
+msgid "Re (2-5i) = 2"
+msgstr "Re (2-5i) = 2"
+
+#. (itstool) path: td/p
+#: C/complex.page:29
+msgid "Im"
+msgstr "Im"
+
+#. (itstool) path: td/p
+#: C/complex.page:30
+msgid "Returns the imaginary part of a complex number. For example:"
+msgstr "Επιστρέφει το φανταστικό μέρος ενός μιγαδικού αριθμού. Για παράδειγμα:"
+
+#. (itstool) path: example/p
+#: C/complex.page:32
+msgid "Im (2-5i) = -5"
+msgstr "Im (2-5i) = -5"
+
+#. (itstool) path: td/p
+#: C/complex.page:40
+msgid "conj"
+msgstr "conj"
+
+#. (itstool) path: td/p
+#: C/complex.page:41
+msgid "Returns the conjugate of a complex number. For example:"
+msgstr "Επιστρέφει τον συζυγή ενός μιγαδικού αριθμού. Για παράδειγμα:"
+
+#. (itstool) path: example/p
+#: C/complex.page:43
+msgid "conj (2-5i) = 2+5i"
+msgstr "conj (2-5i) = 2+5i"
+
+#. (itstool) path: td/p
+#: C/complex.page:51
+msgid "Arg"
+msgstr "Arg"
+
+#. (itstool) path: td/p
+#: C/complex.page:52
+msgid "Returns the argument of a complex number. For example:"
+msgstr "Επιστρέφει το όρισμα ενός μιγαδικού αριθμού. Για παράδειγμα:"
+
+#. (itstool) path: example/p
+#: C/complex.page:54
+msgid "Arg (2-5i) = -68.1986"
+msgstr "Arg (2-5i) = -68.1986"
+
+#. (itstool) path: page/p
+#: C/conv-base.page:11
+msgid ""
+"To convert the number to a different base representation use the <em>in</em> "
+"operator."
+msgstr "Για να μετατρέψετε τον αριθμό σε διαφορετική βάση χρησιμοποιήστε τον τελεστή <em>in</em>."
+
+#. (itstool) path: example/p
+#: C/conv-base.page:15
+msgid "12 in hex"
+msgstr "12 in hex"
+
+#. (itstool) path: example/p
+#: C/conv-base.page:18
+msgid "5 in binary"
+msgstr "5 in binary"
+
+#. (itstool) path: example/p
+#: C/conv-base.page:21
+msgid "1A₁₆ in dec"
+msgstr "1A₁₆ in dec"
+
+#. (itstool) path: example/p
+#: C/conv-base.page:24
+msgid "1010₂ in octal"
+msgstr "1010₂ in octal"
+
+#. (itstool) path: note/p
+#: C/conv-base.page:29
+msgid ""
+"Number Base conversions must be performed using the keyboard or using the "
+"<gui>conversion mode</gui> and selecting the <gui>Number Base</gui> category."
+msgstr ""
+"Οι μετατροπές αριθμητικής βάσης πρέπει να εκτελούνται χρησιμοποιώντας το "
+"πληκτρολόγιο ή τη <gui>λειτουργία μετατροπής</gui>, επιλέγοντας την "
+"κατηγορία <gui>Αριθμητική βάση</gui>."
+
+#. (itstool) path: page/title
+#: C/conv-character.page:9
+msgid "Character Codes"
+msgstr "Κωδικοί χαρακτήρων"
+
+#. (itstool) path: page/p
+#: C/conv-character.page:11
+msgid ""
+"When in <link xref=\"mouse\">programming mode</link> the <gui>á</gui> button "
+"opens a dialog to convert characters to character codes."
+msgstr ""
+"Όταν είστε σε <link xref=\"mouse\">προγραμματιστική λειτουργία</link> το "
+"κουμπί <gui>á</gui> ανοίγει ένα διάλογο για μετατροπή χαρακτήρες σε κωδικούς "
+"χαρακτήρων."
+
+#. (itstool) path: note/p
+#: C/conv-character.page:15
+msgid "Characters cannot be converted using the keyboard."
+msgstr "Οι χαρακτήρες δε μπορούν να μετατραπούν από το πληκτρολόγιο."
+
+#. (itstool) path: credit/name
+#: C/conv-currency.page:10 C/index.page:11
+msgid "Robert Ancell"
+msgstr "Robert Ancell"
+
+#. (itstool) path: credit/years
+#: C/conv-currency.page:12 C/conv-currency.page:17
+msgid "2010"
+msgstr "2010"
+
+#. (itstool) path: credit/name
+#: C/conv-currency.page:15
+msgid "Robin Sonefors"
+msgstr "Robin Sonefors"
+
+#. (itstool) path: credit/name
+#: C/conv-currency.page:20 C/power.page:11
+msgid "Ekaterina Gerasimova"
+msgstr "Ekaterina Gerasimova"
+
+#. (itstool) path: credit/years
+#: C/conv-currency.page:22
+msgid "2014"
+msgstr "2014"
+
+#. (itstool) path: page/title
+#: C/conv-currency.page:27
+msgid "Currency"
+msgstr "Νόμισμα"
+
+#. (itstool) path: page/p
+#: C/conv-currency.page:29
+msgid ""
+"To convert currencies, enter the <link xref=\"financial\">financial mode</"
+"link>, and use the <gui>Currency conversion</gui> button or enter the <link "
+"xref=\"index#conversion\">conversion mode</link> and select the "
+"<gui>Currency</gui> category."
+msgstr ""
+"Για να μετατρέψετε νομίσματα, εισέλθετε στην <link "
+"xref=\"financial\">οικονομική λειτουργία</link> και χρησιμοποιήστε το κουμπί "
+"<gui>Μετατροπή νομίσματος</gui> ή εισέλθετε στη <link "
+"xref=\"index#conversion\">λειτουργία μετατροπής</link> και επιλέξτε την "
+"κατηγορία <gui>Νόμισμα</gui>."
+
+#. (itstool) path: item/p
+#: C/conv-currency.page:36
+msgid "Enter the amount which you want to convert."
+msgstr "Εισαγάγετε το ποσό που θέλετε να μετατρέψετε."
+
+#. (itstool) path: item/p
+#: C/conv-currency.page:39
+msgid ""
+"Select the currency that you want to convert from and the currency that you "
+"want to convert to from the drop down below."
+msgstr ""
+"Επιλέξτε την ισοτιμία του νομίσματος που θέλετε να μετατρέψετε και την "
+"ισοτιμία που θα μετατραπεί από το αναπτυσσόμενο πλαίσιο."
+
+#. (itstool) path: note/p
+#: C/conv-currency.page:45
+msgid ""
+"Currency information is approximate and should not be used for making "
+"financial decisions."
+msgstr ""
+"Οι πληροφορίες ισοτιμίας νομισμάτων είναι προσεγγιστικές και δεν πρέπει να "
+"χρησιμοποιούνται για τη λήψη οικονομικών αποφάσεων."
+
+#. (itstool) path: page/title
+#: C/conv-length.page:9
+msgid "Length/Area/Volume"
+msgstr "Μήκος/Εμβαδό/Όγκος"
+
+#. (itstool) path: page/p
+#: C/conv-length.page:11
+msgid ""
+"To convert between length, area and volume units use the <em>in</em> "
+"operator."
+msgstr ""
+"Για να μετατρέψετε μεταξύ μονάδων μήκους, εμβαδού και όγκου χρησιμοποιήστε "
+"τον τελεστή <em>in</em>."
+
+#. (itstool) path: example/p
+#: C/conv-length.page:15
+msgid "6 meters in inches"
+msgstr "6 μέτρα σε ίντσες"
+
+#. (itstool) path: example/p
+#: C/conv-length.page:18
+msgid "1 acre in cm²"
+msgstr "1 acre σε cm²"
+
+#. (itstool) path: example/p
+#: C/conv-length.page:21
+msgid "1 pint in mL"
+msgstr "1 pint σε mL"
+
+#. (itstool) path: note/p
+#: C/conv-length.page:26
+msgid ""
+"Length/Area/Volume conversions must be performed using the keyboard or using "
+"the <gui>conversion mode</gui> and selecting the <gui>length/area/volume</"
+"gui> category."
+msgstr ""
+"Οι μετατροπές Μήκους/Εμβαδού/Όγκου πρέπει να εκτελούνται χρησιμοποιώντας το "
+"πληκτρολόγιο ή τη <gui>λειτουργία μετατροπής</gui>, επιλέγοντας την "
+"κατηγορία <gui>μήκος/εμβαδόν/όγκος</gui>."
+
+#. (itstool) path: page/title
+#: C/conv-time.page:9
+msgid "Time"
+msgstr "Χρόνος"
+
+#. (itstool) path: page/p
+#: C/conv-time.page:11
+msgid "To convert between time use the <em>in</em> operator."
+msgstr "Για να μετατρέψετε χρόνο χρησιμοποιήστε τον τελεστή <em>in</em>."
+
+#. (itstool) path: example/p
+#: C/conv-time.page:15
+msgid "3 years in hours"
+msgstr "3 χρόνια σε ώρες"
+
+#. (itstool) path: note/p
+#: C/conv-time.page:20
+msgid ""
+"Time conversions must be performed using the keyboard or using the "
+"<gui>conversion mode</gui> and selecting the <gui>duration</gui> category."
+msgstr "Οι μετατροπές χρόνου πρέπει να γίνονται χρησιμοποιώντας το πληκτρολόγιο ή χρησιμοποιώντας τη <gui>λειτουργία μετατροπής</gui> και επιλέγοντας την κατηγορία <gui>Χρόνος</gui>."
+
+#. (itstool) path: page/title
+#: C/conv-weight.page:9
+msgid "Mass"
+msgstr "Μάζα"
+
+#. (itstool) path: page/p
+#: C/conv-weight.page:11
+msgid "To convert between mass use the <em>in</em> operator."
+msgstr "Για να μετατρέψετε μάζα χρησιμοποιήστε τον τελεστή <em>in</em>."
+
+#. (itstool) path: example/p
+#: C/conv-weight.page:15
+msgid "1kg in pounds"
+msgstr "1kg σε pounds"
+
+#. (itstool) path: note/p
+#: C/conv-weight.page:20
+msgid ""
+"Mass conversions must be performed using the keyboard or using the "
+"<gui>conversion mode</gui> and selecting the <gui>mass</gui> category."
+msgstr "Οι μετατροπές μάζας πρέπει να γίνονται χρησιμοποιώντας το πληκτρολόγιο ή χρησιμοποιώντας τη <gui>λειτουργία μετατροπής</gui> και επιλέγοντας την κατηγορία <gui>Μάζα</gui>."
+
+#. (itstool) path: info/title
+#: C/equation.page:7
+msgctxt "sort"
+msgid "0"
+msgstr "0"
+
+#. (itstool) path: page/title
+#: C/equation.page:11
+msgid "Basic Equations"
+msgstr "Βασικές εξισώσεις"
+
+#. (itstool) path: page/p
+#: C/equation.page:13
+msgid ""
+"Equations are entered in standard mathematical form. For example to add 7 "
+"and 2 enter the following:"
+msgstr ""
+"Οι εξισώσεις εισάγονται σε κανονική μαθηματική μορφή. Για παράδειγμα, για να "
+"προσθέσετε 7 και 2 εισάγετε το ακόλουθο:"
+
+#. (itstool) path: example/p
+#: C/equation.page:18
+msgid "7+2"
+msgstr "7+2"
+
+#. (itstool) path: page/p
+#: C/equation.page:22
+msgid ""
+"To solve, press the <gui>=</gui> button with your mouse or the <key>Enter</"
+"key> key on your keyboard."
+msgstr ""
+"Για να το λύσετε, πατήστε το κουμπί <gui>=</gui> με το ποντίκι ή το πλήκτρο "
+"<key>Enter</key> στο πληκτρολόγιο."
+
+#. (itstool) path: page/p
+#: C/equation.page:25
+msgid ""
+"Calculations are performed in mathematical order - multiplication and "
+"division are performed before addition and subtraction. The following "
+"equation solves to 1 (3×2 = 6, 7−6 = 1)."
+msgstr ""
+"Οι υπολογισμοί εκτελούνται σε μαθηματική σειρά - ο πολλαπλασιασμός και η "
+"διαίρεση υπολογίζονται πριν την πρόσθεση και την αφαίρεση. Η ακόλουθη "
+"εξίσωση έχει αποτέλεσμα 1 (3×2 = 6, 7−6 = 1)."
+
+#. (itstool) path: example/p
+#: C/equation.page:30
+msgid "7−3×2"
+msgstr "7−3×2"
+
+#. (itstool) path: page/p
+#: C/equation.page:34
+msgid ""
+"To change the order of calculation use parenthesis. The following equation "
+"solves to 8 (7−3 = 4, 4×2 = 8)."
+msgstr ""
+"Για να αλλάξετε τη σειρά του υπολογισμού, χρησιμοποιήστε παρενθέσεις. Η "
+"ακόλουθη εξίσωση έχει αποτέλεσμα 8 (7−3 = 4, 4×2 = 8)."
+
+#. (itstool) path: example/p
+#: C/equation.page:39
+msgid "(7−3)×2"
+msgstr "(7−3)×2"
+
+#. (itstool) path: page/p
+#: C/equation.page:43
+msgid ""
+"To clear the display press the <gui>C</gui> button or <key>Escape</key>."
+msgstr "Για να καθαρίσετε την οθόνη πατήστε το κουμπί <gui>C</gui> ή το <key>Escape</key>."
+
+#. (itstool) path: page/title
+#: C/factorial.page:9
+msgid "Factorials"
+msgstr "Παραγοντικά"
+
+#. (itstool) path: page/p
+#: C/factorial.page:11
+msgid ""
+"Factorials are entered using the ! symbol. To calculate the factorial of 6 "
+"enter the following."
+msgstr ""
+"Τα παραγοντικά εισάγονται χρησιμοποιώντας το σύμβολο !. Για να υπολογίσετε "
+"το παραγοντικό του 6, εισάγετε το ακόλουθο."
+
+#. (itstool) path: example/p
+#: C/factorial.page:16
+msgid "6!"
+msgstr "6!"
+
+#. (itstool) path: page/title
+#: C/factorize.page:9
+msgid "Factorization"
+msgstr "Παραγοντοποίηση"
+
+#. (itstool) path: page/p
+#: C/factorize.page:11
+msgid ""
+"You can factorize the number currently displayed by pressing the <gui>a×b</"
+"gui> button, or pressing <keyseq><key>Ctrl</key><key>F</key></keyseq>. This "
+"button is visible in <link xref=\"mouse\">advanced mode</link>."
+msgstr "Μπορείτε να αναλύσετε σε πρώτους παράγοντες τον εμφανιζόμενο αριθμό πατώντας το κουμπί <gui>a×b</gui> ή πατώντας <keyseq><key>Ctrl</key><key>F</key></keyseq>. Αυτό το κουμπί είναι ορατό στην <link xref=\"mouse\">Προχωρημένη λειτουργία και τη λειτουργία προγραμματισμού</link>."
+
+#. (itstool) path: page/title
+#: C/financial.page:9
+msgid "Financial Functions"
+msgstr "Εμπορικές συναρτήσεις"
+
+#. (itstool) path: page/p
+#: C/financial.page:10
+msgid "When in financial mode the following buttons are available."
+msgstr "Όταν είστε σε εμπορική λειτουργία είναι διαθέσιμα τα ακόλουθα κουμπιά."
+
+#. (itstool) path: td/p
+#: C/financial.page:15
+msgid "Ctrm"
+msgstr "Ctrm"
+
+#. (itstool) path: td/p
+#: C/financial.page:16
+msgid ""
+"Calculate the number of compounding periods necessary to increase an "
+"investment of present value to a future value, at a fixed interest rate per "
+"compounding period."
+msgstr ""
+"Υπολογίζει τον αριθμό των ανατοκιστικών περιόδων που απαιτούνται για να "
+"αυξηθεί μια επένδυση από την παρούσα αξία σε μια μελλοντική αξία, αν ισχύει "
+"σταθερό επιτόκιο ανά ανατοκιστική περίοδο."
+
+#. (itstool) path: td/p
+#: C/financial.page:19
+msgid "Ddb"
+msgstr "Ddb"
+
+#. (itstool) path: td/p
+#: C/financial.page:20
+msgid ""
+"Calculate the depreciation allowance on an asset for a specified period of "
+"time, using the double-declining balance method."
+msgstr ""
+"Υπολογίζει την απόσβεση ενός στοιχείου ενεργητικού για συγκεκριμένη χρονική "
+"περίοδο με βάση τη μέθοδο της φθίνουσας απόσβεσης με διπλάσιο ρυθμό."
+
+#. (itstool) path: td/p
+#: C/financial.page:23
+msgid "Fv"
+msgstr "Fv"
+
+#. (itstool) path: td/p
+#: C/financial.page:24
+msgid ""
+"Calculate the future value of an investment based on a series of equal "
+"payments at a periodic interest rate over the number of payment periods in "
+"the term."
+msgstr ""
+"Υπολογίζει τη μελλοντική αξία μιας επένδυσης που συνίσταται σε μια σειρά "
+"ισόποσων πληρωμών και η οποία υπόκειται σε περιοδικό επιτόκιο καθ' όλη τη "
+"διάρκεια των πληρωμών."
+
+#. (itstool) path: td/p
+#: C/financial.page:27
+msgid "Gpm"
+msgstr "Gpm"
+
+#. (itstool) path: td/p
+#: C/financial.page:28
+msgid ""
+"Calculate the resale price of a product, based on the product cost and the "
+"wanted gross profit margin."
+msgstr ""
+"Υπολογίζει την αξία μεταπώλησης ενός προϊόντος, με βάση το κόστος του "
+"προϊόντος και το επιθυμητό μικτό περιθώριο κέρδους."
+
+#. (itstool) path: td/p
+#: C/financial.page:31
+msgid "Pmt"
+msgstr "Pmt"
+
+#. (itstool) path: td/p
+#: C/financial.page:32
+msgid ""
+"Calculate the amount of the periodic payment of a loan, where payments are "
+"made at the end of each payment period."
+msgstr ""
+"Υπολογίζει το ποσό της περιοδικής πληρωμής -δόσης- ενός δανείου, αν η "
+"πληρωμή των δόσεων γίνεται στο τέλος κάθε περιόδου."
+
+#. (itstool) path: td/p
+#: C/financial.page:35
+msgid "Pv"
+msgstr "Pv"
+
+#. (itstool) path: td/p
+#: C/financial.page:36
+msgid ""
+"Calculate the present value of an investment based on a series of equal "
+"payments discounted at a periodic interest rate over the number of payment "
+"periods in the term."
+msgstr ""
+"Υπολογίζει την τρέχουσα αξία μιας επένδυσης που συνίσταται σε μια σειρά "
+"ισόποσων πληρωμών και η οποία υπόκειται σε μείωση κατά ένα περιοδικό "
+"επιτόκιο κατά τη διάρκεια των πληρωμών."
+
+#. (itstool) path: td/p
+#: C/financial.page:39
+msgid "Rate"
+msgstr "Rate"
+
+#. (itstool) path: td/p
+#: C/financial.page:40
+msgid ""
+"Calculate the periodic interest necessary to increase an investment to a "
+"future value, over the number of compounding periods."
+msgstr ""
+"Υπολογίζει το περιοδικό επιτόκιο που απαιτείται προκειμένου να ανέλθει η "
+"αξία τηςεπένδυσης σε συγκεκριμένη μελλοντική αξία μετά από ορισμένο αριθμό "
+"περιόδων ανατοκισμού."
+
+#. (itstool) path: td/p
+#: C/financial.page:43
+msgid "Sln"
+msgstr "Sln"
+
+#. (itstool) path: td/p
+#: C/financial.page:44
+msgid ""
+"Calculate the straight-line depreciation of an asset for one period. The "
+"straight-line method of depreciation divides the depreciable cost evenly "
+"over the useful life of an asset. The useful life is the number of periods, "
+"typically years, over which an asset is depreciated."
+msgstr ""
+"Υπολογίζει τη σταθερή απόσβεση ενός στοιχείου ενεργητικού για μια περίοδο. "
+"Στη σταθερή μέθοδο απόσβεσης, η αποσβεστέα αξία διαιρείται δια της ωφέλιμης "
+"ζωής του στοιχείου ενεργητικού. Η ωφέλιμη ζωή είναι ο αριθμός των περιόδων, "
+"συνήθως ετών, κατά τη διάρκεια των οποίων συντελείται η απόσβεση."
+
+#. (itstool) path: td/p
+#: C/financial.page:47
+msgid "Syd"
+msgstr "Syd"
+
+#. (itstool) path: td/p
+#: C/financial.page:48
+msgid ""
+"Calculate the depreciation allowance on an asset for a specified period of "
+"time, using the Sum-of-the-Years'-Digits method. This method of depreciation "
+"accelerates the rate of depreciation, so that more depreciation expense "
+"occurs in earlier periods than in later ones. The useful life is the number "
+"of periods, typically years, over which an asset is depreciated."
+msgstr ""
+"Υπολογίζει την απόσβεση ενός στοιχείου ενεργητικού για συγκεκριμένη χρονική "
+"περίοδο με βάση τη μέθοδο της φθίνουσας απόσβεσης με συντελεστή τα έτη ζωής. "
+"Αυτή η μέθοδος απόσβεσης προβλέπει αυξανόμενο ρυθμό απόσβεσης, έτσι ώστε η "
+"απόσβεση να είναι μεγαλύτερη στην αρχή της χρονικής περιόδου. Η ωφέλιμη ζωή "
+"είναι ο αριθμός των περιόδων, συνήθως ετών, κατά τη διάρκεια των οποίων "
+"συντελείται η απόσβεση."
+
+#. (itstool) path: td/p
+#: C/financial.page:51
+msgid "Term"
+msgstr "Term"
+
+#. (itstool) path: td/p
+#: C/financial.page:52
+msgid ""
+"Calculate the number of payment periods that are necessary during the term "
+"of an ordinary annuity, to accumulate a future value, at a periodic interest "
+"rate."
+msgstr ""
+"Υπολογίζει τον αριθμό των περιόδων πληρωμής που απαιτούνται κατά τη διάρκεια "
+"μιας απλής ετήσιας προσόδου για την επίτευξη μιας μελλοντικής αξίας, με βάση "
+"συγκεκριμένο περιοδικό επιτόκιο."
+
+#. (itstool) path: note/p
+#: C/financial.page:56
+msgid "Financial functions cannot be performed using the keyboard."
+msgstr ""
+"Οι οικονομικές συναρτήσεις δε μπορούν να εφαρμοστούν με χρήση του "
+"πληκτρολογίου."
+
+#. (itstool) path: page/title
+#: C/functions.page:9
+msgid "Functions"
+msgstr "Συναρτήσεις"
+
+#. (itstool) path: page/p
+#: C/functions.page:11
+msgid ""
+"Functions can be used by inserting the name of the function followed by "
+"function arguments. <app>Calculator</app> also support user-defined "
+"functions. If the argument is not a number or <link xref=\"variable\">a "
+"single variable</link> then write each argument separated by semicolon and "
+"use parenthesis around the argument list."
+msgstr ""
+"Οι συναρτήσεις μπορούν να χρησιμοποιηθούν εισάγοντας το όνομα της συνάρτησης "
+"ακολουθούμενο από τα ορίσματα της συνάρτησης. Η <app>Αριθμομηχανή</app> "
+"επίσης υποστηρίζει συναρτήσεις ορισμένες από τον χρήστη. Αν το όρισμα δεν "
+"είναι αριθμός ή μια <link xref=\"variable\">μεταβλητή</link>, τότε γράψτε "
+"κάθε όρισμα ξεχωριστά με κόμμα και χρησιμοποιήστε παρενθέσεις γύρω από την "
+"λίστα ορισμάτων."
+
+#. (itstool) path: example/p
+#. Translators: Do not translate the word 'sin'!
+#: C/functions.page:16
+msgid "sin 30"
+msgstr "sin 30"
+
+#. (itstool) path: example/p
+#. Translators: Do not translate the word 'abs'!
+#: C/functions.page:19
+msgid "abs (5−9)"
+msgstr "abs (5−9)"
+
+#. (itstool) path: example/p
+#. Translators: Do not translate the word 'fun'!
+#: C/functions.page:22
+msgid "fun (9;10)"
+msgstr "fun (9;10)"
+
+#. (itstool) path: page/p
+#: C/functions.page:26
+msgid ""
+"To add a new function type the function in the format as given below. A "
+"function name and arguments must only contain upper or lower case "
+"characters, or underscores. The part after @ is the function description "
+"which is optional."
+msgstr "Για να προσθέσετε μια νέα συνάρτηση, πληκτρολογήστε τη στη μορφή που δίνεται παρακάτω. Το όνομα της συνάρτησης και τα ορίσματα πρέπει να περιέχουν μόνο πεζούς ή κεφαλαίους χαρακτήρες. Το μέρος μετά το @ είναι η περιγραφή της συνάρτησης, η οποία είναι προαιρετική."
+
+#. (itstool) path: example/p
+#: C/functions.page:30
+msgid ""
+"SimpleInterest (principal; rate; time) = principal * rate * time @ Simple "
+"Interest formula"
+msgstr ""
+"SimpleInterest (principal; rate; time) = principal * rate * time @ Φόρμουλα "
+"Απλού Επιτοκίου"
+
+#. (itstool) path: page/p
+#: C/functions.page:34
+msgid "Functions can also be added and inserted using the f(x) button."
+msgstr ""
+"Οι συναρτήσεις μπορούν επίσης να προστίθενται και να εισάγονται "
+"χρησιμοποιώντας στο κουμπί f(x)."
+
+#. (itstool) path: example/p
+#: C/functions.page:38
+msgid ""
+"Click on f(x). Type the function name in the box, choose the number of "
+"arguments and click on the plus sign button next to it. On the calculator "
+"screen type the function expression and press <key>Enter</key>."
+msgstr ""
+"Κάντε κλικ στο f(x). Πληκτρολογήστε το όνομα της συνάρτησης στο πλαίσιο, "
+"επιλέξτε τον αριθμό των ορισμάτων και πατήστε το κουμπί με το σύμβολο συν "
+"που είναι δίπλα σε αυτό. Στην οθόνη της αριθμομηχανής πληκτρολογήστε την "
+"έκφραση της συνάρτησης και πατήστε το πλήκτρο <key>Εισαγωγή</key>."
+
+#. (itstool) path: example/p
+#: C/functions.page:43
+msgid "Click on f(x). Choose the function and click on it."
+msgstr "Κάντε κλικ στο f(x). Διαλέξτε την συνάρτηση και επιλέξτε την."
+
+#. (itstool) path: page/p
+#: C/functions.page:47
+msgid "The following functions are defined."
+msgstr "Έχουν οριστεί οι εξής συναρτήσεις."
+
+#. (itstool) path: td/p
+#. (itstool) path: page/title
+#: C/functions.page:52 C/trigonometry.page:9
+msgid "Trigonometry"
+msgstr "Τριγωνομετρία"
+
+#. (itstool) path: td/p
+#: C/functions.page:56
+msgid "<link xref=\"trigonometry\">Sine</link>"
+msgstr "<link xref=\"trigonometry\">Ημίτονο</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:60
+msgid "<link xref=\"trigonometry\">Cosine</link>"
+msgstr "<link xref=\"trigonometry\">Συνημίτονο</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:64
+msgid "<link xref=\"trigonometry\">Tangent</link>"
+msgstr "<link xref=\"trigonometry\">Εφαπτομένη</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:68
+msgid "<link xref=\"trigonometry\">Inverse Sine</link>"
+msgstr "<link xref=\"trigonometry\">Αντίστροφο ημίτονο</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:72
+msgid "<link xref=\"trigonometry\">Inverse Cosine</link>"
+msgstr "<link xref=\"trigonometry\">Αντίστροφο συνημίτονο</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:76
+msgid "<link xref=\"trigonometry\">Inverse Tangent</link>"
+msgstr "<link xref=\"trigonometry\">Αντίστροφη εφαπτομένη</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:80
+msgid "<link xref=\"trigonometry\">Hyperbolic Sine</link>"
+msgstr "<link xref=\"trigonometry\">Υπερβολικό ημίτονο</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:84
+msgid "<link xref=\"trigonometry\">Hyperbolic Cosine</link>"
+msgstr "<link xref=\"trigonometry\">Υπερβολικό συνημίτονο</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:88
+msgid "<link xref=\"trigonometry\">Hyperbolic Tangent</link>"
+msgstr "<link xref=\"trigonometry\">Υπερβολική εφαπτομένη</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:92
+msgid "<link xref=\"trigonometry\">Inverse Hyperbolic Sine</link>"
+msgstr "<link xref=\"trigonometry\">Αντίστροφο υπερβολικό ημίτονο</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:96
+msgid "<link xref=\"trigonometry\">Inverse Hyperbolic Cosine</link>"
+msgstr "<link xref=\"trigonometry\">Αντίστροφο υπερβολικό συνημίτονο</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:100
+msgid "<link xref=\"trigonometry\">Inverse Hyperbolic Tangent</link>"
+msgstr "<link xref=\"trigonometry\">Αντίστροφη υπερβολική εφαπτομένη</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:103
+msgid "Complex"
+msgstr "Μιγαδικοί αριθμοί"
+
+#. (itstool) path: td/p
+#: C/functions.page:107
+msgid "<link xref=\"complex\">Complex Conjugate</link>"
+msgstr "<link xref=\"complex\">Συζυγής μιγαδικός</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:111
+msgid "<link xref=\"complex\">Complex Argument</link>"
+msgstr "<link xref=\"complex\">Όρισμα μιγαδικού</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:115
+msgid "<link xref=\"complex\">Real Component</link>"
+msgstr "<link xref=\"complex\">Πραγματικό μέρος</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:119
+msgid "<link xref=\"complex\">Imaginary Component</link>"
+msgstr "<link xref=\"complex\">Φανταστικό μέρος</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:122 C/mouse.page:29
+msgid "Programming"
+msgstr "Προγραμματιστική"
+
+#. (itstool) path: td/p
+#: C/functions.page:126
+msgid "<link xref=\"mode-programming\">Two’s Complement</link>"
+msgstr "<link xref=\"mode-programming\">Συμπλήρωμα ως προς 2</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:130
+msgid "<link xref=\"mode-programming\">Swap Endianness</link>"
+msgstr "<link xref=\"mode-programming\">Αντιστροφή Endianness</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:134
+msgid "<link xref=\"modulus\">Modulus Divide</link>"
+msgstr "<link xref=\"modulus\">Υπόλοιπο διαίρεσης ακεραίων</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:138
+msgid "<link xref=\"modulus\">Modular Exponentiation</link>"
+msgstr "<link xref=\"modulus\">Αριθμητική υπολοίπων ύψωσης σε δύναμη</link>"
+
+#. (itstool) path: td/p
+#. (itstool) path: page/title
+#: C/functions.page:141 C/rounding.page:9
+msgid "Rounding"
+msgstr "Στρογγυλοποίηση"
+
+#. (itstool) path: td/p
+#: C/functions.page:145
+msgid "<link xref=\"rounding\">Round</link>"
+msgstr "<link xref=\"rounding\">Στρογγυλοποίηση</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:149
+msgid "<link xref=\"rounding\">Floor</link>"
+msgstr "<link xref=\"rounding\">Στρογγυλοποίηση προς τα κάτω</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:153
+msgid "<link xref=\"rounding\">Ceiling</link>"
+msgstr "<link xref=\"rounding\">Στρογγυλοποίηση προς τα πάνω</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:157
+msgid "<link xref=\"rounding\">Integer Component</link>"
+msgstr "<link xref=\"rounding\">Ακέραιο μέρος</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:161
+msgid "<link xref=\"rounding\">Fractional Component</link>"
+msgstr "<link xref=\"rounding\">Κλασματικό μέρος</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:164
+msgid "Statistics"
+msgstr "Στατιστική"
+
+#. (itstool) path: td/p
+#: C/functions.page:168
+msgid "Sum"
+msgstr "Άθροισμα"
+
+#. (itstool) path: td/p
+#: C/functions.page:172
+msgid "Sum of Squares"
+msgstr "Άθροισμα τετραγώνων"
+
+#. (itstool) path: td/p
+#: C/functions.page:176
+msgid "Average"
+msgstr "Μέσος όρος"
+
+#. (itstool) path: td/p
+#: C/functions.page:180
+msgid "Median"
+msgstr "Διάμεσος"
+
+#. (itstool) path: td/p
+#: C/functions.page:184
+msgid "Minimum Value"
+msgstr "Ελάχιστη τιμή"
+
+#. (itstool) path: td/p
+#: C/functions.page:188
+msgid "Maximum Value"
+msgstr "Μέγιστη τιμή"
+
+#. (itstool) path: td/p
+#: C/functions.page:192
+msgid "Sample Standard Deviation"
+msgstr "Τυπική απόκλιση δείγματος"
+
+#. (itstool) path: td/p
+#: C/functions.page:196
+msgid "Population Standard Deviation"
+msgstr "Τυπική απόκλιση πληθυσμού"
+
+#. (itstool) path: td/p
+#: C/functions.page:200
+msgid "Sample Variance"
+msgstr "Διακύμανση δείγματος"
+
+#. (itstool) path: td/p
+#: C/functions.page:204
+msgid "Population Variance"
+msgstr "Διακύμανση πληθυσμού"
+
+#. (itstool) path: td/p
+#: C/functions.page:207
+msgid "Sundry"
+msgstr "Διάφορα"
+
+#. (itstool) path: td/p
+#: C/functions.page:211
+msgid "<link xref=\"logarithm\">Logarithm</link>"
+msgstr "<link xref=\"logarithm\">Λογάριθμος</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:215
+msgid "<link xref=\"logarithm\">Natural Logarithm</link>"
+msgstr "<link xref=\"logarithm\">Φυσικός λογάριθμος</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:219
+msgid "<link xref=\"power\">Square Root</link>"
+msgstr "<link xref=\"power\">Τετραγωνική ρίζα</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:223
+msgid "<link xref=\"absolute\">Absolute Value</link>"
+msgstr "<link xref=\"absolute\">Απόλυτη τιμή</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:227
+msgid "<link xref=\"absolute\">Signum</link>"
+msgstr "<link xref=\"absolute\">Πρόσημο</link>"
+
+#. (itstool) path: td/p
+#: C/functions.page:231
+msgid "Combination"
+msgstr "Συνδυασμός"
+
+#. (itstool) path: td/p
+#: C/functions.page:235
+msgid "Permutation"
+msgstr "Διάταξη"
+
+#. (itstool) path: td/p
+#: C/functions.page:239
+msgid "Greatest Common Divisor"
+msgstr "Μέγιστος κοινός διαιρέτης"
+
+#. (itstool) path: td/p
+#: C/functions.page:243
+msgid "Least Common Multiple"
+msgstr "Ελάχιστο κοινό πολλαπλάσιο"
+
+#. (itstool) path: td/p
+#: C/functions.page:247
+msgid "Comparison (Kronecker Delta)"
+msgstr "Σύγκριση (Δέλτα του Kronecker)"
+
+#. (itstool) path: credit/name
+#: C/history.page:12
+msgid "Gopal Krishnan"
+msgstr "Gopal Krishnan"
+
+#. (itstool) path: credit/years
+#: C/history.page:14
+msgid "2012, 2013"
+msgstr "2012, 2013"
+
+#. (itstool) path: credit/name
+#: C/history.page:18
+msgid "Sanket Dasgupta"
+msgstr "Sanket Dasgupta"
+
+#. (itstool) path: credit/years
+#: C/history.page:20
+msgid "2016, 2017"
+msgstr "2016, 2017"
+
+#. (itstool) path: credit/name
+#: C/history.page:24 C/keyboard.page:9 C/superscript.page:9
+msgid "Pranali Deshmukh"
+msgstr "Pranali Deshmukh"
+
+#. (itstool) path: credit/years
+#: C/history.page:26 C/keyboard.page:11 C/superscript.page:11
+msgid "2020"
+msgstr "2020"
+
+#. (itstool) path: page/title
+#: C/history.page:30
+msgid "Using the History View"
+msgstr "Χρήση της προβολής ιστορικού"
+
+#. (itstool) path: page/p
+#: C/history.page:32
+msgid ""
+"The History View is located above the entry box and is designed to show your "
+"previous calculations in the form of a scrollable list that can be clicked "
+"and scrolled through using a mouse."
+msgstr "Η προβολή ιστορικού βρίσκεται πάνω από το πλαίσιο εισαγωγής και έχει σχεδιαστεί για να εμφανίζει τους προηγούμενους υπολογισμούς σας με τη μορφή μιας κυλιόμενης λίστας. Κάνοντας κλικ σε μια καταχώριση στη λίστα, ο υπολογισμός και το αποτέλεσμα θα εμφανιστούν στο πλαίσιο εισαγωγής."
+
+#. (itstool) path: page/p
+#: C/history.page:37
+msgid ""
+"Once an entry has been selected, it will immediately show up in the entry "
+"box for you to manipulate and use."
+msgstr "Μόλις επιλεγεί μια καταχώριση, θα εμφανιστεί αμέσως στο πλαίσιο εισαγωγής ώστε να μπορείτε να την επεξεργαστείτε και να τη χρησιμοποιήσετε."
+
+#. (itstool) path: page/p
+#: C/history.page:40
+msgid ""
+"Finally, there is no upper limit on the number of calculations that can show "
+"up in the list for you to use."
+msgstr "Τέλος, δεν υπάρχει ανώτατο όριο στον αριθμό των υπολογισμών που μπορούν να εμφανιστούν στη λίστα προς χρήση."
+
+#. (itstool) path: info/title
+#: C/index.page:7
+msgctxt "link:trail"
+msgid "Calculator Help"
+msgstr "Βοήθεια αριθμομηχανής"
+
+#. (itstool) path: info/title
+#: C/index.page:8
+msgctxt "text"
+msgid "Calculator Help"
+msgstr "Βοήθεια αριθμομηχανής"
+
+#. (itstool) path: info/title
+#: C/index.page:9
+msgctxt "link"
+msgid "Calculator Help"
+msgstr "Βοήθεια αριθμομηχανής"
+
+#. (itstool) path: page/title
+#: C/index.page:17
+msgid "<_:media-1/> Calculator Help"
+msgstr "<_:media-1/> Βοήθεια αριθμομηχανής"
+
+#. (itstool) path: section/title
+#: C/index.page:20
+msgid "User Interface"
+msgstr "Διεπαφή χρήστη"
+
+#. (itstool) path: section/title
+#: C/index.page:24
+msgid "Equations"
+msgstr "Εξισώσεις"
+
+#. (itstool) path: section/title
+#: C/index.page:28
+msgid "Numbers"
+msgstr "Αριθμοί"
+
+#. (itstool) path: section/title
+#: C/index.page:32
+msgid "Conversions"
+msgstr "Μετατροπές"
+
+#. (itstool) path: section/title
+#: C/index.page:36
+msgid "Financial Calculations"
+msgstr "Εμπορικοί υπολογισμοί"
+
+#. (itstool) path: page/title
+#: C/keyboard.page:15
+msgid "Using the Keyboard"
+msgstr "Χρήση του πληκτρολογίου"
+
+#. (itstool) path: page/p
+#: C/keyboard.page:17
+msgid "All mathematical equations can be entered using the keyboard."
+msgstr ""
+"Όλες οι μαθηματικές εξισώσεις μπορούν να εισαχθούν χρησιμοποιώντας το "
+"πληκτρολόγιο."
+
+#. (itstool) path: page/p
+#: C/keyboard.page:20
+msgid ""
+"The following key combinations can be used to enter keys that may not be "
+"available on your keyboard."
+msgstr ""
+"Οι ακόλουθοι συνδυασμοί πλήκτρων μπορούν να χρησιμοποιηθούν για να εισάγετε "
+"σύμβολα που μπορεί να μην είναι διαθέσιμα στο πληκτρολόγιό σας."
+
+#. (itstool) path: td/p
+#: C/keyboard.page:25
+msgid "×"
+msgstr "×"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:26
+msgid "<key>*</key>"
+msgstr "<key>*</key>"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:29
+msgid "÷"
+msgstr "÷"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:30
+msgid "<key>/</key>"
+msgstr "<key>/</key>"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:33
+msgid "^"
+msgstr "^"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:34
+msgid "<key>*</key> twice"
+msgstr "δύο φορές το <key>*</key>"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:37
+msgid "√"
+msgstr "√"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:38
+msgid "<keyseq><key>Ctrl</key><key>R</key></keyseq>"
+msgstr "<keyseq><key>Ctrl</key><key>R</key></keyseq>"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:41 C/variables.page:60
+msgid "π"
+msgstr "π"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:42
+msgid "<keyseq><key>Ctrl</key><key>P</key></keyseq>"
+msgstr "<keyseq><key>Ctrl</key><key>P</key></keyseq>"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:45 C/variables.page:64
+msgid "τ"
+msgstr "τ"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:46
+msgid "<keyseq><key>Ctrl</key><key>T</key></keyseq>"
+msgstr "<keyseq><key>Ctrl</key><key>T</key></keyseq>"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:49
+msgid "°"
+msgstr "°"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:50
+msgid "<keyseq><key>Ctrl</key><key>'</key></keyseq>"
+msgstr "<keyseq><key>Ctrl</key><key>'</key></keyseq>"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:53
+msgid "⌈⌉"
+msgstr "⌈⌉"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:54
+msgid "<keyseq><key>Ctrl</key><key>[</key></keyseq><key>]</key>"
+msgstr "<keyseq><key>Ctrl</key><key>[</key></keyseq><key>]</key>"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:57
+msgid "⌊⌋"
+msgstr "⌊⌋"
+
+#. (itstool) path: td/p
+#: C/keyboard.page:58
+msgid "<keyseq><key>Alt</key><key>[</key></keyseq><key>]</key>"
+msgstr "<keyseq><key>Alt</key><key>[</key></keyseq><key>]</key>"
+
+#. (itstool) path: page/p
+#: C/keyboard.page:61
+msgid ""
+"To enter <link xref=\"superscript\">superscript numbers</link> use "
+"<keyseq><key>Ctrl</key>number</keyseq>, for <link "
+"xref=\"superscript\">subscript numbers</link> use <keyseq><key>Alt</"
+"key>number</keyseq>."
+msgstr "Για να εισάγετε <link xref=\"superscript\">εκθέτες</link> χρησιμοποιήστε <keyseq><key>Ctrl</key>αριθμός</keyseq>, για δείκτες χρησιμοποιήστε <keyseq><key>Alt</key>αριθμός</keyseq>."
+
+#. (itstool) path: p/link
+#: C/legal.xml:4
+msgid "Creative Commons Attribution-Share Alike 3.0 Unported License"
+msgstr "Άδεια Creative Commons Attribution-Share Alike 3.0 Unported"
+
+#. (itstool) path: license/p
+#: C/legal.xml:3
+msgid "This work is licensed under a <_:link-1/>."
+msgstr "Το έργο αυτό διανέμεται υπό την <_:link-1/>."
+
+#. (itstool) path: license/p
+#: C/legal.xml:6
+msgid ""
+"As a special exception, the copyright holders give you permission to copy, "
+"modify, and distribute the example code contained in this document under the "
+"terms of your choosing, without restriction."
+msgstr ""
+"Ως ειδική εξαίρεση, οι πνευματικοί ιδιοκτήτες σας επιτρέπουν να αντιγράψετε, "
+"να τροποποιήσετε και να αναδιανείμετε τα παραδείγματα πηγαίου κώδικα που "
+"περιλαμβάνονται σε αυτό το έγγραφο υπό τους όρους της επιλογής σας, χωρίς "
+"περιορισμό."
+
+#. (itstool) path: page/title
+#: C/logarithm.page:9
+msgid "Logarithms"
+msgstr "Λογάριθμοι"
+
+#. (itstool) path: page/p
+#: C/logarithm.page:11
+msgid ""
+"Logarithms can be calculated using the log <link xref=\"function\">function</"
+"link>."
+msgstr ""
+"Οι λογάριθμοι μπορούν να υπολογιστούν χρησιμοποιώντας τη <link "
+"xref=\"function\">συνάρτηση</link> log."
+
+#. (itstool) path: example/p
+#: C/logarithm.page:15
+msgid "log 100"
+msgstr "log 100"
+
+#. (itstool) path: page/p
+#: C/logarithm.page:19
+msgid ""
+"To calculate a logarithm in a different base use a <link "
+"xref=\"superscript\">subscript number</link> or normal number after the "
+"function."
+msgstr "Για να υπολογίσετε έναν λογάριθμο με διαφορετική βάση, χρησιμοποιήστε έναν <link xref=\"superscript\">αριθμό δείκτη</link> ή κανονικούς αριθμούς ως ορίσματα στον λογάριθμο διαχωρισμένους με ελληνικό ερωτηματικό (;):"
+
+#. (itstool) path: example/p
+#: C/logarithm.page:23
+msgid "log₂ 32"
+msgstr "log₂ 32"
+
+#. (itstool) path: example/p
+#: C/logarithm.page:26
+msgid "log2 (32)"
+msgstr "log2 (32)"
+
+#. (itstool) path: example/p
+#: C/logarithm.page:29
+msgid "log (32;2)"
+msgstr "log (32;2)"
+
+#. (itstool) path: page/p
+#: C/logarithm.page:33
+msgid "To calculate a natural logarithm use the ln function."
+msgstr "Για να υπολογίσετε το φυσικό λογάριθμο χρησιμοποιήστε τη συνάρτηση ln."
+
+#. (itstool) path: example/p
+#: C/logarithm.page:37
+msgid "ln 1.32"
+msgstr "ln 1.32"
+
+#. (itstool) path: page/p
+#: C/logarithm.page:41
+msgid ""
+"Euler's number can be entered by using the <link xref=\"variable\">constant</"
+"link> e."
+msgstr "Ο αριθμός του Euler μπορεί να εισαχθεί χρησιμοποιώντας τη <link xref=\"variable\">σταθερά</link> e."
+
+#. (itstool) path: example/p
+#: C/logarithm.page:45
+msgid "e^1.32"
+msgstr "e^1.32"
+
+#. (itstool) path: page/title
+#: C/mode-programming.page:9
+msgid "Programming Mode"
+msgstr "Λειτουργία προγραμματισμού"
+
+#. (itstool) path: page/p
+#: C/mode-programming.page:11
+msgid ""
+"<gui style=\"menuitem\">Programming mode</gui> provides the tools required "
+"for common mathematical operations in software development. For example, "
+"programming mode makes math on hexadecimal numbers very easy. It also "
+"supports common <link xref=\"boolean\">bitwise operators</link> like "
+"<gui>NOT</gui>, <gui>AND</gui>, <gui>OR</gui>, etc. A binary view for "
+"numbers up to 64 bits long is displayed, where the user can manually toggle "
+"each bit using the mouse cursor."
+msgstr "Η <gui style=\"menuitem\">λειτουργία προγραμματισμού</gui> παρέχει τα εργαλεία που απαιτούνται για κοινές μαθηματικές πράξεις στον προγραμματισμό υπολογιστών."
+
+#. (itstool) path: page/p
+#: C/mode-programming.page:14
+msgid ""
+"Additionally, bit-shifting operations are possible by using the <gui>≪</"
+"gui>, <gui>≫</gui> and <gui>⋙</gui> buttons. <link xref=\"modulus\">Modulo "
+"arithmetic</link> can be accomplished using the <gui>mod</gui> button."
+msgstr "Επιπλέον, πράξεις ολίσθησης δυαδικών ψηφίων είναι δυνατές χρησιμοποιώντας τα κουμπιά <gui>≪</gui>, <gui>≫</gui> και <gui>⋙</gui>. Τα <gui>≪</gui> και <gui>≫</gui> εκτελούν αριθμητική ολίσθηση, ενώ το <gui>⋙</gui> εκτελεί λογική ολίσθηση."
+
+#. (itstool) path: page/p
+#: C/mode-programming.page:17
+msgid ""
+"The default word size for bitwise, two’s complement, and swap endianness "
+"functions can be changed both in the <gui style=\"menuitem\">Preferences</"
+"gui> menu, or by using the word size button in the bottom of the keypad "
+"while in programming mode. This will affect how results from these functions "
+"are shown. For example, here we show the two’s complement of the number 6B "
+"in 64 bit and 16 bit word sizes:"
+msgstr "Το προεπιλεγμένο μέγεθος λέξης για συναρτήσεις δυαδικών πράξεων, συμπληρώματος ως προς δύο και αντιστροφής endianness μπορεί να αλλάξει τόσο στο μενού <gui style=\"menuitem\">Προτιμήσεις</gui> όσο και στο μενού πάνω από το πληκτρολόγιο."
+
+#. (itstool) path: example/p
+#: C/mode-programming.page:21
+msgid "64 bit:"
+msgstr "64 bit:"
+
+#. (itstool) path: example/p
+#: C/mode-programming.page:24 C/mode-programming.page:33
+msgid "twos 6B"
+msgstr "twos 6B"
+
+#. (itstool) path: example/p
+#: C/mode-programming.page:27
+msgid "FFFFFFFFFFFFFF95"
+msgstr "FFFFFFFFFFFFFF95"
+
+#. (itstool) path: example/p
+#: C/mode-programming.page:30
+msgid "16 bit:"
+msgstr "16 bit:"
+
+#. (itstool) path: example/p
+#: C/mode-programming.page:36
+msgid "FF95"
+msgstr "FF95"
+
+#. (itstool) path: note/p
+#: C/mode-programming.page:41
+msgid ""
+"Attempting to enter a larger number than will fit in the selected word size "
+"will result in an Overflow error."
+msgstr "Η προσπάθεια εισαγωγής μεγαλύτερου αριθμού από αυτόν που χωράει στο επιλεγμένο μέγεθος λέξης θα οδηγήσει σε σφάλμα υπερχείλισης (Overflow)."
+
+#. (itstool) path: page/title
+#: C/modulus.page:9
+msgid "Modulus Division"
+msgstr "Υπόλοιπο διαίρεσης ακεραίων"
+
+#. (itstool) path: page/p
+#: C/modulus.page:11
+msgid ""
+"Modulus division is performed using the mod operator or the mod <link "
+"xref=\"function\">function</link>."
+msgstr "Η διαίρεση υπολοίπου εκτελείται χρησιμοποιώντας τον τελεστή mod ή τη <link xref=\"function\">συνάρτηση</link> mod."
+
+#. (itstool) path: example/p
+#: C/modulus.page:15
+msgid "9 mod 5"
+msgstr "9 mod 5"
+
+#. (itstool) path: example/p
+#: C/modulus.page:18
+msgid "mod (9;5)"
+msgstr "mod (9;5)"
+
+#. (itstool) path: page/p
+#: C/modulus.page:22
+msgid ""
+"Modular exponentiation x^y mod p is performed using the modexp <link "
+"xref=\"function\">function</link>."
+msgstr "Η αριθμητική υπολοίπων ύψωσης σε δύναμη x^y mod p εκτελείται χρησιμοποιώντας τη <link xref=\"function\">συνάρτηση</link> modexp."
+
+#. (itstool) path: example/p
+#: C/modulus.page:26
+msgid "modexp (9;3;5)"
+msgstr "modexp (9;3;5)"
+
+#. (itstool) path: page/title
+#: C/mouse.page:9
+msgid "Using the Mouse"
+msgstr "Χρήση του ποντικιού"
+
+#. (itstool) path: page/p
+#: C/mouse.page:11
+msgid ""
+"All equations can be entered using the mouse. To access all buttons there "
+"are a number of modes that can be selected from the <gui>Mode</gui> menu."
+msgstr ""
+"Όλες οι εξισώσεις μπορούν να εισαχθούν με χρήση του ποντικιού. Για πρόσβαση "
+"σε όλα τα κουμπιά υπάρχει ένας αριθμός από λειτουργίες που μπορείτε να "
+"επιλέξετε από το μενού <gui>Λειτουργία</gui>."
+
+#. (itstool) path: td/p
+#: C/mouse.page:17
+msgid "Basic"
+msgstr "Βασική"
+
+#. (itstool) path: td/p
+#: C/mouse.page:18
+msgid ""
+"Provides buttons suitable for <link xref=\"equation\">basic equations</link>"
+msgstr ""
+"Παρέχει κουμπιά κατάλληλα για <link xref=\"equation\">βασικές εξισώσεις</"
+"link>"
+
+#. (itstool) path: td/p
+#: C/mouse.page:21
+msgid "Advanced"
+msgstr "Προχωρημένη"
+
+#. (itstool) path: td/p
+#: C/mouse.page:22
+msgid ""
+"Provides buttons suitable for advanced mathematics such as <link "
+"xref=\"trigonometry\"/>"
+msgstr ""
+"Παρέχει κουμπιά κατάλληλα για προχωρημένα μαθηματικά όπως <link "
+"xref=\"trigonometry\"/>"
+
+#. (itstool) path: td/p
+#: C/mouse.page:25
+msgid "Financial"
+msgstr "Εμπορική"
+
+#. (itstool) path: td/p
+#: C/mouse.page:26
+msgid ""
+"Provides buttons suitable for <link xref=\"financial\">financial equations</"
+"link>"
+msgstr ""
+"Παρέχει κουμπιά κατάλληλα για <link xref=\"financial\">οικονομικές "
+"εξισώσεις</link>"
+
+#. (itstool) path: td/p
+#: C/mouse.page:30
+msgid "Provides buttons suitable for computer programmers"
+msgstr "Παρέχει κουμπιά κατάλληλα για προγραμματιστές υπολογιστών"
+
+#. (itstool) path: td/p
+#: C/mouse.page:33
+msgid "Conversion"
+msgstr "Μετατροπή"
+
+#. (itstool) path: td/p
+#: C/mouse.page:34
+msgid "Provides buttons suitable for unit conversions"
+msgstr "Παρέχει κουμπιά κατάλληλα για μετατροπές μονάδων"
+
+#. (itstool) path: page/title
+#: C/number-display.page:9
+msgid "Result Format"
+msgstr "Μορφή αποτελέσματος"
+
+#. (itstool) path: page/p
+#: C/number-display.page:11
+msgid ""
+"To change the format used to display results, press the menu button in the "
+"top-right corner of the window and select the number format to use from the "
+"menu."
+msgstr "Για να αλλάξετε τη μορφή που χρησιμοποιείται για την εμφάνιση των αποτελεσμάτων, πατήστε το κουμπί μενού στην επάνω δεξιά γωνία του παραθύρου και επιλέξτε <gui style=\"menuitem\">Προτιμήσεις</gui>."
+
+#. (itstool) path: td/p
+#: C/number-display.page:18
+msgid "<gui>Automatic</gui>"
+msgstr "<gui>Αυτόματα</gui>"
+
+#. (itstool) path: td/p
+#: C/number-display.page:19
+msgid ""
+"Small results are displayed as <gui>Fixed</gui> notation while long results "
+"are displayed as <gui>Scientific</gui> notation"
+msgstr ""
+"Μικρά αποτελέσματα εμφανίζονται ως <gui>σταθερή</gui> σημειογραφία, ενώ "
+"μεγάλα αποτελέσματα εμφανίζονται ως <gui>επιστημονική</gui> σημειογραφία"
+
+#. (itstool) path: td/p
+#: C/number-display.page:22
+msgid "<gui>Fixed</gui>"
+msgstr "<gui>Σταθερό</gui>"
+
+#. (itstool) path: td/p
+#: C/number-display.page:23
+msgid "Results are always displayed as decimal numbers"
+msgstr "Τα αποτελέσματα εμφανίζονται πάντα ως δεκαδικοί αριθμοί"
+
+#. (itstool) path: td/p
+#: C/number-display.page:26
+msgid "<gui>Scientific</gui>"
+msgstr "<gui>Επιστημονική</gui>"
+
+#. (itstool) path: td/p
+#: C/number-display.page:27
+msgid ""
+"Results are displayed in <link xref=\"scientific\">scientific notation</link>"
+msgstr ""
+"Τα αποτελέσματα εμφανίζονται σε <link xref=\"scientific\">επιστημονική "
+"μορφή</link>"
+
+#. (itstool) path: td/p
+#: C/number-display.page:30
+msgid "<gui>Engineering</gui>"
+msgstr "<gui>Τεχνολογική</gui>"
+
+#. (itstool) path: td/p
+#: C/number-display.page:31
+msgid ""
+"Results are displayed in scientific notation except the exponent is always a "
+"multiple of three"
+msgstr ""
+"Τα αποτελέσματα εμφανίζονται με επιστημονική μορφή, αλλά ο εκθέτης είναι "
+"πάντα πολλαπλάσιο του τρία"
+
+#. (itstool) path: page/p
+#: C/number-display.page:34
+msgid ""
+"The number of decimal places, if trailing zeroes are shown and if digits are "
+"grouped can also be configured in <gui style=\"menuitem\">Preferences</gui>."
+msgstr "Ο αριθμός των δεκαδικών ψηφίων, αν θα εμφανίζονται τα τελικά μηδενικά και αν τα ψηφία θα ομαδοποιούνται μπορούν επίσης να ρυθμιστούν στις <gui style=\"menuitem\">Προτιμήσεις</gui>."
+
+#. (itstool) path: page/title
+#: C/percentage.page:9
+msgid "Percentages"
+msgstr "Ποσοστά"
+
+#. (itstool) path: page/p
+#: C/percentage.page:11
+msgid "Percentages are calculated using the % symbol."
+msgstr "Τα ποσοστά υπολογίζονται χρησιμοποιώντας το σύμβολο %."
+
+#. (itstool) path: page/p
+#: C/percentage.page:14
+msgid ""
+"When added or subtracted the percentage symbol resolves to one percent of "
+"the value being added or subtracted from. The following equation calculates "
+"the price of a $140 item with 15% tax (140 + (15÷100)×140)."
+msgstr ""
+"Όταν προστίθεται ή αφαιρείται, το σύμβολο ποσοστού αντιστοιχεί στο ένα τοις "
+"εκατό της τιμής στην οποία προστίθεται ή από την οποία αφαιρείται. Η "
+"ακόλουθη εξίσωση υπολογίζει την τιμή ενός αντικειμένου με αξία $140 με φόρο "
+"15% (140 + (15÷100)×140)."
+
+#. (itstool) path: example/p
+#: C/percentage.page:19
+msgid "140+15%"
+msgstr "140+15%"
+
+#. (itstool) path: page/p
+#: C/percentage.page:23
+msgid ""
+"In all other cases the percentage symbol resolves to a fraction out of 100. "
+"The following equation calculates one quarter of 80 apples ((25÷100)×80)."
+msgstr ""
+"Σε οποιαδήποτε άλλη περίπτωση το σύμβολο ποσοστού αντιστοιχεί σε ένα κλάσμα "
+"του 100. Η ακόλουθη εξίσωση υπολογίζει το ένα τέταρτο από 80 μήλα "
+"((25÷100)×80)."
+
+#. (itstool) path: example/p
+#: C/percentage.page:28
+msgid "25%×80"
+msgstr "25%×80"
+
+#. (itstool) path: credit/years
+#: C/power.page:13 C/power.page:18
+msgid "2015"
+msgstr "2015"
+
+#. (itstool) path: credit/name
+#: C/power.page:16
+msgid "Sebastian Rasmussen"
+msgstr "Sebastian Rasmussen"
+
+#. (itstool) path: page/title
+#: C/power.page:22
+msgid "Powers and Roots"
+msgstr "Δυνάμεις και ρίζες"
+
+#. (itstool) path: page/p
+#: C/power.page:24
+msgid ""
+"Powers are entered by putting a <link xref=\"superscript\">superscript "
+"number</link> after the value."
+msgstr ""
+"Οι δυνάμεις εισάγονται βάζοντας ένα <link xref=\"superscript\">υπερυψωμένο "
+"αριθμό</link> μετά την τιμή."
+
+#. (itstool) path: example/p
+#: C/power.page:28
+msgid "5²"
+msgstr "5²"
+
+#. (itstool) path: page/p
+#: C/power.page:31
+msgid ""
+"The inverse of a number can be entered using the inverse symbol ⁻¹ "
+"(<keyseq><key>Ctrl</key><key>I</key></keyseq>)."
+msgstr ""
+"Το αντίστροφο ενός αριθμού μπορεί να εισαχθεί με το σύμβολο αντιστροφής ⁻¹ "
+"(<keyseq><key>Ctrl</key><key>I</key></keyseq>)."
+
+#. (itstool) path: example/p
+#: C/power.page:35
+msgid "3⁻¹"
+msgstr "3⁻¹"
+
+#. (itstool) path: page/p
+#: C/power.page:38
+msgid ""
+"Powers can also be calculated using the ^ symbol. This allows the power to "
+"be an equation."
+msgstr ""
+"Οι δυνάμεις μπορούν επίσης να υπολογιστούν με το σύμβολο ^. Αυτό επιτρέπει "
+"στη δύναμη να αποτελείται από μια εξίσωση."
+
+#. (itstool) path: example/p
+#: C/power.page:42
+msgid "5^(6−2)"
+msgstr "5^(6−2)"
+
+#. (itstool) path: page/p
+#: C/power.page:45
+msgid ""
+"If your keyboard does not have a <key>^</key> key you can use <key>*</key> "
+"twice."
+msgstr ""
+"Αν το πληκτρολόγιό σας δεν έχει πλήκτρο <key>^</key> μπορείτε να "
+"χρησιμοποιήσετε δύο φορές το <key>*</key>."
+
+#. (itstool) path: page/p
+#: C/power.page:48
+msgid ""
+"Square roots can be calculated using the √ symbol (<keyseq><key>Ctrl</"
+"key><key>R</key></keyseq>) or sqrt <link xref=\"function\">function</link>."
+msgstr "Οι τετραγωνικές ρίζες μπορούν να υπολογιστούν χρησιμοποιώντας το σύμβολο √ (<keyseq><key>Ctrl</key><key>R</key></keyseq>) ή τη <link xref=\"function\">συνάρτηση</link> sqrt."
+
+#. (itstool) path: example/p
+#: C/power.page:52
+msgid "√2"
+msgstr "√2"
+
+#. (itstool) path: example/p
+#: C/power.page:53
+msgid "sqrt (2)"
+msgstr "sqrt (2)"
+
+#. (itstool) path: page/p
+#: C/power.page:56
+msgid ""
+"n-th roots can be calculated by putting a <link "
+"xref=\"superscript\">subscript number</link> or <link "
+"xref=\"superscript\">superscript number</link> before the root sign."
+msgstr "Οι νιοστές ρίζες μπορούν να υπολογιστούν βάζοντας έναν <link xref=\"superscript\">αριθμό δείκτη</link> ή <link xref=\"superscript\">εκθέτη</link> πριν από το σύμβολο της ρίζας, ή με τη <link xref=\"function\">συνάρτηση</link> root."
+
+#. (itstool) path: example/p
+#: C/power.page:60
+msgid "₃√2"
+msgstr "₃√2"
+
+#. (itstool) path: example/p
+#: C/power.page:61
+msgid "³√2"
+msgstr "³√2"
+
+#. (itstool) path: page/p
+#: C/rounding.page:11
+msgid ""
+"Nearest integer values tying away from zero are calculated using the [ and ] "
+"symbols or round <link xref=\"function\">function</link>."
+msgstr "Οι πλησιέστερες ακέραιες τιμές με στρογγυλοποίηση μακριά από το μηδέν υπολογίζονται χρησιμοποιώντας τα σύμβολα [ και ] ή τη <link xref=\"function\">συνάρτηση</link> round."
+
+#. (itstool) path: example/p
+#: C/rounding.page:15
+msgid "[0.5]"
+msgstr "[0.5]"
+
+#. (itstool) path: example/p
+#: C/rounding.page:18
+msgid "round (0.5)"
+msgstr "round (0.5)"
+
+#. (itstool) path: page/p
+#: C/rounding.page:23
+msgid ""
+"Nearest integer values toward -∞ also known as floor values are calculated "
+"using the ⌊ and ⌋ symbols or floor <link xref=\"function\">function</link>."
+msgstr "Οι πλησιέστερες ακέραιες τιμές προς το -∞, γνωστές και ως τιμές στρογγυλοποίησης προς τα κάτω (floor), υπολογίζονται χρησιμοποιώντας τα σύμβολα ⌊ και ⌋ ή τη <link xref=\"function\">συνάρτηση</link> floor."
+
+#. (itstool) path: example/p
+#: C/rounding.page:27
+msgid "⌊0.5⌋"
+msgstr "⌊0.5⌋"
+
+#. (itstool) path: example/p
+#: C/rounding.page:30
+msgid "floor (0.5)"
+msgstr "floor (0.5)"
+
+#. (itstool) path: page/p
+#: C/rounding.page:35
+msgid ""
+"Nearest integer values toward +∞ also known as ceiling values are calculated "
+"using the ⌈ and ⌉ symbols or ceil <link xref=\"function\">function</link>."
+msgstr "Οι πλησιέστερες ακέραιες τιμές προς το +∞, γνωστές και ως τιμές στρογγυλοποίησης προς τα πάνω (ceiling), υπολογίζονται χρησιμοποιώντας τα σύμβολα ⌈ και ⌉ ή τη <link xref=\"function\">συνάρτηση</link> ceil."
+
+#. (itstool) path: example/p
+#: C/rounding.page:39
+msgid "⌈0.5⌉"
+msgstr "⌈0.5⌉"
+
+#. (itstool) path: example/p
+#: C/rounding.page:42
+msgid "ceil (0.5)"
+msgstr "ceil (0.5)"
+
+#. (itstool) path: page/p
+#: C/rounding.page:47
+msgid ""
+"Nearest integer values toward 0 i.e. the integer components are calculated "
+"using int <link xref=\"function\">function</link>."
+msgstr "Οι πλησιέστερες ακέραιες τιμές προς το 0, δηλ. τα ακέραια μέρη, υπολογίζονται χρησιμοποιώντας τη <link xref=\"function\">συνάρτηση</link> int."
+
+#. (itstool) path: page/p
+#: C/rounding.page:50
+msgid ""
+"The fractional components are calculated using frac <link "
+"xref=\"function\">function</link>."
+msgstr "Τα κλασματικά μέρη υπολογίζονται χρησιμοποιώντας τη <link xref=\"function\">συνάρτηση</link> frac."
+
+#. (itstool) path: example/p
+#: C/rounding.page:54
+msgid "int (0.5)"
+msgstr "int (0.5)"
+
+#. (itstool) path: example/p
+#: C/rounding.page:57
+msgid "frac (0.5)"
+msgstr "frac (0.5)"
+
+#. (itstool) path: page/title
+#: C/scientific.page:9
+msgid "Scientific Notation"
+msgstr "Επιστημονική μορφή"
+
+#. (itstool) path: page/p
+#: C/scientific.page:11
+msgid ""
+"To enter numbers in scientific format use the <keyseq><key>Ctrl</key><key>E</"
+"key></keyseq> shortcut. The <link xref=\"superscript\">number mode</link> "
+"automatically changes to superscript. To enter 2×10¹⁰⁰, start by entering "
+"the mantissa (2):"
+msgstr "Για να εισάγετε αριθμούς σε επιστημονική μορφή, χρησιμοποιήστε τη συντόμευση <keyseq><key>Ctrl</key><key>E</key></keyseq>. Η <link xref=\"superscript\">λειτουργία αριθμών</link> αλλάζει αυτόματα σε εκθέτη. Για να εισάγετε 2×10¹⁰⁰, ξεκινήστε εισάγοντας τη χαρακτηριστική (2):"
+
+#. (itstool) path: example/p
+#: C/scientific.page:17
+msgid "2"
+msgstr "2"
+
+#. (itstool) path: page/p
+#: C/scientific.page:21
+msgid "Then press <keyseq><key>Ctrl</key><key>E</key></keyseq>:"
+msgstr "Στη συνέχεια πατήστε <keyseq><key>Ctrl</key><key>E</key></keyseq>:"
+
+#. (itstool) path: example/p
+#: C/scientific.page:25
+msgid "2×10"
+msgstr "2×10"
+
+#. (itstool) path: page/p
+#: C/scientific.page:29
+msgid "Then enter the exponent (100):"
+msgstr "Κατόπιν εισάγετε τη δύναμη (100):"
+
+#. (itstool) path: example/p
+#: C/scientific.page:33
+msgid "2×10¹⁰⁰"
+msgstr "2×10¹⁰⁰"
+
+#. (itstool) path: page/p
+#: C/scientific.page:37
+msgid ""
+"To show results in scientific form change the <link xref=\"number-"
+"display\">result format</link>."
+msgstr ""
+"Για να εμφανίζονται τα αποτελέσματα σε επιστημονική μορφή αλλάξτε τη <link "
+"xref=\"number-display\">μορφή αποτελέσματος</link>."
+
+#. (itstool) path: info/title
+#: C/superscript.page:15
+msgctxt "sort"
+msgid "_"
+msgstr "_"
+
+#. (itstool) path: page/title
+#: C/superscript.page:19
+msgid "Superscript and Subscript"
+msgstr "Δυνάμεις και δείκτες"
+
+#. (itstool) path: page/p
+#: C/superscript.page:21
+msgid ""
+"Some equations may require numbers to be entered in superscript or subscript "
+"form, such as:"
+msgstr "Ορισμένες εξισώσεις μπορεί να απαιτούν την εισαγωγή αριθμών σε μορφή εκθέτη ή δείκτη, όπως:"
+
+#. (itstool) path: example/p
+#: C/superscript.page:25
+msgid "x³+2x²−5"
+msgstr "x³+2x²−5"
+
+#. (itstool) path: page/p
+#: C/superscript.page:29
+msgid ""
+"To enter superscript or subscript numbers with the mouse, select the number "
+"mode using the <gui>↑n</gui> and <gui>↓n</gui> buttons (available in all the "
+"modes except the <gui>keyboard mode</gui> and the <gui>conversion mode</"
+"gui>). When one of these modes is active clicking the number buttons will "
+"enter numbers in superscript or subscript. To return to normal number mode "
+"click the active number button."
+msgstr "Για να εισάγετε αριθμούς σε μορφή εκθέτη ή δείκτη με το ποντίκι, επιλέξτε τη λειτουργία αριθμών χρησιμοποιώντας τα κουμπιά <gui>↑n</gui> και <gui>↓n</gui> (διαθέσιμα σε όλες τις λειτουργίες εκτός από τη <gui>λειτουργία πληκτρολογίου</gui> και τη <gui>λειτουργία μετατροπής</gui>). Όταν μία από αυτές τις λειτουργίες είναι ενεργή, κάνοντας κλικ στα κουμπιά αριθμών θα εισαχθούν αριθμοί σε μορφή εκθέτη ή δείκτη. Για να επιστρέψετε στην κανονική λειτουργία αριθμών, κάντε κλικ στο ενεργό κουμπί αριθμών."
+
+#. (itstool) path: page/p
+#: C/superscript.page:34
+msgid ""
+"To enter superscript numbers use <keyseq><key>Ctrl</key>number</keyseq>, for "
+"subscript numbers use <keyseq><key>Alt</key>number</keyseq>."
+msgstr "Για να εισάγετε αριθμούς σε μορφή εκθέτη χρησιμοποιήστε <keyseq><key>Ctrl</key>αριθμός</keyseq>, για αριθμούς σε μορφή δείκτη χρησιμοποιήστε <keyseq><key>Alt</key>αριθμός</keyseq>."
+
+#. (itstool) path: page/p
+#: C/superscript.page:37
+msgid ""
+"The number mode returns to normal when entering the next non-number "
+"character, such as \"+\" or \"-\"."
+msgstr "Η λειτουργία αριθμών επιστρέφει στο κανονικό κατά την εισαγωγή του επόμενου μη αριθμητικού χαρακτήρα, όπως «+» ή «-»."
+
+#. (itstool) path: page/p
+#: C/trigonometry.page:11
+msgid ""
+"Trigonometry can be performed using the sin, cos, and tan <link "
+"xref=\"function\">function</link>."
+msgstr ""
+"Μπορείτε να εκτελέσετε τριγωνομετρία χρησιμοποιώντας τις <link "
+"xref=\"function\">συναρτήσεις</link> sin, cos και tan."
+
+#. (itstool) path: example/p
+#: C/trigonometry.page:15
+msgid "sin 45"
+msgstr "sin 45"
+
+#. (itstool) path: page/p
+#: C/trigonometry.page:19
+msgid "To change the angle units used, use one of the following methods:"
+msgstr "Για να αλλάξετε τις χρησιμοποιούμενες μονάδες γωνίας, χρησιμοποιήστε μία από τις ακόλουθες μεθόδους:"
+
+#. (itstool) path: item/p
+#: C/trigonometry.page:23
+msgid ""
+"Press the menu button in the top-right corner of the window and select <gui "
+"style=\"menuitem\">Preferences</gui>"
+msgstr "Πατήστε το κουμπί μενού στην επάνω δεξιά γωνία του παραθύρου και επιλέξτε <gui style=\"menuitem\">Προτιμήσεις</gui>"
+
+#. (itstool) path: item/p
+#: C/trigonometry.page:25
+msgid ""
+"In <gui>advanced mode</gui> you can use the Rad/Grad/Deg toggle button to "
+"toggle between units"
+msgstr "Στην <gui>προχωρημένη λειτουργία</gui> μπορείτε να χρησιμοποιήσετε το κουμπί εναλλαγής Rad/Grad/Deg για εναλλαγή μεταξύ μονάδων"
+
+#. (itstool) path: page/p
+#: C/trigonometry.page:28
+msgid ""
+"Trigonometry buttons are visible when in <link xref=\"mouse\">Advanced mode</"
+"link>."
+msgstr "Τα κουμπιά τριγωνομετρίας είναι ορατά στην <link xref=\"mouse\">Προχωρημένη λειτουργία</link>."
+
+#. (itstool) path: page/p
+#: C/trigonometry.page:31
+msgid ""
+"Hyperbolic functions are available by adding \"h\" to the end of a function."
+msgstr ""
+"Οι υπερβολικές συναρτήσεις είναι διαθέσιμες με την προσθήκη ενός \"h\" στο "
+"τέλος μιας συνάρτησης."
+
+#. (itstool) path: example/p
+#: C/trigonometry.page:35
+msgid "sinh 0.34"
+msgstr "sinh 0.34"
+
+#. (itstool) path: page/p
+#: C/trigonometry.page:39
+msgid ""
+"Inverse functions are entered either using the inverse symbol ⁻¹ "
+"(<keyseq><key>Ctrl</key><key>I</key></keyseq>) or the \"a\" form of the "
+"function. The following two equations are equivalent."
+msgstr ""
+"Οι αντίστροφες συναρτήσεις εισάγονται είτε χρησιμοποιώντας το σύμβολο "
+"αντιστροφής ⁻¹ (<keyseq><key>Ctrl</key><key>I</key></keyseq>) είτε με τη "
+"μορφή \"a\" της συνάρτησης. Οι δύο ακόλουθες εξισώσεις είναι ισότιμες."
+
+#. (itstool) path: example/p
+#: C/trigonometry.page:44
+msgid "sin⁻¹ 0.5"
+msgstr "sin⁻¹ 0.5"
+
+#. (itstool) path: example/p
+#: C/trigonometry.page:47
+msgid "asin 0.5"
+msgstr "asin 0.5"
+
+#. (itstool) path: page/p
+#: C/trigonometry.page:51
+msgid ""
+"To enter <link xref=\"variable\">π</link> with the keyboard use "
+"<keyseq><key>Ctrl</key><key>P</key></keyseq>."
+msgstr ""
+"Για να εισάγετε το <link xref=\"variable\">π</link> με το πληκτρολόγιο "
+"χρησιμοποιήστε το συνδυασμό πλήκτρων <keyseq><key>Ctrl</key><key>P</key></"
+"keyseq>."
+
+#. (itstool) path: page/title
+#: C/variables.page:9
+msgid "Variables and Constants"
+msgstr "Μεταβλητές και σταθερές"
+
+#. (itstool) path: page/p
+#: C/variables.page:11
+msgid ""
+"To assign a value to a variable use the = symbol or choose the variable to "
+"assign to with the <gui>x</gui> button in <link xref=\"mouse\">advanced "
+"mode</link>. A variable name must only contain upper or lower case "
+"characters, or underscores."
+msgstr "Για να εκχωρήσετε μια τιμή σε μια μεταβλητή, χρησιμοποιήστε το σύμβολο = ή επιλέξτε τη μεταβλητή στην οποία θα εκχωρηθεί με το κουμπί <gui>x</gui> στην <link xref=\"mouse\">προχωρημένη λειτουργία</link>. Το όνομα μιας μεταβλητής πρέπει να περιέχει μόνο πεζούς ή κεφαλαίους χαρακτήρες, ή χαρακτήρες υπογράμμισης."
+
+#. (itstool) path: example/p
+#: C/variables.page:16
+msgid "x=5"
+msgstr "x=5"
+
+#. (itstool) path: example/p
+#: C/variables.page:19
+msgid "example=82"
+msgstr "example=82"
+
+#. (itstool) path: page/p
+#: C/variables.page:23
+msgid ""
+"Variables and constants can be used in any equation and are substituted for "
+"their assigned value. Variables and constants can be inserted using the "
+"<gui>x</gui> button."
+msgstr "Οι μεταβλητές και οι σταθερές μπορούν να χρησιμοποιηθούν σε οποιαδήποτε εξίσωση και αντικαθίστανται από την εκχωρημένη τιμή τους. Οι μεταβλητές και οι σταθερές μπορούν να εισαχθούν χρησιμοποιώντας το κουμπί <gui>x</gui>."
+
+#. (itstool) path: example/p
+#: C/variables.page:28
+msgid "6x+3"
+msgstr "6x+3"
+
+#. (itstool) path: example/p
+#: C/variables.page:31
+msgid "xy−3x+7y−21"
+msgstr "xy−3x+7y−21"
+
+#. (itstool) path: page/p
+#: C/variables.page:35
+msgid "The following variables are always defined."
+msgstr "Οι ακόλουθες μεταβλητές είναι πάντα καθορισμένες."
+
+#. (itstool) path: td/p
+#: C/variables.page:40
+msgid "_"
+msgstr "_"
+
+#. (itstool) path: td/p
+#: C/variables.page:41
+msgid "Result of previous calculation"
+msgstr "Το αποτέλεσμα του προηγούμενου υπολογισμού"
+
+#. (itstool) path: td/p
+#: C/variables.page:44
+msgid "rand"
+msgstr "rand"
+
+#. (itstool) path: td/p
+#: C/variables.page:45
+msgid "Random value in the range [0,1] (changes on each read)"
+msgstr "Τυχαία τιμή μέσα στο φάσμα τιμών [0,1] (αλλάζει σε κάθε ανάγνωση)"
+
+#. (itstool) path: page/p
+#: C/variables.page:48
+msgid "The following constants are always defined."
+msgstr "Οι ακόλουθες σταθερές είναι πάντα καθορισμένες."
+
+#. (itstool) path: td/p
+#: C/variables.page:53
+msgid "Mathematics"
+msgstr "Μαθηματικά"
+
+#. (itstool) path: td/p
+#: C/variables.page:56
+msgid "e"
+msgstr "e"
+
+#. (itstool) path: td/p
+#: C/variables.page:57
+msgid "<link xref=\"logarithm\">Euler’s Number</link>"
+msgstr "<link xref=\"logarithm\">Αριθμός του Euler</link>"
+
+#. (itstool) path: td/p
+#: C/variables.page:61
+msgid "<link xref=\"trigonometry\">Pi</link>"
+msgstr "<link xref=\"trigonometry\">Pi</link>"
+
+#. (itstool) path: td/p
+#: C/variables.page:65
+msgid "<link xref=\"trigonometry\">Tau</link>"
+msgstr "<link xref=\"trigonometry\">Ταυ</link>"
+
+#. (itstool) path: td/p
+#: C/variables.page:68
+msgid "φ"
+msgstr "φ"
+
+#. (itstool) path: td/p
+#: C/variables.page:69
+msgid "Golden Ratio"
+msgstr "Χρυσή τομή"
+
+#. (itstool) path: td/p
+#: C/variables.page:72
+msgid "Electromagnetism"
+msgstr "Ηλεκτρομαγνητισμός"
+
+#. (itstool) path: td/p
+#: C/variables.page:75
+msgid "c₀"
+msgstr "c₀"
+
+#. (itstool) path: td/p
+#: C/variables.page:76
+msgid "Light Speed"
+msgstr "Ταχύτητα φωτός"
+
+#. (itstool) path: td/p
+#: C/variables.page:79
+msgid "е"
+msgstr "е"
+
+#. (itstool) path: td/p
+#: C/variables.page:80
+msgid "Elementary Charge"
+msgstr "Στοιχειώδες φορτίο"
+
+#. (itstool) path: td/p
+#: C/variables.page:83
+msgid "Z₀"
+msgstr "Z₀"
+
+#. (itstool) path: td/p
+#: C/variables.page:84
+msgid "Impedance of Vacuum"
+msgstr "Αντίσταση κενού"
+
+#. (itstool) path: td/p
+#: C/variables.page:87
+msgid "μ₀"
+msgstr "μ₀"
+
+#. (itstool) path: td/p
+#: C/variables.page:88
+msgid "Permeability of Vacuum"
+msgstr "Διαπερατότητα κενού"
+
+#. (itstool) path: td/p
+#: C/variables.page:91
+msgid "ε₀"
+msgstr "ε₀"
+
+#. (itstool) path: td/p
+#: C/variables.page:92
+msgid "Permittivity of Vacuum"
+msgstr "Επιτρεπτότητα κενού"
+
+#. (itstool) path: td/p
+#: C/variables.page:95
+msgid "Atomic &amp; Nuclear"
+msgstr "Ατομική &amp; Πυρηνική"
+
+#. (itstool) path: td/p
+#: C/variables.page:98
+msgid "h"
+msgstr "h"
+
+#. (itstool) path: td/p
+#: C/variables.page:99
+msgid "Planck’s Constant"
+msgstr "Σταθερά του Planck"
+
+#. (itstool) path: td/p
+#: C/variables.page:102
+msgid "α"
+msgstr "α"
+
+#. (itstool) path: td/p
+#: C/variables.page:103
+msgid "Fine-Structure Constant"
+msgstr "Σταθερά λεπτής υφής"
+
+#. (itstool) path: td/p
+#: C/variables.page:106
+msgid "mₑ"
+msgstr "mₑ"
+
+#. (itstool) path: td/p
+#: C/variables.page:107
+msgid "Electron Mass"
+msgstr "Μάζα ηλεκτρονίου"
+
+#. (itstool) path: td/p
+#: C/variables.page:110
+msgid "mₚ"
+msgstr "mₚ"
+
+#. (itstool) path: td/p
+#: C/variables.page:111
+msgid "Proton Mass"
+msgstr "Μάζα πρωτονίου"
+
+#. (itstool) path: td/p
+#: C/variables.page:114
+msgid "Thermodynamics"
+msgstr "Θερμοδυναμική"
+
+#. (itstool) path: td/p
+#: C/variables.page:117
+msgid "k"
+msgstr "k"
+
+#. (itstool) path: td/p
+#: C/variables.page:118
+msgid "Boltzmann Constant"
+msgstr "Σταθερά του Boltzmann"
+
+#. (itstool) path: td/p
+#: C/variables.page:121
+msgid "mᵤ"
+msgstr "mᵤ"
+
+#. (itstool) path: td/p
+#: C/variables.page:122
+msgid "Atomic Mass Unit"
+msgstr "Μονάδα ατομικής μάζας"
+
+#. (itstool) path: td/p
+#: C/variables.page:125
+msgid "R"
+msgstr "R"
+
+#. (itstool) path: td/p
+#: C/variables.page:126
+msgid "Molar Gas Constant"
+msgstr "Σταθερά μοριακού αερίου"
+
+#. (itstool) path: td/p
+#: C/variables.page:129
+msgid "σ"
+msgstr "σ"
+
+#. (itstool) path: td/p
+#: C/variables.page:130
+msgid "Stefan-Boltzmann Constant"
+msgstr "Σταθερά Stefan-Boltzmann"
+
+#. (itstool) path: td/p
+#: C/variables.page:133
+msgid "Nᴀ"
+msgstr "Nᴀ"
+
+#. (itstool) path: td/p
+#: C/variables.page:134
+msgid "Avogadro’s Number"
+msgstr "Αριθμός του Avogadro"
+
+#. (itstool) path: td/p
+#: C/variables.page:137
+msgid "Gravitation"
+msgstr "Βαρύτητα"
+
+#. (itstool) path: td/p
+#: C/variables.page:140
+msgid "G"
+msgstr "G"
+
+#. (itstool) path: td/p
+#: C/variables.page:141
+msgid "Gravitational Constant"
+msgstr "Σταθερά βαρύτητας"
+
+#. (itstool) path: td/p
+#: C/variables.page:144
+msgid "g"
+msgstr "g"
+
+#. (itstool) path: td/p
+#: C/variables.page:145
+msgid "Earth Acceleration"
+msgstr "Επιτάχυνση της Γης"
+
+#~ msgid "Boolean Algebra"
+#~ msgstr "Άλγεβρα Μπουλ"
+
+#~ msgid ""
+#~ "The NOT <link xref=\"function\">function</link> inverts the bits in a "
+#~ "number. The word size is set from the <guiseq><gui>Calculator</"
+#~ "gui><gui>Preferences</gui></guiseq> menu."
+#~ msgstr ""
+#~ "Η <link xref=\"function\">συνάρτηση</link> NOT αντιστρέφει τα δυαδικά "
+#~ "ψηφία ενός αριθμού. Το μήκος της ψηφιακής λέξης ορίζεται από το μενού "
+#~ "<guiseq><gui>Αριθμομηχανή</gui><gui>Προτιμήσεις</gui></guiseq>."
+
+#~ msgid "Complex numbers are not supported in <app>Calculator</app>."
+#~ msgstr "Η <app>Αριθμομηχανή</app> δεν υποστηρίζει μιγαδικούς αριθμούς."
+
+#~ msgid "Number Base conversions must be performed using the keyboard."
+#~ msgstr ""
+#~ "Οι μετατροπές βάσης αριθμού πρέπει να εκτελούνται από το πληκτρολόγιο."
+
+#~ msgid "Length/Area/Volume conversions must be performed using the keyboard."
+#~ msgstr ""
+#~ "Οι μετατροπές μήκους/εμβαδού/όγκου πρέπει να εκτελούνται από το "
+#~ "πληκτρολόγιο."
+
+#~ msgid "Time conversions must be performed using the keyboard."
+#~ msgstr "Οι μετατροπές χρόνου πρέπει να εκτελούνται από το πληκτρολόγιο."
+
+#~ msgid "Mass conversions must be performed using the keyboard."
+#~ msgstr "Οι μετατροπές μάζας πρέπει να εκτελούνται από το πληκτρολόγιο."
+
+#~ msgid "abs"
+#~ msgstr "abs"
+
+#~ msgid "cos"
+#~ msgstr "cos"
+
+#~ msgid "cosh"
+#~ msgstr "cosh"
+
+#~ msgid "frac"
+#~ msgstr "frac"
+
+#~ msgid "int"
+#~ msgstr "int"
+
+#~ msgid "Integer Component"
+#~ msgstr "Ακέραιο μέρος"
+
+#~ msgid "ln"
+#~ msgstr "ln"
+
+#~ msgid "log"
+#~ msgstr "log"
+
+#~ msgid "not"
+#~ msgstr "not"
+
+#~ msgid "ones"
+#~ msgstr "ones"
+
+#~ msgid "Ones complement"
+#~ msgstr "Συμπλήρωμα ως προς 1"
+
+#~ msgid "sin"
+#~ msgstr "sin"
+
+#~ msgid "sinh"
+#~ msgstr "sinh"
+
+#~ msgid "tan"
+#~ msgstr "tan"
+
+#~ msgid "tanh"
+#~ msgstr "tanh"
+
+#~ msgid "Twos complement"
+#~ msgstr "Συμπλήρωμα ως προς 2"
+
+#~ msgid "Modulus division is performed using the mod operator."
+#~ msgstr "Το υπόλοιπο διαίρεσης υπολογίζεται με χρήση του τελεστή mod."
+
+#~ msgid ""
+#~ "The format used to display results can be changed from the "
+#~ "<guiseq><gui>Calculator</gui><gui>Preferences</gui></guiseq> menu."
+#~ msgstr ""
+#~ "Η μορφή που χρησιμοποιείται για την εμφάνιση των αποτελεσμάτων μπορεί να "
+#~ "αλλαχτεί από το μενού <guiseq><gui>Αριθμομηχανή</gui><gui>Προτιμήσεις</"
+#~ "gui></guiseq>."
+
+#~ msgid "Learn to enter roots and powers into the calculator."
+#~ msgstr "Μάθετε να προσθέτετε ρίζες και δυνάμεις στην αριθμομηχανή."
+
+#~ msgid ""
+#~ "Then press the scientific notation button (or press <keyseq><key>Ctrl</"
+#~ "key><key>E</key></keyseq>):"
+#~ msgstr ""
+#~ "Μετά πατήστε το κουμπί επιστημονικής γραφής (ή πιέστε <keyseq><key>Ctrl</"
+#~ "key><key>E</key></keyseq>):"
+
+#~ msgid ""
+#~ "To enter superscript numbers with the keyboard hold down <key>Ctrl</key> "
+#~ "while entering the number. Hold <key>Alt</key> for subscript."
+#~ msgstr ""
+#~ "Για να εισάγετε αριθμούς σε μορφή δύναμης από το πληκτρολόγιο, κρατήστε "
+#~ "πατημένο το <key>Ctrl</key> ενώ εισάγετε τον αριθμό. Κρατήστε το "
+#~ "<key>Alt</key> για εισαγωγή σε μορφή δείκτη."
+
+#~ msgid ""
+#~ "The angle units used can be changed from the <guiseq><gui>Calculator</"
+#~ "gui><gui>Preferences</gui></guiseq> menu. Trigonometry buttons are "
+#~ "visible when in <link xref=\"mouse\">Advanced mode</link>."
+#~ msgstr ""
+#~ "Οι μονάδες γωνιών που χρησιμοποιούνται μπορούν να αλλάξουν από το μενού "
+#~ "<guiseq><gui>Αριθμομηχανή</gui><gui>Προτιμήσεις</gui></guiseq>. Τα "
+#~ "κουμπιά τργωνομετρίας είναι ορατά όταν βρίσκεστε σε <link "
+#~ "xref=\"mouse\">Επιστημονική λειτουργία</link>."
+
+#~ msgid "Variables"
+#~ msgstr "Μεταβλητές"
+
+#~ msgid "ans"
+#~ msgstr "ans"
+
+#~ msgid ""
+#~ "You can also convert currencies using the keyboard and the <em>in</em> "
+#~ "operator."
+#~ msgstr ""
+#~ "Μπορείτε επίσης να βρίσκετε ισοτιμίες χρησιμοποιώντας το πληκτρολόγιο και "
+#~ "τον τελεστή <em>in</em>."
+
+#~ msgid "13.65 USD in GBP"
+#~ msgstr "13.65 USD σε GBP"
+
+#~ msgctxt "_"
+#~ msgid ""
+#~ "external ref='figures/logo32.png' md5='009d7dcd3d8a2c698be7d7c8bce75b6b'"
+#~ msgstr ""
+#~ "εξωτερικές παραπομπές='figures/logo32.png' "
+#~ "md5='009d7dcd3d8a2c698be7d7c8bce75b6b'"
+
+#~ msgid "<media type=\"image\" src=\"figures/logo32.png\"/> Calculator Help"
+#~ msgstr ""
+#~ "<media type=\"image\" src=\"figures/logo32.png\"/> Βοήθεια αριθμομηχανής"
+
+#~ msgid ""
+#~ "To set the base that results are shown in change the <link xref=\"number-"
+#~ "display\">result format</link>."
+#~ msgstr ""
+#~ "Για να ορίσετε τη βάση στην οποία εμφανίζονται τα αποτελέσματα αλλάξτε τη "
+#~ "<link xref=\"number-display\">μορφή αποτελέσματος</link>."
+
+#~ msgid ""
+#~ "To change the base of the current result use a base button or "
+#~ "<keyseq><key>Ctrl</key><key>D</key></keyseq> to show in decimal form."
+#~ msgstr ""
+#~ "Για να αλλάξετε τη βάση του τρέχοντος αποτελέσματος χρησιμοποιήστε ένα "
+#~ "κουμπί βάσης ή πιέστε <keyseq><key>Ctrl</key><key>D</key></keyseq> για να "
+#~ "το εμφανίσετε σε δεκαδική μορφή."
+
+#~ msgid ""
+#~ "To convert between number bases enter a number (or solve an equation) and "
+#~ "change the <link xref=\"number-display\">result format</link> from the "
+#~ "<guiseq><gui>Calculator</gui><gui>Preferences</gui></guiseq> menu."
+#~ msgstr ""
+#~ "Για να μετατρέψετε τη βάση αριθμών εισάγετε έναν αριθμό (ή λύστε μια "
+#~ "εξίσωση) και αλλάξτε τη <link xref=\"number-display\">μορφή "
+#~ "αποτελέσματος</link> από το μενού <guiseq><gui>Αριθμομηχανή</"
+#~ "gui><gui>Προτιμήσεις</gui></guiseq>."
+
+#~ msgid "Decimal"
+#~ msgstr "Δεκαδική"
+
+#~ msgid "Binary"
+#~ msgstr "Δυαδική"
+
+#~ msgid "Results are displayed as <link xref=\"base\">binary numbers</link>"
+#~ msgstr ""
+#~ "Τα αποτελέσματα εμφανίζονται ως <link xref=\"base\">δυαδικοί αριθμοί</"
+#~ "link>"
+
+#~ msgid "Octal"
+#~ msgstr "Οκταδική"
+
+#~ msgid "Results are displayed as <link xref=\"base\">octal numbers</link>"
+#~ msgstr ""
+#~ "Τα αποτελέσματα εμφανίζονται ως <link xref=\"base\">οκταδικοί αριθμοί</"
+#~ "link>"
+
+#~ msgid "Hexadecimal"
+#~ msgstr "Δεκαεξαδική"
+
+#~ msgid ""
+#~ "Results are displayed as <link xref=\"base\">hexadecimal numbers</link>"
+#~ msgstr ""
+#~ "Τα αποτελέσματα εμφανίζονται ως <link xref=\"base\">δεκαεξαδικοί αριθμοί</"
+#~ "link>"
+
+#~| msgid "<app>GCalctool</app> does not support user-defined functions."
+#~ msgid "<app>Calculator</app> does not support user-defined functions."
+#~ msgstr ""
+#~ "Η <app>Αριθμομηχανή</app> δεν υποστηρίζει συναρτήσεις ορισμένες από το "
+#~ "χρήστη."
+
+#~ msgid ""
+#~ "This work is licensed under a <link href=\"http://creativecommons.org/"
+#~ "licenses/by-sa/3.0/\">Creative Commons Attribution-Share Alike 3.0 "
+#~ "Unported License</link>."
+#~ msgstr ""
+#~ "Αυτό το έργο διατίθεται υπό την <link href=\"http://creativecommons.org/"
+#~ "licenses/by-sa/3.0/\">Άδεια Creative Commons Attribution-Share Alike 3.0 "
+#~ "Unported</link>."

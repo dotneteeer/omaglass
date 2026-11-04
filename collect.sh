@@ -19,7 +19,6 @@ paths=(
   .config/omarchy/themes/firewatch
   .config/omarchy/themes/firewatch-night
   .config/fontconfig/conf.d
-  .config/kitty/kitty.conf
   .config/gtk-4.0/gtk.css
   .config/systemd/user/session.slice.d/50-ui-priority.conf
   .config/systemd/user/telegram-autostart-fix.path
@@ -39,6 +38,9 @@ paths=(
 # Aether's marker would let Aether regenerate (overwrite) the hand-tuned colors.
 tar cf - --exclude=.aether-managed --exclude='*.bak*' --exclude=__pycache__ "${paths[@]}" | tar xf - -C "$OUT"
 cp /usr/local/bin/slurp "$EXTRA/slurp"
+cp ~/.local/bin/agent-bypass "$EXTRA/agent-bypass"
+mkdir "$EXTRA/gmail"
+cp ~/.local/share/applications/Gmail.desktop ~/.local/share/icons/hicolor/256x256/apps/gmail.png "$EXTRA/gmail/"
 # Weather widget location; auto-appearance needs it for sunrise/sunset.
 cp ~/.local/state/omarchy/settings/weather.json "$EXTRA/weather.json" 2>/dev/null || true
 git -C ~/.local/share/hyprglass/src rev-parse HEAD > "$EXTRA/hyprglass.rev"
@@ -51,4 +53,11 @@ if [[ -d $PUNTO_SRC/.git ]]; then
   git -C "$PUNTO_SRC" archive HEAD | tar xf - -C "$EXTRA/punto/src"
   cp ~/.config/punto/config ~/.local/share/punto/exceptions "$EXTRA/punto/" 2>/dev/null || true
 fi
+# Omarchy Calculator (gnome-calculator fork behind F4): source of the committed HEAD, built by install.sh.
+CALC_SRC=~/Work/ClaudeProjects/"Omarchy Calculator"
+if [[ -d $CALC_SRC/.git ]]; then
+  mkdir -p "$EXTRA/calculator/src"
+  git -C "$CALC_SRC" archive HEAD | tar xf - -C "$EXTRA/calculator/src"
+fi
 du -sh "$OUT"
+

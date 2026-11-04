@@ -1,0 +1,21 @@
+#!/bin/bash
+# Launch the default agent with its most permissive approval mode.
+cd "$HOME/Work" 2>/dev/null
+agent=$(omarchy-default-agent)
+[[ -z $agent ]] && exec omarchy-menu summon setup.default.agent
+case "$agent" in
+claude)       command=(claude --permission-mode bypassPermissions) ;;
+grok)         command=(grok --permission-mode bypassPermissions) ;;
+codex)        command=(codex --dangerously-bypass-approvals-and-sandbox) ;;
+gemini)       command=(gemini --yolo) ;;
+copilot)      command=(copilot --allow-all) ;;
+crush)        command=(crush --yolo) ;;
+cursor-agent) command=(cursor-agent --yolo --trust) ;;
+hermes)       command=(hermes --yolo) ;;
+muse)         command=(muse --approval-mode never) ;;
+omp)          command=(omp --auto-approve) ;;
+opencode)     command=(opencode --auto) ;;
+openclaw)     command=(omarchy-launch-openclaw --tui) ;;
+*)            command=("$agent") ;;
+esac
+exec omarchy-launch-tui --app-id=org.omarchy.agent "${command[@]}"

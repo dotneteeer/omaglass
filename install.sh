@@ -51,7 +51,10 @@ echo "saved to $B"
 # ---------------------------------------------------------------- packages
 step "Packages"
 # poppler: PDF previews in the menu (polish-bin/menu-preview)
-omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip gnome-calculator poppler python
+# tensaku: screenshot editor behind the "Click to edit" notification (polish-bin/screenshot-feedback)
+omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku
+# Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
+omarchy-pkg-add meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
 # MacTahoe GTK + icons (themes' icons.theme), macOS cursor
 omarchy-pkg-aur-add mactahoe-gtk-theme mactahoe-icon-theme-git apple_cursor
 
@@ -122,6 +125,25 @@ if ((ROOT)); then
   # Keep Hyprland/quickshell in RAM under memory pressure: memory.low must be set on every parent.
   for u in user.slice "user-$UID.slice" "user@$UID.service"; do sudo systemctl set-property "$u" MemoryLow=4G; done
 fi
+
+# ---------------------------------------------------------------- Omarchy Calculator
+step "Omarchy Calculator"
+if [[ -x $EXTRA/calculator/src/install.sh ]]; then
+  # Build in a scratch copy so the bundle stays clean; installs to ~/.local (no sudo).
+  build=$(mktemp -d)
+  cp -r "$EXTRA/calculator/src/." "$build"
+  (cd "$build" && ./install.sh)
+  rm -rf "$build"
+else
+  warn "No calculator source in $EXTRA/calculator (collect.sh copies it from ~/Work/ClaudeProjects); F4 will do nothing"
+fi
+
+# ---------------------------------------------------------------- Gmail PWA, agent-bypass
+step "Gmail PWA, agent-bypass"
+# F3 -> gtk-launch Gmail; Super+Shift+Ctrl+A -> agent-bypass (default agent without approval prompts)
+install -Dm644 "$EXTRA/gmail/Gmail.desktop" ~/.local/share/applications/Gmail.desktop
+install -Dm644 "$EXTRA/gmail/gmail.png" ~/.local/share/icons/hicolor/256x256/apps/gmail.png
+install -Dm755 "$EXTRA/agent-bypass" ~/.local/bin/agent-bypass
 
 # ---------------------------------------------------------------- Rider
 # XWayland toolkit (native Wayland broke dialogs/focus on Hyprland) and the OpenGL pipeline

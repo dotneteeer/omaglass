@@ -1,0 +1,172 @@
+using Gtk 4.0;
+using Adw 1;
+
+menu primary_menu {
+  section {
+    item {
+      label: _("_New Window");
+      action: "app.new-window";
+    }
+  }
+
+  section {
+    item {
+      label: _("_Clear History");
+      action: "win.clear";
+      hidden-when: "action-disabled";
+    }
+  }
+
+  section {
+    label: _("Result Format");
+
+    item {
+      /* Translators: entry of the Setup submenu of the hamburger menu (with a mnemonic that appears when pressing Alt); set result format to "automatic"; other possible options are "_Fixed", "_Scientific" and "_Engineering" */
+      label: _("_Automatic");
+      action: "win.number-format";
+      target: "automatic";
+    }
+
+    item {
+      /* Translators: entry of the Setup submenu of the hamburger menu (with a mnemonic that appears when pressing Alt); set result format to "fixed"; other possible options are "_Automatic", "_Scientific" and "_Engineering" */
+      label: _("_Fixed");
+      action: "win.number-format";
+      target: "fixed";
+    }
+
+    item {
+      /* Translators: entry of the Setup submenu of the hamburger menu (with a mnemonic that appears when pressing Alt); set result format to "scientific"; other possible options are "_Fixed", "_Automatic" and "_Engineering" */
+      label: _("_Scientific");
+      action: "win.number-format";
+      target: "scientific";
+    }
+
+    item {
+      /* Translators: entry of the Setup submenu of the hamburger menu (with a mnemonic that appears when pressing Alt); set result format to "engineering"; other possible options are "_Fixed", "_Scientific" and "_Automatic" */
+      label: _("_Engineering");
+      action: "win.number-format";
+      target: "engineering";
+    }
+  }
+
+  section {
+    id: "help-section";
+
+    item {
+      label: _("_Preferences");
+      action: "win.preferences";
+    }
+
+    item {
+      label: _("_Keyboard Shortcuts");
+      action: "app.shortcuts";
+    }
+
+    item {
+      label: _("_Help");
+      action: "app.help";
+    }
+
+    item {
+      label: _("A_bout Calculator");
+      action: "app.about";
+    }
+  }
+}
+
+template $MathWindow: Adw.ApplicationWindow {
+  title: "Omarchy Calculator";
+  default-width: 420;
+  width-request: 360;
+  height-request: 610;
+
+  Adw.ToolbarView {
+    top-bar-style: raised;
+
+    [top]
+    Adw.HeaderBar headerbar {
+      [title]
+      Adw.ToggleGroup mode_group {
+        focus-on-click: false;
+        can-shrink: false;
+
+        styles [
+          "round",
+        ]
+
+        Adw.Toggle {
+          name: "advanced";
+          label: _("Calculator");
+          tooltip: _("Calculator [Ctrl+M]");
+        }
+
+        Adw.Toggle {
+          name: "conversion";
+          label: _("Conversion");
+          tooltip: _("Conversion [Ctrl+M]");
+        }
+      }
+
+      ToggleButton keypad_button {
+        icon-name: "omarchy-keypad-symbolic";
+        focus-on-click: false;
+        action-name: "win.show-keypad";
+        tooltip-text: _("Show Keys [Ctrl+K]");
+      }
+
+      [end]
+      MenuButton primary_menu_button {
+        icon-name: "open-menu-symbolic";
+        receives-default: false;
+        menu-model: primary_menu;
+        primary: true;
+        tooltip-text: _("Main Menu");
+      }
+    }
+
+    content: Adw.Clamp {
+      /* 10*64px button width + 9*4px spacing + 2*12px margin = 700 width.
+         Update the panel size in CSS accordingly. */
+      maximum-size: 1000;
+      tightening-threshold: 1000;
+      unit: px;
+
+      Box {
+        vexpand: true;
+        orientation: vertical;
+
+        Box display_box {
+          overflow: hidden;
+          orientation: vertical;
+
+          styles [
+            "card",
+            "display-container",
+          ]
+
+          $HistoryView history {
+            overflow: "hidden";
+          }
+
+          $MathDisplay _display {
+            equation: bind template.equation;
+          }
+        }
+
+        $MathConverter _converter {
+          equation: bind template.equation;
+
+          styles [
+            "card",
+            "display-container",
+          ]
+        }
+
+        $MathButtons _buttons {
+          equation: bind template.equation;
+          converter: "_converter";
+        }
+      }
+    };
+  }
+}
