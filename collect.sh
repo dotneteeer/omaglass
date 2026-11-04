@@ -38,6 +38,7 @@ paths=(
   .local/share/icons/claude-clean.png
   .local/share/icons/polish-tiles
   .local/share/icons/MacTahoe-*
+  .local/share/omarchy-google-dark
 )
 [[ ${1:-} == --with-fonts ]] && paths+=(.local/share/fonts/apple)
 

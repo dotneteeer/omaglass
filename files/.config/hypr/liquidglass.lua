@@ -1,7 +1,7 @@
 -- Real Liquid Glass for shell layers (menu, OSD, notifications, bar and its menus) via the hyprglass plugin:
 -- edge refraction (lens rim), specular light, live resampling of what is behind the glass.
 -- Built from ~/.local/share/hyprglass/src (branch hyprland-0.56); rebuild with `make` there after a Hyprland update.
--- Roll back: ~/.config/omarchy-macos-backup/polish-15-pre-liquid-glass/restore.sh, then `hyprctl plugin unload` it.
+-- Turn off: drop require("hypr.liquidglass") in looknfeel.lua, then `hyprctl plugin unload` it.
 
 local so = os.getenv("HOME") .. "/.local/share/hyprglass/src/hyprglass.so"
 local f = io.open(so)

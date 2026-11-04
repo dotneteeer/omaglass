@@ -33,13 +33,15 @@
 
 - **Пакеты:** `adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku swayidle loupe papers`;
   для сборки калькулятора `base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc`;
-  для Punto `wl-clipboard`; AUR: `mactahoe-gtk-theme mactahoe-icon-theme-git apple_cursor`.
+  для Punto `wl-clipboard`; AUR: `mactahoe-icon-theme-git apple_cursor`.
 - **Конфиги** (`files/` = зеркало `$HOME`): `~/.config/hypr/*.lua`, `~/.config/omarchy/{shell.json,plugins/user.*,hooks,polish-bin,sf-icons,themes/firewatch*}`,
   `fontconfig/conf.d`, `gtk-3.0`/`gtk-4.0` (`settings.ini`, `gtk.css`), `imv/config`, user-юниты
   (Telegram-автозапуск, приоритет UI, auto-appearance — пара тем по восходу/закату по городу погоды), иконки/плитки,
   шрифт `Omarchy SF Icons`, курсор по умолчанию.
 - **Скрипты в `~/.local/bin`:** `omarchy-menu-space` (Super+Space), `omarchy-popover-dismiss` (закрытие панелей бара),
   `agent-bypass` (Super+Shift+Ctrl+A), `print-file` (печать из Nautilus/imv).
+- **Тёмный Google** (Gmail/Maps/Translate без своего авто-режима): расширение `~/.local/share/omarchy-google-dark`;
+  фирменный Chrome не грузит его флагом — один раз `chrome://extensions` → Developer mode → Load unpacked.
 - **Nautilus:** пункты «Open in Terminal», «Open with Claude», «Print…».
 - **Punto Switcher** (Pause / Shift+Pause / Alt+Pause / Alt+Scroll_Lock) — собирается из `extra/punto` вместе с моим конфигом и исключениями.
 - **Omarchy Calculator** (F4) — собирается из `extra/calculator` в `~/.local`.

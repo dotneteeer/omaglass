@@ -58,8 +58,8 @@ step "Packages"
 omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku swayidle loupe papers
 # Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
 omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
-# MacTahoe GTK + icons (themes' icons.theme), macOS cursor
-omarchy-pkg-aur-add mactahoe-gtk-theme mactahoe-icon-theme-git apple_cursor
+# MacTahoe icons (themes' icons.theme), macOS cursor
+omarchy-pkg-aur-add mactahoe-icon-theme-git apple_cursor
 
 # ---------------------------------------------------------------- files
 step "Config files"
@@ -244,3 +244,4 @@ if [[ -n ${errs//[[:space:]]/} ]]; then warn "Hyprland config errors:"; echo "$e
 step "Done"
 echo "Log out and back in once so the cursor, fonts and env (FREETYPE_PROPERTIES) reach every app."
 echo "Switch themes: omarchy theme set firewatch | firewatch-night"
+echo "Dark Gmail/Maps/Translate: chrome://extensions → Developer mode → Load unpacked → ~/.local/share/omarchy-google-dark"
