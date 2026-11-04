@@ -93,6 +93,7 @@ int  hypr_request(const char *cmd, char *out, size_t outsz);
 int  hypr_events_connect(void);
 int  hypr_query(int *cur_lay);               /* fills index map, cur layout */
 int  hypr_switch(int lay);
+int  hypr_device_layout(const char *dev, int *lay);
 int  hypr_layout_from_name(const char *name); /* "Russian" -> L_RU, -1 unknown */
 
 /* ---- inject.c ---- */

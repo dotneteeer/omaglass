@@ -537,9 +537,25 @@ static int ctl_listen(void)
 static void on_hypr_line(char *l)
 {
 	if (!strncmp(l, "activelayout>>", 14)) {
-		char *comma = strchr(l + 14, ',');   /* device names have no commas */
-		if (!comma || strstr(l, VKBD_NAME)) return;
-		int lay = hypr_layout_from_name(comma + 1);
+		char *dev = l + 14, *comma = strchr(dev, ',');   /* device names have no commas */
+		if (!comma) return;
+		*comma = 0;
+		/* IME keyboards (fcitx5) re-announce their own keymap on focus changes and
+		 * on the next key, not the user's layout. Trusting them flipped cur_lay and
+		 * reset the word right after its first letter: Pause then converted all
+		 * but that letter. */
+		if (!strncmp(dev, "hl-virtual-keyboard", 19)) return;
+		int lay, grab = 0;
+		for (int i = 0; i < ndev; i++) grab |= devs[i].grabbed;
+		if (grab) {
+			/* Every key reaches apps through our keyboard (Alt+Shift included), so
+			 * its layout is the truth. Read it now: events from our own switches
+			 * arrive late and would be stale. */
+			if (strcmp(dev, VKBD_NAME) || hypr_device_layout(VKBD_NAME, &lay) < 0) return;
+		} else {
+			if (!strcmp(dev, VKBD_NAME)) return;
+			lay = hypr_layout_from_name(comma + 1);
+		}
 		if (lay != cur_lay) { cur_lay = lay; reset_all(); }
 	} else if (!strncmp(l, "activewindow>>", 14)) {
 		char *cls = l + 14, *comma = strchr(cls, ',');

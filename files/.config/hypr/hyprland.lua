@@ -39,7 +39,9 @@ o.window({ class = "^org.omarchy.Calculator$" }, {
   float = true,
   center = true,
   size = "760 616",
+  min_size = "360 610", -- portrait keypad minimum; tiled windows need size_limits_tiled
 })
+hl.config({ misc = { size_limits_tiled = true } })
 
 -- Re-enable focus-follows-mouse for JetBrains (Omarchy disables it by default).
 o.window("^(jetbrains-.*)$", { no_follow_mouse = false })
@@ -110,3 +112,6 @@ o.window({ class = "^(TelegramDesktop|Telegram)$", xwayland = true, float = true
   suppress_event = "maximize activatefocus",
 })
 
+
+-- Loupe (default image viewer): photos fully opaque, like imv
+o.window("^org.gnome.Loupe$", { tag = "-default-opacity", opacity = "1 1" })

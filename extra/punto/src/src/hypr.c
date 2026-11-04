@@ -122,6 +122,20 @@ int hypr_query(int *cur_lay)
 	return 0;
 }
 
+/* Current layout of one keyboard, by its Hyprland name. */
+int hypr_device_layout(const char *dev, int *lay)
+{
+	static char buf[32768];
+	char key[160], keymap[128];
+	if (hypr_request("j/devices", buf, sizeof buf) <= 0) return -1;
+	snprintf(key, sizeof key, "\"name\": \"%s\"", dev);
+	const char *p = strstr(buf, key), *end;
+	if (!p || !(end = strchr(p, '}'))) return -1;
+	if (json_str_before(p, end, "\"active_keymap\":", keymap, sizeof keymap) < 0) return -1;
+	*lay = hypr_layout_from_name(keymap);
+	return *lay < 0 ? -1 : 0;
+}
+
 int hypr_switch(int lay)
 {
 	char cmd[64], out[64];

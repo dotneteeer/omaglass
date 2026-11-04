@@ -3,5 +3,7 @@
 # so it never shows up in any command line (Omarchy's launcher pgreps for it).
 pids=$(hyprctl clients -j | SS_CLASS="org.omarchy.screensaver" jq -r '.[] | select(.class == env.SS_CLASS) | .pid')
 [[ -n $pids ]] || exit 0
+# Ignore the resume the screensaver launch itself causes (monitor focus, cursor hide)
+for p in $pids; do (( $(ps -o etimes= -p "$p") < 10 )) && exit 0; done
 kill $pids
 echo "$(date +%T) closed $pids" >> "${XDG_RUNTIME_DIR:-/tmp}/screensaver-wake.log"
