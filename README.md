@@ -38,6 +38,9 @@
   `fontconfig/conf.d`, `gtk-3.0`/`gtk-4.0` (`settings.ini`, `gtk.css`), `imv/config`, user-юниты
   (Telegram-автозапуск, приоритет UI, auto-appearance — пара тем по восходу/закату по городу погоды), иконки/плитки,
   шрифт `Omarchy SF Icons`, курсор по умолчанию.
+- **Шрифты:** SF Pro / SF Mono — из бандла (`--with-fonts`) или скачиваются с apple.com в `~/.local/share/fonts/apple`.
+- **Настройки GNOME:** курсор `macOS`, хинтинг off + grayscale, звуковая тема `ocean`; остальное (GTK-тема, шрифты UI,
+  иконки) выставляют хуки при `omarchy theme set`. Город погоды берётся из `extra/weather.json`, если ещё не задан.
 - **Скрипты в `~/.local/bin`:** `omarchy-menu-space` (Super+Space), `omarchy-popover-dismiss` (закрытие панелей бара),
   `agent-bypass` (Super+Shift+Ctrl+A), `print-file` (печать из Nautilus/imv).
 - **Тёмный Google** (Gmail/Maps/Translate без своего авто-режима): расширение `~/.local/share/omarchy-google-dark`;
@@ -45,7 +48,7 @@
 - **Nautilus:** пункты «Open in Terminal», «Open with Claude», «Print…».
 - **Punto Switcher** (Pause / Shift+Pause / Alt+Pause / Alt+Scroll_Lock) — собирается из `extra/punto` вместе с моим конфигом и исключениями.
 - **Omarchy Calculator** (F4) — собирается из `extra/calculator` в `~/.local`.
-- **Gmail PWA** (F3) — `.desktop` и иконка.
+- **Gmail PWA** (F3) — `.desktop` (открывает `mail.google.com/mail/u/1/`, второй аккаунт) и иконка.
 - **Просмотр и печать:** Loupe — приложение по умолчанию для всех картинок; A4 и миллиметры в диалогах печати
   (`LC_PAPER`/`LC_MEASUREMENT=en_GB` в `~/.config/uwsm/env`, `/etc/papersize`).
 - **hyprglass** собирается из `github.com/hyprnux/hyprglass` на закреплённом коммите (`extra/hyprglass.rev`, Hyprland 0.56)
@@ -54,7 +57,7 @@
 - **Приложения:** Telegram (меню и диалоги под XWayland, override `.desktop`/D-Bus, починка автозапуска),
   Rider (правила попапов + `-Dawt.toolkit.name=XToolkit -Dsun.java2d.opengl=true` во всех `~/.config/JetBrains/Rider*/rider64.vmoptions`;
   если Rider ещё не запускался — в `Rider2026.2`), Claude Desktop (цвета темы, если установлен).
-- **sudo-часть:** обёртка `/usr/local/bin/slurp`, `MemoryLow` для user-слайсов, `/etc/opt/chrome/policies/managed`, локаль en_GB.
+- **sudo-часть:** обёртка `/usr/local/bin/slurp`, `MemoryLow` для user-слайсов, `/etc/opt/chrome/policies/managed`, локаль en_GB, `/etc/papersize` = a4.
 
 ## Не входит
 
