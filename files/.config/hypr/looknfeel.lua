@@ -142,12 +142,10 @@ hl.config({
     groupbar = {
       rounding = 8,
       gradient_rounding = 8,
-      gradient_round_only_edges = false,
       col = {
         active = "rgba(00000080)",
         inactive = "rgba(00000040)",
       },
-      text_color = "rgb(ffffff)",
       text_color_inactive = "rgba(ffffffb0)",
     },
   },

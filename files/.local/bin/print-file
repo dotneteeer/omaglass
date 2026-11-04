@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""print-file FILE... — system print dialog for PDFs, images and any office/text doc.
+
+Single instance (repeat calls focus the open dialog). Preview keeps the dialog:
+press Preview, look, change settings, Preview again or Print. Settings persist.
+"""
+import os, subprocess, sys, tempfile
+import gi
+# In-process dialog: the print portal ignores our "Image" tab and swallows Preview.
+os.environ["GDK_DEBUG"] = ",".join(filter(None, [os.environ.get("GDK_DEBUG"), "no-portals"]))
+gi.require_version("Gtk", "4.0")
+gi.require_version("Poppler", "0.18")
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Poppler
+
+CFG = os.path.join(GLib.get_user_config_dir(), "print-file")
+SETTINGS, PAGESETUP = os.path.join(CFG, "settings.ini"), os.path.join(CFG, "pagesetup.ini")
+KEEP = []
+MODES = ["Fit", "Fill (crop)", "Stretch", "Actual size", "Custom %"]
+ALIGN = ["Top left", "Top", "Top right", "Left", "Center", "Right", "Bottom left", "Bottom", "Bottom right"]
+
+
+def notify(*a):
+    subprocess.Popen(["notify-send", "-a", "Print", *a])
+
+
+def to_pdf(path, outdir):
+    # Separate LibreOffice profile: headless convert silently fails if the user's LO is open.
+    prof = "file://" + os.path.join(GLib.get_user_cache_dir(), "print-file", "lo-profile")
+    subprocess.run(["libreoffice", f"-env:UserInstallation={prof}", "--headless",
+                    "--convert-to", "pdf", "--outdir", outdir, path],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+    out = os.path.join(outdir, os.path.splitext(os.path.basename(path))[0] + ".pdf")
+    if not os.path.exists(out):
+        raise RuntimeError("LibreOffice could not convert it")
+    return out
+
+
+def load(paths, tmp):
+    """-> list of pages: ('pdf', Poppler.Page) | ('img', Pixbuf)"""
+    pages = []
+    for p in paths:
+        try:
+            ctype = Gio.content_type_guess(p, None)[0]
+            if Gio.content_type_is_a(ctype, "image/*") and not ctype.startswith("image/svg"):
+                pb = GdkPixbuf.Pixbuf.new_from_file(p).apply_embedded_orientation()
+                pages.append(("img", pb))
+                continue
+            if not Gio.content_type_is_a(ctype, "application/pdf"):
+                p = to_pdf(p, tmp)
+            doc = Poppler.Document.new_from_file(Gio.File.new_for_path(p).get_uri(), None)
+            pages += [("pdf", doc.get_page(i)) for i in range(doc.get_n_pages())]
+        except Exception as e:
+            notify("Can't print " + os.path.basename(p), str(e))
+    return pages
+
+
+class Printer:
+    def __init__(self, app, paths):
+        self.app, self.paths = app, paths
+        self.tmp = tempfile.TemporaryDirectory()
+        self.pages = load(paths, self.tmp.name)
+        self.has_img = any(k == "img" for k, _ in self.pages)
+        os.makedirs(CFG, exist_ok=True)
+        try:
+            self.settings = Gtk.PrintSettings.new_from_file(SETTINGS)
+        except GLib.Error:
+            self.settings = Gtk.PrintSettings()
+        try:
+            self.setup = Gtk.PageSetup.new_from_file(PAGESETUP)
+        except GLib.Error:
+            self.setup = None
+
+    def opt(self, key, default):
+        return self.settings.get(key) or default
+
+    # --- "Image" tab ---------------------------------------------------------
+    def make_tab(self):
+        g = Gtk.Grid(row_spacing=10, column_spacing=12, margin_top=16, margin_start=16, margin_end=16)
+        g.attach(Gtk.Label(label="Scaling", xalign=0), 0, 0, 1, 1)
+        self.w_mode = Gtk.DropDown.new_from_strings(MODES)
+        self.w_mode.set_selected(int(self.opt("pf-mode", "0")))
+        g.attach(self.w_mode, 1, 0, 1, 1)
+        g.attach(Gtk.Label(label="Scale %", xalign=0), 0, 1, 1, 1)
+        self.w_pct = Gtk.SpinButton.new_with_range(5, 400, 5)
+        self.w_pct.set_value(float(self.opt("pf-pct", "100")))
+        g.attach(self.w_pct, 1, 1, 1, 1)
+        g.attach(Gtk.Label(label="Position", xalign=0), 0, 2, 1, 1)
+        self.w_align = Gtk.DropDown.new_from_strings(ALIGN)
+        self.w_align.set_selected(int(self.opt("pf-align", "4")))
+        g.attach(self.w_align, 1, 2, 1, 1)
+        self.w_rot = Gtk.CheckButton(label="Auto-rotate to fit page orientation")
+        self.w_rot.set_active(self.opt("pf-rotate", "1") == "1")
+        g.attach(self.w_rot, 0, 3, 2, 1)
+        sync = lambda *_: self.w_pct.set_sensitive(self.w_mode.get_selected() == 4)
+        self.w_mode.connect("notify::selected", sync); sync()
+        return g
+
+    def apply_tab(self):
+        for k, v in (("pf-mode", self.w_mode.get_selected()), ("pf-pct", int(self.w_pct.get_value())),
+                     ("pf-align", self.w_align.get_selected()), ("pf-rotate", int(self.w_rot.get_active()))):
+            self.settings.set(k, str(v))
+
+    # --- drawing -------------------------------------------------------------
+    def draw(self, _op, ctx, n):
+        cr, W, H = ctx.get_cairo_context(), ctx.get_width(), ctx.get_height()
+        KEEP.append(cr)  # PyGObject over-unrefs the print cairo_t → GTK preview crashes; never free it
+        kind, src = self.pages[n]
+        cr.rectangle(0, 0, W, H); cr.clip()
+        if kind == "pdf":
+            w, h = src.get_size()
+            rot = (w > h) != (W > H)
+        else:
+            w, h = src.get_width(), src.get_height()
+            rot = self.opt("pf-rotate", "1") == "1" and (w > h) != (W > H) and w != h
+        bw, bh = (h, w) if rot else (w, h)          # box size after rotation
+        mode = int(self.opt("pf-mode", "0")) if kind == "img" else 0
+        fit = min(W / bw, H / bh)
+        sx = sy = {0: fit, 1: max(W / bw, H / bh), 3: 72 / self.dpi(src) if kind == "img" else fit,
+                   4: fit * int(self.opt("pf-pct", "100")) / 100}.get(mode, fit)
+        if mode == 2:
+            sx, sy = W / bw, H / bh
+        a = int(self.opt("pf-align", "4")) if kind == "img" else 4
+        ax, ay = (a % 3) / 2, (a // 3) / 2
+        cr.translate((W - bw * sx) * ax, (H - bh * sy) * ay)
+        cr.scale(sx, sy)
+        if rot:
+            cr.translate(bw, 0); cr.rotate(1.5707963267948966)
+        if kind == "pdf":
+            src.render_for_printing(cr)
+        else:
+            Gdk.cairo_set_source_pixbuf(cr, src, 0, 0)
+            cr.paint()
+
+    @staticmethod
+    def dpi(pb):
+        try:
+            return float(pb.get_option("x-dpi") or 300) or 300
+        except ValueError:
+            return 300
+
+    # --- dialog: stays open across Previews ----------------------------------
+    def op(self, **kw):
+        op = Gtk.PrintOperation(n_pages=len(self.pages), unit=Gtk.Unit.POINTS, job_name=self.name,
+                                print_settings=self.settings, **kw)
+        if self.setup:
+            op.set_default_page_setup(self.setup)
+        op.connect("draw-page", self.draw)
+        return op
+
+    def collect(self, dlg):
+        self.settings, self.setup = dlg.get_settings(), dlg.get_page_setup()
+        if self.has_img:
+            self.apply_tab()
+        self.settings.set_printer(dlg.get_selected_printer().get_name())
+        self.settings.to_file(SETTINGS)
+        self.setup.to_file(PAGESETUP)
+
+    def on_response(self, dlg, resp, loop):
+        if resp == Gtk.ResponseType.APPLY:          # Preview: render, show, keep dialog
+            self.collect(dlg)
+            self.n_prev += 1
+            pdf = os.path.join(self.tmp.name, f"preview-{self.n_prev}.pdf")
+            self.op(export_filename=pdf).run(Gtk.PrintOperationAction.EXPORT, None)
+            subprocess.Popen(["papers-previewer", "--unlink-tempfile", "--print-settings", SETTINGS, pdf],
+                             start_new_session=True)
+            return
+        if resp == Gtk.ResponseType.OK:
+            self.collect(dlg)
+            dlg.set_visible(False)
+            self.op().run(Gtk.PrintOperationAction.PRINT, None)
+        dlg.destroy()
+        loop.quit()
+
+    def run(self):
+        if not self.pages:
+            return
+        self.name = os.path.basename(self.paths[0]) + (f" +{len(self.paths) - 1}" if len(self.paths) > 1 else "")
+        self.n_prev = 0
+        C = Gtk.PrintCapabilities
+        dlg = Gtk.PrintUnixDialog(title="Print", embed_page_setup=True, manual_capabilities=
+                                  C.PAGE_SET | C.COPIES | C.COLLATE | C.REVERSE | C.SCALE | C.PREVIEW
+                                  | C.NUMBER_UP | C.NUMBER_UP_LAYOUT | C.GENERATE_PDF)
+        dlg.set_settings(self.settings)
+        if self.setup:
+            dlg.set_page_setup(self.setup)
+        if self.has_img:
+            dlg.add_custom_tab(self.make_tab(), Gtk.Label(label="Image"))
+        loop = GLib.MainLoop()
+        dlg.connect("response", self.on_response, loop)
+        dlg.present()
+        loop.run()
+
+
+class App(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id="org.omarchy.PrintFile", flags=Gio.ApplicationFlags.HANDLES_OPEN)
+        self.busy = False
+
+    def do_open(self, files, _n, _hint):
+        if self.busy:   # dialog already open (e.g. repeated Ctrl+P): just bring it forward
+            for w in Gtk.Window.list_toplevels():
+                w.present()
+            return
+        self.busy = True
+        self.hold()
+        try:
+            Printer(self, [f.get_path() for f in files if f.get_path()]).run()
+        finally:
+            self.busy = False
+            self.release()
+
+    def do_startup(self):
+        Gtk.Application.do_startup(self)
+        # no-portals also cuts the theme feed; take it from GSettings directly
+        i = Gio.Settings.new("org.gnome.desktop.interface")
+        Gtk.Settings.get_default().set_properties(
+            gtk_theme_name=i.get_string("gtk-theme"), gtk_icon_theme_name=i.get_string("icon-theme"),
+            gtk_font_name=i.get_string("font-name"),
+            gtk_interface_color_scheme=Gtk.InterfaceColorScheme.DARK
+            if i.get_string("color-scheme") == "prefer-dark" else Gtk.InterfaceColorScheme.DEFAULT)
+
+    def do_activate(self):
+        print(__doc__.strip(), file=sys.stderr)
+
+
+if __name__ == "__main__":
+    rc = App().run(sys.argv)
+    os._exit(rc)  # skip finalizers: freeing KEEP would hit the cairo double-unref

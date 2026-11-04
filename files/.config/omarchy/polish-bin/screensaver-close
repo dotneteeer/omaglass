@@ -6,4 +6,3 @@ pids=$(hyprctl clients -j | SS_CLASS="org.omarchy.screensaver" jq -r '.[] | sele
 # Ignore the resume the screensaver launch itself causes (monitor focus, cursor hide)
 for p in $pids; do (( $(ps -o etimes= -p "$p") < 10 )) && exit 0; done
 kill $pids
-echo "$(date +%T) closed $pids" >> "${XDG_RUNTIME_DIR:-/tmp}/screensaver-wake.log"

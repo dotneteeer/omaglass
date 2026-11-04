@@ -2,25 +2,26 @@
 # Turn a stock Omarchy 4 into this setup: Firewatch / Firewatch Night themes plus the
 # macOS-inspired look (glass rim, Liquid Glass shell, springs, SF fonts, MacTahoe icons,
 # macOS cursor, Ocean sounds, cloned shell widgets, screenshot thumbnail, Spotlight-style file
-# search, auto light/dark at sunrise/sunset) and the app fixes (JetBrains, Telegram).
+# search, auto light/dark at sunrise/sunset), the app fixes (JetBrains, Telegram) and the extras
+# (Punto Switcher, Omarchy Calculator, Gmail PWA, printing helper, Loupe as image viewer).
 #
-# Usage: ./install.sh [--theme firewatch|firewatch-night] [--no-root] [--no-glass] [--punto]
-#   --no-root   skip sudo steps (slurp wrapper, UI memory protection, Chrome policy dir)
+# Usage: ./install.sh [--theme firewatch|firewatch-night] [--no-root] [--no-glass] [--no-punto]
+#   --no-root   skip sudo steps (slurp wrapper, UI memory protection, Chrome policy dir, A4 locale)
 #   --no-glass  don't build the hyprglass plugin (shell keeps plain blur)
-#   --punto     also install Punto Switcher (auto layout fix; Pause keys) — needs sudo once
+#   --no-punto  skip Punto Switcher (its install needs sudo once: uinput rule + input group)
 # Safe to re-run. Everything it overwrites is saved to ~/.local/state/omarchy-firewatch/backup-*.tgz first.
 set -euo pipefail
 
 HERE=$(dirname "$(readlink -f "$0")")
 SRC=$HERE/files  # mirrors $HOME
 EXTRA=$HERE/extra
-THEME=firewatch ROOT=1 GLASS=1 PUNTO=0
+THEME=firewatch ROOT=1 GLASS=1 PUNTO=1
 while (($#)); do
   case $1 in
     --theme) THEME=$2; shift ;;
     --no-root) ROOT=0 ;;
     --no-glass) GLASS=0 ;;
-    --punto) PUNTO=1 ;;
+    --no-punto) PUNTO=0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -43,7 +44,7 @@ step "Backing up files that will be replaced"
 B=~/.local/state/omarchy-firewatch
 mkdir -p "$B"
 mapfile -t existing < <(cd "$SRC" && find . -type f -o -type l | sed 's|^\./||' | while read -r f; do [[ -e ~/$f || -L ~/$f ]] && echo "$f"; done)
-existing+=(.config/omarchy/shell.toml .config/gtk-3.0/gtk.css .config/gtk-4.0/omarchy-tokens.css)
+existing+=(.config/omarchy/shell.toml .config/gtk-3.0/gtk.css .config/gtk-4.0/omarchy-tokens.css .config/mimeapps.list .config/uwsm/env)
 (cd ~ && tar czf "$B/backup-$(date +%Y%m%d-%H%M%S).tgz" --ignore-failed-read "${existing[@]}" 2>/dev/null) || true
 gsettings list-recursively org.gnome.desktop.interface > "$B/gsettings-$(date +%Y%m%d-%H%M%S).txt" || true
 echo "saved to $B"
@@ -51,10 +52,12 @@ echo "saved to $B"
 # ---------------------------------------------------------------- packages
 step "Packages"
 # poppler: PDF previews in the menu (polish-bin/menu-preview)
-# tensaku: screenshot editor behind the "Click to edit" notification (polish-bin/screenshot-feedback)
-omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku
+# tensaku: screenshot editor behind the screenshot thumbnail (user.shot-preview)
+# swayidle: closes the screensaver on any input (polish-bin/screensaver-wake)
+# loupe: default image viewer; papers: print preview (gtk settings.ini, print-file)
+omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku swayidle loupe papers
 # Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
-omarchy-pkg-add meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
+omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
 # MacTahoe GTK + icons (themes' icons.theme), macOS cursor
 omarchy-pkg-aur-add mactahoe-gtk-theme mactahoe-icon-theme-git apple_cursor
 
@@ -67,7 +70,7 @@ for d in $(cd "$SRC" && ls -d .config/omarchy/plugins/user.*) \
   rm -rf "${HOME:?}/$d"
 done
 (cd "$SRC" && tar cf - .) | (cd ~ && tar xf - --no-same-owner)
-chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh
+chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/{agent-bypass,omarchy-menu-space,omarchy-popover-dismiss,print-file}
 
 # The lock clone only restyles LockView.qml; authentication stays upstream (as the post-update hook does).
 cp "${OMARCHY_PATH:-/usr/share/omarchy}/shell/plugins/lock/Service.qml" ~/.config/omarchy/plugins/user.lock/Service.qml
@@ -101,7 +104,6 @@ if ((GLASS)); then
   step "hyprglass plugin (Liquid Glass)"
   HG=~/.local/share/hyprglass/src
   rev=$(cat "$EXTRA/hyprglass.rev" 2>/dev/null || echo main)
-  omarchy-pkg-add base-devel git
   [[ -d $HG/.git ]] || git clone https://github.com/hyprnux/hyprglass "$HG"
   git -C "$HG" fetch -q origin
   # The pinned commit builds against Hyprland 0.56; for another Hyprland try the latest.
@@ -124,6 +126,11 @@ if ((ROOT)); then
   sudo install -d -m755 /etc/opt/chrome/policies/managed
   # Keep Hyprland/quickshell in RAM under memory pressure: memory.low must be set on every parent.
   for u in user.slice "user-$UID.slice" "user@$UID.service"; do sudo systemctl set-property "$u" MemoryLow=4G; done
+  # A4 paper: en_GB locale for LC_PAPER/LC_MEASUREMENT (uwsm env below) + libpaper default.
+  if ! locale -a | grep -ix en_GB.utf8 >/dev/null; then
+    sudo sed -i 's/^#\s*en_GB.UTF-8 UTF-8/en_GB.UTF-8 UTF-8/' /etc/locale.gen && sudo locale-gen >/dev/null
+  fi
+  echo a4 | sudo tee /etc/papersize >/dev/null
 fi
 
 # ---------------------------------------------------------------- Omarchy Calculator
@@ -137,13 +144,6 @@ if [[ -x $EXTRA/calculator/src/install.sh ]]; then
 else
   warn "No calculator source in $EXTRA/calculator (collect.sh copies it from ~/Work/ClaudeProjects); F4 will do nothing"
 fi
-
-# ---------------------------------------------------------------- Gmail PWA, agent-bypass
-step "Gmail PWA, agent-bypass"
-# F3 -> gtk-launch Gmail; Super+Shift+Ctrl+A -> agent-bypass (default agent without approval prompts)
-install -Dm644 "$EXTRA/gmail/Gmail.desktop" ~/.local/share/applications/Gmail.desktop
-install -Dm644 "$EXTRA/gmail/gmail.png" ~/.local/share/icons/hicolor/256x256/apps/gmail.png
-install -Dm755 "$EXTRA/agent-bypass" ~/.local/bin/agent-bypass
 
 # ---------------------------------------------------------------- Rider
 # XWayland toolkit (native Wayland broke dialogs/focus on Hyprland) and the OpenGL pipeline
@@ -167,11 +167,11 @@ if [[ -s $EXTRA/rider.vmoptions ]]; then
   done
 fi
 
-# ---------------------------------------------------------------- Punto (optional)
+# ---------------------------------------------------------------- Punto Switcher
 if ((PUNTO)); then
   step "Punto Switcher"
   if [[ -x $EXTRA/punto/src/install.sh ]]; then
-    omarchy-pkg-add base-devel wl-clipboard
+    omarchy-pkg-add wl-clipboard
     # Build in a scratch copy so the bundle stays clean.
     build=$(mktemp -d)
     cp -r "$EXTRA/punto/src/." "$build"
@@ -188,7 +188,6 @@ fi
 
 # ---------------------------------------------------------------- user services, apps
 step "User services and app settings"
-rm -f ~/.cache/xdg-terminal-exec
 update-desktop-database ~/.local/share/applications 2>/dev/null || true
 systemctl --user daemon-reload
 systemctl --user enable --now telegram-autostart-fix.path >/dev/null 2>&1 || true
@@ -211,6 +210,15 @@ fi
 # Weather location (also drives auto-appearance); keep one the widget already has.
 W=~/.local/state/omarchy/settings/weather.json
 [[ -f $W || ! -f $EXTRA/weather.json ]] || install -Dm644 "$EXTRA/weather.json" "$W"
+
+# Loupe opens every image type (hyprland.lua keeps it opaque).
+loupe_mimes=$(sed -n 's/^MimeType=//p' /usr/share/applications/org.gnome.Loupe.desktop | tr ';' ' ')
+xdg-mime default org.gnome.Loupe.desktop $loupe_mimes image/heif image/jpg image/pjpeg image/x-png image/x-bmp image/pbm image/x-targa
+
+# A4 and millimetres in print dialogs (read by uwsm at login; LANG stays as is).
+locale -a | grep -ix en_GB.utf8 >/dev/null && for v in LC_PAPER LC_MEASUREMENT; do
+  grep -qs "^export $v=" ~/.config/uwsm/env || { mkdir -p ~/.config/uwsm; echo "export $v=en_GB.UTF-8" >> ~/.config/uwsm/env; }
+done
 
 # GNOME settings the theme hooks don't set themselves.
 iface=org.gnome.desktop.interface

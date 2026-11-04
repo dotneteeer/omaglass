@@ -197,4 +197,3 @@ end
 -- Super+Space over Super+K opens the menu instead of only closing Super+K (polish-35).
 hl.unbind("SUPER + SPACE")
 o.bind("SUPER + SPACE", "Omarchy menu", "omarchy-menu-space")
-

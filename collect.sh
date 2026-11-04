@@ -20,6 +20,8 @@ paths=(
   .config/omarchy/themes/firewatch-night
   .config/fontconfig/conf.d
   .config/gtk-4.0/gtk.css
+  .config/gtk-{3,4}.0/settings.ini
+  .config/imv/config
   .config/systemd/user/session.slice.d/50-ui-priority.conf
   .config/systemd/user/telegram-autostart-fix.path
   .config/systemd/user/telegram-autostart-fix.service
@@ -27,6 +29,10 @@ paths=(
   .config/systemd/user/auto-appearance.timer
   .local/share/applications/org.telegram.desktop.desktop
   .local/share/dbus-1/services/org.telegram.desktop.service
+  .local/share/applications/Gmail.desktop
+  .local/share/icons/hicolor/256x256/apps/gmail.png
+  .local/share/nautilus-python/extensions/{open_terminal,open_claude,print_file}.py
+  .local/bin/{agent-bypass,omarchy-menu-space,omarchy-popover-dismiss,print-file}
   .icons/default/index.theme
   .local/share/fonts/omarchy-sf-icons.ttf
   .local/share/icons/claude-clean.png
@@ -38,15 +44,12 @@ paths=(
 # Aether's marker would let Aether regenerate (overwrite) the hand-tuned colors.
 tar cf - --exclude=.aether-managed --exclude='*.bak*' --exclude=__pycache__ "${paths[@]}" | tar xf - -C "$OUT"
 cp /usr/local/bin/slurp "$EXTRA/slurp"
-cp ~/.local/bin/agent-bypass "$EXTRA/agent-bypass"
-mkdir "$EXTRA/gmail"
-cp ~/.local/share/applications/Gmail.desktop ~/.local/share/icons/hicolor/256x256/apps/gmail.png "$EXTRA/gmail/"
 # Weather widget location; auto-appearance needs it for sunrise/sunset.
 cp ~/.local/state/omarchy/settings/weather.json "$EXTRA/weather.json" 2>/dev/null || true
 git -C ~/.local/share/hyprglass/src rev-parse HEAD > "$EXTRA/hyprglass.rev"
 # Rider window fixes (XWayland toolkit + OpenGL); hypr rules for its popups are in hyprland.lua.
 grep -hE '^-D(awt\.toolkit\.name|sun\.java2d\.opengl)=' ~/.config/JetBrains/Rider*/rider64.vmoptions 2>/dev/null | sort -u > "$EXTRA/rider.vmoptions" || true
-# Punto Switcher (optional, install.sh --punto): source of the committed HEAD + personal config.
+# Punto Switcher (install.sh builds it; --no-punto skips): source of the committed HEAD + personal config.
 PUNTO_SRC=~/Work/ClaudeProjects/"Omarchy Punto Switcher"
 if [[ -d $PUNTO_SRC/.git ]]; then
   mkdir -p "$EXTRA/punto/src"

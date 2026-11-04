@@ -112,6 +112,5 @@ o.window({ class = "^(TelegramDesktop|Telegram)$", xwayland = true, float = true
   suppress_event = "maximize activatefocus",
 })
 
-
--- Loupe (default image viewer): photos fully opaque, like imv
+-- Loupe (default image viewer): photos fully opaque.
 o.window("^org.gnome.Loupe$", { tag = "-default-opacity", opacity = "1 1" })

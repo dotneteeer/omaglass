@@ -1,0 +1,39 @@
+#!/bin/bash
+# macOS-style popovers: an open bar panel (calendar, audio, display...) closes as soon as
+# anything else happens — a window opens, focus or workspace changes, the launcher or
+# another overlay appears. Outside clicks are already handled by the shell itself.
+# Event-driven on Hyprland's socket2; idles at zero CPU.
+
+Q=(qs ipc -n -p /usr/share/omarchy/shell call shell)
+# Layers that may appear while a panel stays open.
+passive='^omarchy-(keyboard-panel.*|notifications|osd|reminders|shot-preview|bar.*|background)$'
+
+# Menu-kind widgets (the launcher) are left out: hiding them would close the launcher that
+# just opened. Listed once at start — querying per dismissal added a visible delay.
+list_ids() { mapfile -t ids < <("${Q[@]}" listPlugins 2>/dev/null | jq -r '.[] | select(.enabled and .kinds == ["bar-widget"]) | .id'); }
+list_ids
+
+dismiss() {
+  local id
+  (( ${#ids[@]} )) || list_ids  # shell not up yet at login
+  for id in "${ids[@]}"; do "${Q[@]}" hide "$id" & done
+}
+
+open=0 since=0 focused=$(hyprctl activewindow -j | jq -r '.address // "" | ltrimstr("0x")')
+while IFS= read -r line; do
+  ev=${line%%>>*} arg=${line#*>>}
+  case $ev in
+    openlayer)
+      if [[ $arg == omarchy-keyboard-panel ]]; then ((open++)); since=$EPOCHREALTIME; continue; fi
+      [[ $arg =~ $passive ]] && continue ;;
+    closelayer) [[ $arg == omarchy-keyboard-panel ]] && (( open > 0 )) && ((open--)); continue ;;
+    activewindowv2)
+      # Panels steal focus and hand it back to the same window; only a real switch counts.
+      [[ -z $arg || $arg == "$focused" ]] && continue
+      focused=$arg ;;
+    openwindow | closewindow | workspacev2) ;;
+    *) continue ;;
+  esac
+  # Ignore focus churn while the panel maps.
+  (( open )) && (( ${EPOCHREALTIME/./} - ${since/./} > 300000 )) && { dismiss; open=0; }
+done < <(socat -U - "UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock")
