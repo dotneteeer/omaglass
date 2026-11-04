@@ -47,6 +47,8 @@ cp /usr/local/bin/slurp "$EXTRA/slurp"
 # Weather widget location; auto-appearance needs it for sunrise/sunset.
 cp ~/.local/state/omarchy/settings/weather.json "$EXTRA/weather.json" 2>/dev/null || true
 git -C ~/.local/share/hyprglass/src rev-parse HEAD > "$EXTRA/hyprglass.rev"
+# Local fixes on top of it (stale layer glass after a window closes, contour throttle on open).
+git -C ~/.local/share/hyprglass/src diff > "$EXTRA/hyprglass.patch"
 # Rider window fixes (XWayland toolkit + OpenGL); hypr rules for its popups are in hyprland.lua.
 grep -hE '^-D(awt\.toolkit\.name|sun\.java2d\.opengl)=' ~/.config/JetBrains/Rider*/rider64.vmoptions 2>/dev/null | sort -u > "$EXTRA/rider.vmoptions" || true
 # Punto Switcher (install.sh builds it; --no-punto skips): source of the committed HEAD + personal config.

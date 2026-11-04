@@ -107,8 +107,12 @@ if ((GLASS)); then
   [[ -d $HG/.git ]] || git clone https://github.com/hyprnux/hyprglass "$HG"
   git -C "$HG" fetch -q origin
   # The pinned commit builds against Hyprland 0.56; for another Hyprland try the latest.
-  if hyprctl version 2>/dev/null | grep -q 'Hyprland 0\.56\.'; then git -C "$HG" checkout -q "$rev"
-  else git -C "$HG" checkout -q origin/main; fi
+  # -f drops a previous run's patch so it re-applies cleanly.
+  if hyprctl version 2>/dev/null | grep -q 'Hyprland 0\.56\.'; then git -C "$HG" checkout -q -f "$rev"
+  else git -C "$HG" checkout -q -f origin/main; fi
+  if [[ -s $EXTRA/hyprglass.patch ]] && ! git -C "$HG" apply "$EXTRA/hyprglass.patch"; then
+    warn "hyprglass fixes (extra/hyprglass.patch) don't apply to this revision: building without them"
+  fi
   if make -C "$HG" -j"$(nproc)" >/dev/null; then
     echo "built $HG/hyprglass.so"
   else

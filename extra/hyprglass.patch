@@ -1,0 +1,63 @@
+diff --git i/src/Contour.cpp w/src/Contour.cpp
+index 2a8220e..0fe0afa 100644
+--- i/src/Contour.cpp
++++ w/src/Contour.cpp
+@@ -107,7 +107,10 @@ CField::EInvalidation CField::invalidate(std::chrono::steady_clock::time_point n
+         return EInvalidation::None;
+     }
+ 
+-    if (now - m_lastBuild < MIN_REBUILD_INTERVAL) {
++    // A layer that is still fading in rebuilds on every change: its first frame can be a stale
++    // buffer (a reopened menu showing its previous size), and the throttle kept that outline
++    // under the new card for a few frames.
++    if (!m_builtKey.provisional && now - m_lastBuild < MIN_REBUILD_INTERVAL) {
+         m_deferredAt = m_lastBuild + MIN_REBUILD_INTERVAL;
+         return EInvalidation::Deferred;
+     }
+diff --git i/src/main.cpp w/src/main.cpp
+index 0d963f3..7b80d77 100644
+--- i/src/main.cpp
++++ w/src/main.cpp
+@@ -10,6 +10,7 @@
+ #include "GlassSubsurfacePassElement.hpp"
+ #include "GlassSubsurfaceState.hpp"
+ #include "Globals.hpp"
++#include "Hash.hpp"
+ #include "ItemHints.hpp"
+ #include "LoadGuard.hpp"
+ #include "PluginConfig.hpp"
+@@ -19,6 +20,7 @@
+ #include <hyprland/src/Compositor.hpp>
+ #include <hyprland/src/desktop/Workspace.hpp>
+ #include <hyprland/src/desktop/view/LayerSurface.hpp>
++#include <hyprland/src/desktop/state/FadingOutState.hpp>
+ #include <hyprland/src/state/WorkspaceState.hpp>
+ #include <hyprland/src/desktop/view/WLSurface.hpp>
+ #include <hyprland/src/helpers/time/Time.hpp>
+@@ -887,6 +889,26 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
+             if (!monitor)
+                 return;
+             auto& fingerprint = g_pGlobalState->renderFingerprints[monitor->m_id];
++            // Plain (non-glass) windows fold nothing in their own draw, so a window
++            // closing, finishing its fade or moving behind layer glass left the layer's
++            // cached sample stale. Fold every rendered window's end state here; alpha only
++            // as visible/not, so a fade resamples at its end, not every step.
++            for (const auto& window : Desktop::viewState()->windows()) {
++                if (!window || !window->m_isMapped || window->isHidden() || !g_pHyprRenderer->shouldRenderWindow(window, monitor))
++                    continue;
++                Hash::hashCombine(fingerprint.runningHash, window.get(), window->positionAnimation()->value(),
++                                   window->sizeAnimation()->value(), window->visibleByAlpha());
++            }
++            // A closed window leaves the list above at once but keeps drawing as a
++            // fadeout snapshot; folding the fadeout too makes its end (removal) a change.
++            for (const auto& fadeout : Desktop::fadingOutState()->fadeouts()) {
++                if (!fadeout || fadeout->monitor().lock() != monitor)
++                    continue;
++                const auto plane = fadeout->plane();
++                if (plane < Desktop::FADEOUT_PLANE_WINDOW_TILED || plane > Desktop::FADEOUT_PLANE_WINDOW_OVER_FULLSCREEN)
++                    continue;
++                Hash::hashCombine(fingerprint.runningHash, fadeout.get(), fadeout->done());
++            }
+             if (fingerprint.runningHash == fingerprint.lastHash)
+                 return;
+             g_pGlobalState->bumpSceneGeneration(monitor);

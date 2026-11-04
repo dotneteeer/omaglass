@@ -46,7 +46,8 @@
 - **Gmail PWA** (F3) — `.desktop` и иконка.
 - **Просмотр и печать:** Loupe — приложение по умолчанию для всех картинок; A4 и миллиметры в диалогах печати
   (`LC_PAPER`/`LC_MEASUREMENT=en_GB` в `~/.config/uwsm/env`, `/etc/papersize`).
-- **hyprglass** собирается из `github.com/hyprnux/hyprglass` на закреплённом коммите (`extra/hyprglass.rev`, Hyprland 0.56).
+- **hyprglass** собирается из `github.com/hyprnux/hyprglass` на закреплённом коммите (`extra/hyprglass.rev`, Hyprland 0.56)
+  с моими фиксами из `extra/hyprglass.patch` (стекло не залипает после закрытия окна, контур при открытии меню).
   После обновления Hyprland: `make -C ~/.local/share/hyprglass/src`.
 - **Приложения:** Telegram (меню и диалоги под XWayland, override `.desktop`/D-Bus, починка автозапуска),
   Rider (правила попапов + `-Dawt.toolkit.name=XToolkit -Dsun.java2d.opengl=true` во всех `~/.config/JetBrains/Rider*/rider64.vmoptions`;
