@@ -42,6 +42,9 @@ hl.config({
     rounding_power = 3.5,
     -- No dimming; focus shows as a deeper shadow instead.
     dim_inactive = false,
+    -- Scratchpad (Super+S) dimmed the bar, but hyprglass redraws the bar's glyph pixels
+    -- undimmed: every letter got a white halo. Don't dim behind the special workspace.
+    dim_special = 0,
     shadow = {
       enabled = true,
       range = 60,

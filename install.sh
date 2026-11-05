@@ -54,12 +54,13 @@ step "Packages"
 # poppler: PDF previews in the menu (polish-bin/menu-preview)
 # tensaku: screenshot editor behind the screenshot thumbnail (user.shot-preview)
 # swayidle: closes the screensaver on any input (polish-bin/screensaver-wake)
-# loupe: default image viewer; papers: print preview (gtk settings.ini, print-file)
-omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku swayidle loupe papers
+# Default apps (set under "Default apps"): loupe images, papers PDF + print preview (gtk settings.ini,
+# print-file), gnome-text-editor text, file-roller archives, google-chrome browser, VS Code code files.
+omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku swayidle loupe papers gnome-text-editor file-roller
 # Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
 omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
 # MacTahoe icons (themes' icons.theme), macOS cursor
-omarchy-pkg-aur-add mactahoe-icon-theme-git apple_cursor
+omarchy-pkg-aur-add mactahoe-icon-theme-git apple_cursor google-chrome visual-studio-code-bin
 
 # ---------------------------------------------------------------- files
 step "Config files"
@@ -215,9 +216,22 @@ fi
 W=~/.local/state/omarchy/settings/weather.json
 [[ -f $W || ! -f $EXTRA/weather.json ]] || install -Dm644 "$EXTRA/weather.json" "$W"
 
+# ---------------------------------------------------------------- default apps
+step "Default apps"
+mimes_of() { sed -n 's/^MimeType=//p' "/usr/share/applications/$1" | tr ';' ' '; }
 # Loupe opens every image type (hyprland.lua keeps it opaque).
-loupe_mimes=$(sed -n 's/^MimeType=//p' /usr/share/applications/org.gnome.Loupe.desktop | tr ';' ' ')
-xdg-mime default org.gnome.Loupe.desktop $loupe_mimes image/heif image/jpg image/pjpeg image/x-png image/x-bmp image/pbm image/x-targa
+xdg-mime default org.gnome.Loupe.desktop $(mimes_of org.gnome.Loupe.desktop) image/heif image/jpg image/pjpeg image/x-png image/x-bmp image/pbm image/x-targa
+xdg-mime default org.gnome.Papers.desktop application/pdf
+xdg-mime default org.gnome.TextEditor.desktop text/plain text/markdown text/x-log
+# VS Code: code and unknown files (plain text, markdown, logs stay in Text Editor).
+xdg-mime default com.microsoft.VSCode.desktop application/yaml application/x-yaml text/x-shellscript application/x-shellscript text/x-csrc \
+  application/json text/x-python text/x-python3 application/javascript text/javascript application/x-typescript \
+  text/css application/toml application/xml text/xml text/x-c++src text/x-c++hdr text/x-chdr \
+  text/x-java text/x-go text/x-rust text/x-lua application/x-php application/sql application/octet-stream
+xdg-mime default org.gnome.FileRoller.desktop $(mimes_of org.gnome.FileRoller.desktop)
+# Chrome is the browser; links still go through omarchy-browser.desktop (hyprland-mimeapps.list) to focus it.
+xdg-settings set default-web-browser google-chrome.desktop 2>/dev/null || true
+xdg-mime default google-chrome.desktop text/html application/xhtml+xml x-scheme-handler/about x-scheme-handler/unknown x-scheme-handler/mailto
 
 # A4 and millimetres in print dialogs (read by uwsm at login; LANG stays as is).
 locale -a | grep -ix en_GB.utf8 >/dev/null && for v in LC_PAPER LC_MEASUREMENT; do

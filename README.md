@@ -31,9 +31,9 @@
 
 ## Что ставится
 
-- **Пакеты:** `adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku swayidle loupe papers`;
+- **Пакеты:** `adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku swayidle loupe papers gnome-text-editor file-roller`;
   для сборки калькулятора `base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc`;
-  для Punto `wl-clipboard`; AUR: `mactahoe-icon-theme-git apple_cursor`.
+  для Punto `wl-clipboard`; AUR: `mactahoe-icon-theme-git apple_cursor google-chrome visual-studio-code-bin`.
 - **Конфиги** (`files/` = зеркало `$HOME`): `~/.config/hypr/*.lua`, `~/.config/omarchy/{shell.json,plugins/user.*,hooks,polish-bin,sf-icons,themes/firewatch*}`,
   `fontconfig/conf.d`, `gtk-3.0`/`gtk-4.0` (`settings.ini`, `gtk.css`), `imv/config`, user-юниты
   (Telegram-автозапуск, приоритет UI, auto-appearance — пара тем по восходу/закату по городу погоды), иконки/плитки,
@@ -49,7 +49,9 @@
 - **Punto Switcher** (Pause / Shift+Pause / Alt+Pause / Alt+Scroll_Lock) — собирается из `extra/punto` вместе с моим конфигом и исключениями.
 - **Omarchy Calculator** (F4) — собирается из `extra/calculator` в `~/.local`.
 - **Gmail PWA** (F3) — `.desktop` (открывает `mail.google.com/mail/u/1/`, второй аккаунт) и иконка.
-- **Просмотр и печать:** Loupe — приложение по умолчанию для всех картинок; A4 и миллиметры в диалогах печати
+- **Приложения по умолчанию:** Loupe — картинки, Papers — PDF, Text Editor — текст/markdown/логи,
+  VS Code — код (yaml, json, python, js/ts, css, toml, xml, C/C++ …) и неизвестные файлы, File Roller — архивы, Chrome — браузер (ссылки через `omarchy-browser`).
+- **Печать:** A4 и миллиметры в диалогах печати
   (`LC_PAPER`/`LC_MEASUREMENT=en_GB` в `~/.config/uwsm/env`, `/etc/papersize`).
 - **hyprglass** собирается из `github.com/hyprnux/hyprglass` на закреплённом коммите (`extra/hyprglass.rev`, Hyprland 0.56)
   с моими фиксами из `extra/hyprglass.patch` (стекло не залипает после закрытия окна, контур при открытии меню).
