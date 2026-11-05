@@ -31,7 +31,7 @@ paths=(
   .local/share/dbus-1/services/org.telegram.desktop.service
   .local/share/applications/Gmail.desktop
   .local/share/icons/hicolor/256x256/apps/gmail.png
-  .local/share/nautilus-python/extensions/{open_terminal,open_claude,print_file}.py
+  .local/share/nautilus-python/extensions/{open_terminal,open_claude,open_vscode,print_file}.py
   .local/bin/{agent-bypass,omarchy-menu-space,omarchy-popover-dismiss,print-file}
   .icons/default/index.theme
   .local/share/fonts/omarchy-sf-icons.ttf

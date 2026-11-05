@@ -45,7 +45,7 @@
   `agent-bypass` (Super+Shift+Ctrl+A), `print-file` (печать из Nautilus/imv).
 - **Тёмный Google** (Gmail/Maps/Translate без своего авто-режима): расширение `~/.local/share/omarchy-google-dark`;
   фирменный Chrome не грузит его флагом — один раз `chrome://extensions` → Developer mode → Load unpacked.
-- **Nautilus:** пункты «Open in Terminal», «Open with Claude», «Print…».
+- **Nautilus:** пункты «Open in Terminal», «Open with Claude», «Open with VS Code», «Print…».
 - **Punto Switcher** (Pause / Shift+Pause / Alt+Pause / Alt+Scroll_Lock) — собирается из `extra/punto` вместе с моим конфигом и исключениями.
 - **Omarchy Calculator** (F4) — собирается из `extra/calculator` в `~/.local`.
 - **Gmail PWA** (F3) — `.desktop` (открывает `mail.google.com/mail/u/1/`, второй аккаунт) и иконка.
