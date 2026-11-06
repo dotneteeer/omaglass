@@ -3,6 +3,7 @@ Version=1.0
 Name=Gmail
 Comment=Gmail
 Exec=omarchy-launch-webapp "https://mail.google.com/mail/u/1/"
+StartupWMClass=chrome-mail.google.com__mail_u_1_-Default
 Terminal=false
 Type=Application
 Icon=gmail

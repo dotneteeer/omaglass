@@ -25,6 +25,19 @@ public class HistoryView : Adw.Bin
     public signal void equation_clicked (string equation);
     public signal void row_added ();
 
+    /* Very narrow window: answers go under their equations. */
+    private bool _slim = false;
+    public bool slim
+    {
+        get { return _slim; }
+        set
+        {
+            _slim = value;
+            for (var i = 0; i < _rows; i++)
+                ((HistoryEntry) listbox.get_row_at_index (i)).set_slim (value);
+        }
+    }
+
     public HistoryEntry? get_entry_at (int index)
     {
         if (index >= 0 && index < rows)
@@ -46,6 +59,7 @@ public class HistoryView : Adw.Bin
     private void append_entry (HistoryEntry entry, string equation)
     {
         listbox.insert (entry, -1);
+        entry.set_slim (_slim);
 
         entry.answer_clicked.connect ((ans) => { this.answer_clicked (ans); });
         entry.equation_clicked.connect ((eq) => { this.equation_clicked (eq); });
@@ -101,11 +115,35 @@ public class HistoryEntry : Gtk.ListBoxRow
     public unowned Gtk.Grid grid;
     [GtkChild]
     private unowned Gtk.Label exact_label;
+    [GtkChild]
+    private unowned Gtk.Label equation_symbol;
 
     private Number? number = null;
 
     public signal void answer_clicked (string ans);
     public signal void equation_clicked (string equation);
+
+    /* Wide: equation = answer on one row (exact form below the answer). Slim: everything stacked. */
+    public void set_slim (bool slim)
+    {
+        place (equation_label, 0, 0, slim ? 7 : 4);
+        place (answer_label, slim ? 0 : 5, slim ? 1 : 0, slim ? 7 : 2);
+        place (exact_label, slim ? 0 : 4, slim ? 2 : 1, slim ? 7 : 3);
+        equation_symbol.visible = !slim;
+        grid.margin_start = slim ? 6 : 12;
+        grid.margin_end = slim ? 6 : 16;
+        answer_label.ellipsize = slim ? Pango.EllipsizeMode.NONE : Pango.EllipsizeMode.END;
+        answer_label.wrap = slim;
+        answer_label.wrap_mode = Pango.WrapMode.CHAR;
+    }
+
+    private void place (Gtk.Widget w, int column, int row, int span)
+    {
+        var lc = (Gtk.GridLayoutChild) grid.layout_manager.get_layout_child (w);
+        lc.column = column;
+        lc.row = row;
+        lc.column_span = span;
+    }
 
     public HistoryEntry (string equation, Number answer, Serializer serializer)
     {

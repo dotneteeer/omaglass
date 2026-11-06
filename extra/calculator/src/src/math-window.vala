@@ -34,6 +34,22 @@ public class MathWindow : Adw.ApplicationWindow
     private unowned Adw.ToggleGroup mode_group;
     [GtkChild]
     private unowned Gtk.Box display_box;
+    [GtkChild]
+    private unowned Adw.ToastOverlay toast_overlay;
+    [GtkChild]
+    private unowned Gtk.ToggleButton keypad_button;
+    [GtkChild]
+    private unowned Gtk.MenuButton primary_menu_button;
+
+    /* Window heights the keypad needs (portrait 4×8 / landscape 8×4); below them it is hidden. */
+    private const int PORTRAIT_HEIGHT = 610;
+    private const int LANDSCAPE_HEIGHT = 410;
+    /* Narrower than this the portrait keypad (and the header's full labels) don't fit. */
+    private const int KEYPAD_WIDTH = 360;
+    /* False while the window is too low for the keypad (set by breakpoints). */
+    public bool keypad_fits { get; set; default = true; }
+    private Settings settings;
+    private SimpleAction keypad_action;
 
     private Gtk.EventControllerKey event_controller;
     private MathPreferencesDialog preferences_dialog;
@@ -72,7 +88,7 @@ public class MathWindow : Adw.ApplicationWindow
             return;
 
         add_action_entries (window_entries, this);
-        var settings = new Settings (SCHEMA_ID);
+        settings = new Settings (SCHEMA_ID);
         add_action (settings.create_action ("number-format"));
         var undo_action = (SimpleAction) lookup_action ("undo");
         var redo_action = (SimpleAction) lookup_action ("redo");
@@ -88,8 +104,12 @@ public class MathWindow : Adw.ApplicationWindow
         settings.bind ("show-zeroes", equation, "show_trailing_zeroes", SettingsBindFlags.DEFAULT);
         settings.bind ("show-thousands", equation, "show_thousands_separators", SettingsBindFlags.DEFAULT);
         settings.bind ("angle-units", equation, "angle_units", SettingsBindFlags.DEFAULT);
-        add_action (settings.create_action ("show-keypad"));
-        settings.changed["show-keypad"].connect (mode_changed_cb);
+        /* State = keypad actually shown (wanted and fits), so the header toggle never lies. */
+        keypad_action = new SimpleAction.stateful ("show-keypad", null, false);
+        keypad_action.activate.connect (toggle_keypad_cb);
+        add_action (keypad_action);
+        settings.changed["show-keypad"].connect (update_keypad);
+        notify["keypad-fits"].connect (update_keypad);
         mode_group.notify["active-name"].connect (() => {
             buttons.mode = mode_group.active_name == "conversion" ? ButtonMode.CONVERSION : ButtonMode.ADVANCED;
         });
@@ -113,10 +133,40 @@ public class MathWindow : Adw.ApplicationWindow
         _buttons.notify["mode"].connect (mode_changed_cb);
         mode_changed_cb ();
 
-        /* The 8-column keypad needs ~580px; below that switch it to portrait instead of overflowing. */
+        /* The 8-column keypad needs ~580px; below that switch it to portrait instead of overflowing.
+           Too low for the keypad → hide it, the display takes the window. Last matching breakpoint wins. */
         var narrow = new Adw.Breakpoint (Adw.BreakpointCondition.parse ("max-width: 580px"));
         narrow.add_setter (_buttons, "compact", true);
         add_breakpoint (narrow);
+        var low = new Adw.Breakpoint (Adw.BreakpointCondition.parse ("max-height: %dpx".printf (LANDSCAPE_HEIGHT - 1)));
+        low.add_setter (this, "keypad-fits", false);
+        add_breakpoint (low);
+        var narrow_low = new Adw.Breakpoint (Adw.BreakpointCondition.parse (
+            "max-width: 580px and max-height: %dpx".printf (PORTRAIT_HEIGHT - 1)));
+        narrow_low.add_setter (_buttons, "compact", true);
+        narrow_low.add_setter (this, "keypad-fits", false);
+        add_breakpoint (narrow_low);
+        /* Narrower still: shrink, then drop header items; .slim tightens history rows. */
+        string[] conds = { "max-width: %dpx".printf (KEYPAD_WIDTH - 1), "max-width: 289px", "max-width: 159px" };
+        for (var level = 0; level < conds.length; level++)
+        {
+            var bp = new Adw.Breakpoint (Adw.BreakpointCondition.parse (conds[level]));
+            bp.add_setter (_buttons, "compact", true);
+            bp.add_setter (this, "keypad-fits", false);
+            bp.add_setter (mode_group, "can-shrink", true);
+            if (level >= 1)
+            {
+                bp.add_setter (mode_group, "visible", false);
+                bp.add_setter (history, "slim", true);
+                bp.add_setter (_display, "slim", true);
+            }
+            if (level >= 2)
+            {
+                bp.add_setter (keypad_button, "visible", false);
+                bp.add_setter (primary_menu_button, "visible", false);
+            }
+            add_breakpoint (bp);
+        }
 
         if (DEVELOPMENT_BUILD) {
             add_css_class ("devel");
@@ -135,7 +185,7 @@ public class MathWindow : Adw.ApplicationWindow
         var conversion = _buttons.mode == ButtonMode.CONVERSION;
         mode_group.active_name = conversion ? "conversion" : "advanced";
 
-        _buttons.visible = new Settings (SCHEMA_ID).get_boolean ("show-keypad");
+        update_keypad ();
         converter.set_visible (conversion);
         display_box.set_visible (!conversion);
         ((SimpleAction) lookup_action ("copy")).set_enabled (!conversion);
@@ -146,6 +196,39 @@ public class MathWindow : Adw.ApplicationWindow
                 converter.grab_focus ();
             else
                 _display.grab_focus ();
+            return Source.REMOVE;
+        });
+    }
+
+    private void update_keypad ()
+    {
+        var shown = settings.get_boolean ("show-keypad") && keypad_fits;
+        _buttons.visible = shown;
+        keypad_action.set_state (shown);
+    }
+
+    /* Hiding just clears the setting. Showing in a too-low window also asks to grow it to fit;
+       if the window can't grow (tiled, maximized), the keypad comes back once there is room. */
+    private void toggle_keypad_cb ()
+    {
+        if (keypad_action.state.get_boolean ())
+        {
+            settings.set_boolean ("show-keypad", false);
+            return;
+        }
+        settings.set_boolean ("show-keypad", true);
+        if (keypad_fits)
+            return;
+
+        /* A raised minimum size makes the compositor grow a floating window; drop it once applied. */
+        int min_width = width_request, min_height = height_request;
+        width_request = int.max (get_width (), KEYPAD_WIDTH);
+        height_request = _buttons.compact ? PORTRAIT_HEIGHT : LANDSCAPE_HEIGHT;
+        Timeout.add (300, () => {
+            width_request = min_width;
+            height_request = min_height;
+            if (!keypad_fits)
+                toast_overlay.add_toast (new Adw.Toast (_("Enlarge the window to show the keys")));
             return Source.REMOVE;
         });
     }

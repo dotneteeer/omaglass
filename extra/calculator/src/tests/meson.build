@@ -72,6 +72,13 @@ test_exact_form = executable('test-exact-form', ['test-exact-form.vala'],
 )
 test('Exact form test', test_exact_form)
 
+test_tidy = executable('test-tidy', ['test-tidy.vala'],
+  dependencies: gnome_calculator_tests_deps,
+  link_with: [libcalculator, lib_mpfrg],
+  include_directories: gnome_calculator_tests_includes,
+)
+test('Tidy test', test_tidy)
+
 endif
 
 if get_option('ui-tests') and get_option('gci') and get_option('gcalc')

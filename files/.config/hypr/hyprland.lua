@@ -39,7 +39,6 @@ o.window({ class = "^org.omarchy.Calculator$" }, {
   float = true,
   center = true,
   size = "760 616",
-  min_size = "360 610", -- portrait keypad minimum; tiled windows need size_limits_tiled
 })
 hl.config({ misc = { size_limits_tiled = true } })
 

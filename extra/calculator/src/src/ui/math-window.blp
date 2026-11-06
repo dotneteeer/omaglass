@@ -77,8 +77,8 @@ menu primary_menu {
 template $MathWindow: Adw.ApplicationWindow {
   title: "Omarchy Calculator";
   default-width: 420;
-  width-request: 360;
-  height-request: 610;
+  width-request: 60;
+  height-request: 190;
 
   Adw.ToolbarView {
     top-bar-style: raised;
@@ -124,7 +124,8 @@ template $MathWindow: Adw.ApplicationWindow {
       }
     }
 
-    content: Adw.Clamp {
+    content: Adw.ToastOverlay toast_overlay {
+      Adw.Clamp {
       /* 10*64px button width + 9*4px spacing + 2*12px margin = 700 width.
          Update the panel size in CSS accordingly. */
       maximum-size: 1000;
@@ -167,6 +168,7 @@ template $MathWindow: Adw.ApplicationWindow {
           converter: "_converter";
         }
       }
+    }
     };
   }
 }

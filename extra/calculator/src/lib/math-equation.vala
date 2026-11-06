@@ -1717,6 +1717,51 @@ public class MathEquation : GtkSource.Buffer
         set_number (x, false);
     }
 
+    /* Omarchy fork: auto-format. Spaces next to operators/brackets and repeated spaces
+     * are dropped ("2  +  ( 3 )" → "2+(3)"); words keep one space ("10 kg in lb").
+     * ASCII * / - become × ÷ −. */
+    private static bool is_tight (unichar c)
+    {
+        return "+−-×÷*/^=()[]!%,√∛∜⁻⁰¹²³⁴⁵⁶⁷⁸⁹".index_of_char (c) >= 0;
+    }
+
+    private void tidy (ref Gtk.TextIter location, int inserted)
+    {
+        var end_mark = create_mark (null, location, false);
+        var i = int.max (location.get_offset () - inserted - 1, 0);
+        var stop = location.get_offset () + 1;
+        in_reformat = true;
+        for (; i < stop && i < get_char_count (); i++)
+        {
+            Gtk.TextIter it, next;
+            get_iter_at_offset (out it, i);
+            get_iter_at_offset (out next, i + 1);
+            var c = it.get_char ();
+            if (c == ' ' || c == '\t')
+            {
+                var prev = it;
+                if (!prev.backward_char () || is_tight (prev.get_char ())
+                    || (!next.is_end () && (next.get_char () == ' ' || is_tight (next.get_char ()))))
+                {
+                    @delete (ref it, ref next);
+                    i--;
+                    stop--;
+                }
+                continue;
+            }
+            var sub = c == '*' ? "×" : c == '/' ? "÷" : c == '-' ? "−" : null;
+            if (sub != null)
+            {
+                @delete (ref it, ref next);
+                get_iter_at_offset (out it, i);
+                ((Gtk.TextBuffer) this).insert (ref it, sub, -1);
+            }
+        }
+        in_reformat = false;
+        get_iter_at_mark (out location, end_mark);
+        delete_mark (end_mark);
+    }
+
     protected override void insert_text (ref Gtk.TextIter location, string text, int len)
     {
         if (in_reformat)
@@ -1782,6 +1827,8 @@ public class MathEquation : GtkSource.Buffer
                 delete_mark (end_mark);
             }
         }
+
+        tidy (ref location, text.char_count ());
 
         /* Update thousands separators, then revalidate iterator */
         reformat_separators ();

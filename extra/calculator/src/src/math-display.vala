@@ -33,6 +33,22 @@ public class MathDisplay : Gtk.Box
     unowned Gtk.Label preview_label;
     [GtkChild]
     unowned Gtk.Label angle_label;
+
+    /* Very narrow window: smaller side margins (set by MathWindow's breakpoint). */
+    private bool _slim = false;
+    public bool slim
+    {
+        get { return _slim; }
+        set
+        {
+            _slim = value;
+            /* The scrollbar's own minimum width (~58px) would hold the window wide; scrolling still works. */
+            display_scrolled.hscrollbar_policy = value ? Gtk.PolicyType.EXTERNAL : Gtk.PolicyType.AUTOMATIC;
+            var m = value ? 6 : 14;
+            source_view.left_margin = source_view.right_margin = m;
+            angle_label.margin_start = preview_label.margin_start = preview_label.margin_end = m;
+        }
+    }
     private uint preview_timeout = 0;
 
     private HashTable<string, GtkSource.CompletionProvider> providers;
