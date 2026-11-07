@@ -61,7 +61,7 @@ local card = { mask_mode = "contour", mask_threshold = 0.12, mask_feather = 0.04
 hg.layer("omarchy-menu", card)
 hg.layer("omarchy-osd", card)
 hg.layer("omarchy-notifications", card)
-hg.layer("omarchy-bar", { preset = "liquid_bar", mask_threshold = 0.01 })
+hg.layer("omarchy-bar", { preset = "liquid_bar", mask_threshold = 0.18, mask_feather = 0 })
 -- Bar menus (audio, network, calendar…) are full-screen overlay layers, one card each.
 hg.layer("omarchy-keyboard-panel", card)
 -- Omarchy 4.5 popups that sit over windows: give them the same card glass, otherwise their
