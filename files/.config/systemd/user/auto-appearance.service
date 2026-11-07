@@ -3,4 +3,5 @@ Description=Switch light/dark theme at sunrise/sunset
 
 [Service]
 Type=oneshot
+Environment=OMARCHY_THEME_WAIT=1
 ExecStart=%h/.config/omarchy/polish-bin/auto-appearance

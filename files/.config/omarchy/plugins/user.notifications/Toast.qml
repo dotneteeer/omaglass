@@ -481,6 +481,17 @@ Item {
                 readonly property bool hot: card.pointerOver(shut)
                 Behavior on opacity { NumberAnimation { duration: card.fade; easing.type: Easing.InOutQuad } }
 
+                // Round hover plate behind the mark, like the titlebar buttons.
+                Rectangle {
+                  anchors.centerIn: parent
+                  width: Math.max(closeMark.implicitWidth, closeMark.implicitHeight) + Style.space(6)
+                  height: width
+                  radius: width / 2
+                  readonly property color ink: Commons.Color.notifications.text
+                  color: Qt.rgba(ink.r, ink.g, ink.b, shut.hot ? 0.12 : 0)
+                  Behavior on color { ColorAnimation { duration: card.fade } }
+                }
+
                 Text {
                   id: closeMark
                   anchors.centerIn: parent

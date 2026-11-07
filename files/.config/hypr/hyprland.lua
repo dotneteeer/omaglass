@@ -113,3 +113,10 @@ o.window({ class = "^(TelegramDesktop|Telegram)$", xwayland = true, float = true
 
 -- Loupe (default image viewer): photos fully opaque.
 o.window("^org.gnome.Loupe$", { tag = "-default-opacity", opacity = "1 1" })
+
+-- Floating-workspace titlebars (omarchy-hyprland-titlebars): round hover behind the
+-- buttons instead of Omarchy's square (button_rounding = -1 → circle), title in system font (SF Pro Text). Set after
+-- workspace-layouts; the plugin reloads the config when it loads, so this runs again.
+if hl.plugin.hyprbars then
+  hl.config({ plugin = { hyprbars = { button_rounding = -1, bar_text_font = "SF Pro Text" } } })
+end

@@ -51,3 +51,20 @@ Home: read-only btrfs snapshot `@home-pre-4.5` (top-level subvolume).
 - 4.5 app grid (Super+Alt+Space, layer omarchy-dock-apps) and dock (omarchy-dock): card glass + blur — the plain 0.2 wash melted into light wallpapers.
 - user.notifications: a sent picture (screenshot) keeps its aspect (up to 16:9 at 40px high), decoded at 2× with mipmaps, 8px anti-aliased corners — the stock 40px centre crop with the 18px card radius looked blurry and blob-like.
 - QML edits to a user plugin need `omarchy restart shell`; the hot reload kept the old component.
+
+## Floating layout fixes (2026-11-07)
+- hyprglass: "Unknown default_preset 'liquid'" on load — PLUGIN_INIT validated before the Lua presets
+  existed; validateConfig() now runs only on the reload that follows (local patch, full diff in
+  ~/.config/omarchy-macos-backup/hyprglass-local.patch; active after next login).
+- user.dock (clone of omarchy.dock): clones get no appLibrary/shellConfig → local AppLibrary + dock
+  section read from shell.json; icons via polish-bin/icon-index (polish-tiles Files icon); context
+  menus opaque (hyprglass shows a 0.94 fill as ~60%, so 1.0); "all apps" button drawn as a light tile.
+- Dock layer (omarchy-dock) has no glass/blur any more: it has no plate, so contour glass turned each
+  icon (and the 3×3 squares) into tiny lenses. App grid (omarchy-dock-apps) keeps the card glass.
+- Titlebars: button_rounding = -1 (round hover) at the end of hypr/hyprland.lua.
+- user.notifications: round hover plate behind the ✕.
+- user.active-window: no app name in the bar while the focused window has a titlebar (tag
+  omarchy-floating-workspace, read from the Hyprland toplevel matched by its Wayland handle —
+  Hyprland.activeToplevel stays null). Refreshed on focus/float/move/workspace events.
+- Titlebar names come from .desktop Name/StartupWMClass (omarchy-hyprland-titlebars), so
+  ~/.local/share/applications/org.omarchy.agent.desktop (NoDisplay) names the agent "Claude Code".

@@ -67,13 +67,30 @@
   "cloneSourceRestores": [
     "user.menu",
     "user.notifications",
-    "user.osd"
+    "user.osd",
+    "user.dock"
   ],
   "disabledPlugins": [
     "omarchy.menu",
     "omarchy.notifications",
-    "omarchy.osd"
+    "omarchy.osd",
+    "omarchy.dock"
   ],
+  "dock": {
+    "pinned": [
+      "Notion",
+      "Discord",
+      "jetbrains-rider-77997944-3623-4528-b3dd-777bdf4e1716",
+      "GitHub",
+      "Google Drive",
+      "Google Translate",
+      "Google Maps",
+      "org.telegram",
+      "chromium",
+      "omacalc",
+      "omawrite"
+    ]
+  },
   "idle": {
     "lock": 2000000,
     "screensaver": 600
@@ -84,6 +101,9 @@
     },
     {
       "id": "user.osd"
+    },
+    {
+      "id": "user.dock"
     }
   ],
   "version": 1

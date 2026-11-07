@@ -76,7 +76,7 @@ hl.env("HYPRCURSOR_THEME", "macOS")
 hl.env("FREETYPE_PROPERTIES", "cff:no-stem-darkening=0 autofitter:no-stem-darkening=0")
 
 -- Blur behind shell layers (bar, menus, notifications).
-hl.layer_rule({ match = { namespace = "^omarchy-(bar|clipboard|emojis|keyboard-panel|polkit|reminders|image-selector|dock|dock-apps|network-qr)$" }, blur = true, blur_popups = true, ignore_alpha = 0.01 })
+hl.layer_rule({ match = { namespace = "^omarchy-(bar|clipboard|emojis|keyboard-panel|polkit|reminders|image-selector|dock-apps|network-qr)$" }, blur = true, blur_popups = true, ignore_alpha = 0.01 })
 -- OSD, notifications and the menu draw their own soft shadow: blur only the glass (alpha ~0.6).
 hl.layer_rule({ match = { namespace = "^omarchy-(osd|notifications|menu)$" }, blur = true, blur_popups = true, ignore_alpha = 0.5 })
 
