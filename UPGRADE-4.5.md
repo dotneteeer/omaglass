@@ -47,3 +47,4 @@ Home: read-only btrfs snapshot `@home-pre-4.5` (top-level subvolume).
 - DON'T clone omarchy.indicators: 4.5 gives bar-widget clones no first-party services (idle, nightlight, notifications), so a cloned indicator can't toggle anything.
 - user.osd: on hide only the contents fade (hud opacity no longer follows shown); the glass card then leaves whole — hyprglass dropped the glass the moment the card alpha passed its mask threshold.
 - user.notifications: front card keeps its action buttons while the deck opens under the pointer (stock re-faded them on hover in/out).
+- Tried 4.5 Rounded corners (6px) + default animations: user kept ours (mac_corners / mac_motion flags in looknfeel.lua).

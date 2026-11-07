@@ -17,6 +17,11 @@ local dark = theme_value("mode", "dark") ~= "light"
 
 -- Glass rim instead of a frame: specular light on the top edge fading to a darker bottom
 -- edge. Light themes need the dark edge more, dark themes the highlight.
+-- A/B against Omarchy 4.5 (2026-11-07): true = our squircle corners / spring motion,
+-- false = Appearance > Window Corners and Omarchy's default animations.
+local mac_corners = true
+local mac_motion = true
+
 local rim = dark
   and { colors = { "rgba(ffffff59)", "rgba(ffffff14)", "rgba(00000080)" }, angle = 135 }
   or { colors = { "rgba(ffffffcc)", "rgba(00000014)", "rgba(00000038)" }, angle = 135 }
@@ -38,8 +43,8 @@ hl.config({
   decoration = {
     -- One curvature for windows and shell surfaces (feeds the shell's Style.cornerRadius;
     -- controls shorter than 36px become capsules).
-    rounding = 18,
-    rounding_power = 3.5,
+    rounding = mac_corners and 18 or nil,
+    rounding_power = mac_corners and 3.5 or nil,
     -- No dimming; focus shows as a deeper shadow instead.
     dim_inactive = false,
     -- Scratchpad (Super+S) dimmed the bar, but hyprglass redraws the bar's glyph pixels
@@ -61,7 +66,7 @@ hl.config({
 })
 
 -- Same radius for every window (also overrides Omarchy's rounding 8 for popped windows).
-o.window(".*", { rounding = 18 })
+if mac_corners then o.window(".*", { rounding = 18 }) end
 
 -- macOS cursor for every theme (GTK: gsettings cursor-theme, X11: ~/.icons/default).
 hl.env("XCURSOR_THEME", "macOS")
@@ -91,7 +96,7 @@ hl.curve("springQuick", { type = "spring", mass = 1, stiffness = 438.6, dampenin
 -- ζ 1, response 0.45s: the calmer slide of Spaces.
 hl.curve("springSpaces", { type = "spring", mass = 1, stiffness = 194.9, dampening = 27.93 })
 
-for _, a in ipairs({
+if mac_motion then for _, a in ipairs({
   { leaf = "workspaces", speed = 3.5, spring = "springSpaces", style = "slide" },
   { leaf = "specialWorkspace", speed = 3.5, spring = "springSpaces", style = "slidevert" },
   { leaf = "windows", speed = 3.2, spring = "springSmooth" },
@@ -123,7 +128,7 @@ for _, a in ipairs({
 }) do
   if a.enabled == nil then a.enabled = true end
   hl.animation(a)
-end
+end end
 
 -- Rounded, hairline group tabs. Tabs sit over the wallpaper, so fixed white-on-dark pills.
 hl.config({
