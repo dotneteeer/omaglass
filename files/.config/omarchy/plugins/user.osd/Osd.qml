@@ -138,7 +138,8 @@ Item {
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.bottom: parent.bottom
       anchors.bottomMargin: Style.space(72)
-      opacity: panel.shown
+      // The glass card stays whole while the contents fade (hyprglass drops the glass as soon as
+      // the card's alpha falls under its mask threshold); card and glass then leave together.
       scale: root.opened ? 1 : 0.96
       Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
 
@@ -162,6 +163,7 @@ Item {
         Row {
           anchors.centerIn: parent
           spacing: root.gap
+          opacity: panel.shown
 
           Text {
             textFormat: Text.PlainText

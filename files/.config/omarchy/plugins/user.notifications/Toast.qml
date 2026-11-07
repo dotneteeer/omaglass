@@ -529,7 +529,9 @@ Item {
                 leftMargin: plate.borderLeft; rightMargin: plate.borderRight
                 bottomMargin: plate.borderBottom }
 
-      readonly property bool shown: card.allDeeds.length > 0 && (card.expanded ? card.hovered : card.place.front)
+      // user.notifications: the front card keeps its buttons while the deck opens under the pointer
+      // (stock hid and re-faded them on every hover in and out).
+      readonly property bool shown: card.allDeeds.length > 0 && (card.place.front || (card.expanded && card.hovered))
       readonly property int columns: Math.max(1, Math.min(3, card.allDeeds.length))
       readonly property int rows: Math.ceil(card.allDeeds.length / columns)
       readonly property real rule: 1
