@@ -48,3 +48,6 @@ Home: read-only btrfs snapshot `@home-pre-4.5` (top-level subvolume).
 - user.osd: on hide only the contents fade (hud opacity no longer follows shown); the glass card then leaves whole — hyprglass dropped the glass the moment the card alpha passed its mask threshold.
 - user.notifications: front card keeps its action buttons while the deck opens under the pointer (stock re-faded them on hover in/out).
 - Tried 4.5 Rounded corners (6px) + default animations: user kept ours (mac_corners / mac_motion flags in looknfeel.lua).
+- 4.5 app grid (Super+Alt+Space, layer omarchy-dock-apps) and dock (omarchy-dock): card glass + blur — the plain 0.2 wash melted into light wallpapers.
+- user.notifications: a sent picture (screenshot) keeps its aspect (up to 16:9 at 40px high), decoded at 2× with mipmaps, 8px anti-aliased corners — the stock 40px centre crop with the 18px card radius looked blurry and blob-like.
+- QML edits to a user plugin need `omarchy restart shell`; the hot reload kept the old component.

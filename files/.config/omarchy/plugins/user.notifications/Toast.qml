@@ -262,7 +262,11 @@ Item {
         // A one-line toast keeps its glyph at text size beside the line.
         readonly property bool compact: glyphed && !card.hasBody
         readonly property real slot: Style.space(40)
-        width: pictured || lettered ? slot : glyphed ? (compact ? glyphText.implicitWidth : slot) : 0
+        // A picture (screenshot, cover art) keeps its shape: as wide as its aspect allows
+        // (up to 16:9), at the slot's height, instead of a centre crop squeezed into a square.
+        readonly property real aspect: picture.implicitHeight > 0 ? picture.implicitWidth / picture.implicitHeight : 1
+        readonly property real photoWidth: Math.round(slot * Math.min(1.8, Math.max(0.75, aspect)))
+        width: pictured ? (photo ? photoWidth : slot) : lettered ? slot : glyphed ? (compact ? glyphText.implicitWidth : slot) : 0
         height: width > 0 ? (compact ? glyphText.implicitHeight : slot) : 0
         visible: width > 0
         y: Math.max(0, (card.restingBlock - height) / 2)
@@ -343,8 +347,12 @@ Item {
           // A photo fills its square; an app icon keeps its own shape.
           fillMode: thumb.photo ? Image.PreserveAspectCrop : Image.PreserveAspectFit
           // Constant, so the slot resizing never reloads the image.
-          sourceSize.width: thumb.slot * Screen.devicePixelRatio
-          sourceSize.height: thumb.slot * Screen.devicePixelRatio
+          // Decoded at twice the slot and scaled down smoothly: a 40px decode of a full-screen
+          // shot came out blocky.
+          sourceSize.width: thumb.slot * 1.8 * 2 * Screen.devicePixelRatio
+          sourceSize.height: thumb.slot * 2 * Screen.devicePixelRatio
+          smooth: true
+          mipmap: true
           asynchronous: true
           // A sender may write each picture to the same path (cover art, say).
           cache: !(thumb.photo && thumb.best.indexOf("file:") === 0)
@@ -354,8 +362,12 @@ Item {
           readonly property bool rounded: thumb.photo && Style.cornerRadius > 0
           opacity: thumb.mono ? 0.85 : 1
           layer.enabled: visible && (thumb.mono || rounded)
+          layer.smooth: true
           layer.effect: MultiEffect {
             maskEnabled: picture.rounded
+            // Anti-aliased mask edge.
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
             maskSource: mask
             brightness: thumb.mono ? 1.0 : 0.0
             colorization: thumb.mono ? 1.0 : 0.0
@@ -368,7 +380,9 @@ Item {
           anchors.fill: parent
           visible: false
           layer.enabled: true
-          radius: Style.cornerRadius
+          layer.smooth: true
+          // A thumbnail gets a small radius; the card's 18px turned a 40px picture into a blob.
+          radius: Math.min(Style.cornerRadius, Style.space(8))
           color: "black"
         }
       }
