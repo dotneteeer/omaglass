@@ -1,0 +1,28 @@
+# Upgrade to Omarchy 4.5 — decisions (2026-11-07)
+
+Goal: move back to stock Omarchy wherever the visual difference is small; keep what 4.5 has no equivalent for.
+
+## Take the 4.5 default
+- Screenshots: Omasnap (drop user.shot-preview, polish-bin/screenshot-feedback PRINT bind). Tensaku not reinstalled.
+- Input: Shift tap, Caps/compose changes as shipped (Alt+Shift us/ru stays via our input.lua).
+- Dictation: Alt+Space toggle, hold Right Alt push-to-talk.
+- Bar: Elsewhen OFF; keyboard-layout on the right as 4.5 puts it — fix its gap to the tray if still there.
+- New hotkeys (Super+Q/A/M/~, …) accepted.
+- Windows: Appearance > Window Transparency = Glassy; drop our window blur params from looknfeel.lua. hyprglass on shell layers stays.
+- Autostart: as shipped (owed, herdr server). Claude Desktop opening full-screen after login → fix in place.
+- Shell clones → stock: user.clock, user.tray (be ready to restore glyph icons), user.notifications, user.active-window, user.workspaces, user.shot-preview, user.lock (+ drop hooks/post-update.d/sync-user-lock.sh).
+
+## Keep ours
+- user.menu (Spotlight file search + preview) — port onto 4.5 menu.
+- user.osd — keep, but show the user 4.5's OSD to compare.
+- Firewatch themes, auto-appearance, SF fonts, MacTahoe icons, macOS cursor, Ocean sounds, hyprglass,
+  Punto, Calculator F4, Gmail F3, Claude Super+Shift+A, Loupe/Papers/Text Editor/File Roller defaults,
+  Telegram fix, portal fastpreview, memory protection, printing, volume-feedback (F10–F12).
+
+## After the upgrade, revisit
+- Springs animations + squircle corners vs 4.5 Appearance (Window Corners / Animations) — remind the user.
+- omarchy-popover-dismiss daemon: check whether 4.5 panels make it unnecessary.
+
+## Rollback
+Root: Limine → snapshot "pre-4.5 manual" → `sudo limine-snapper-restore`.
+Home: read-only btrfs snapshot `@home-pre-4.5` (top-level subvolume).

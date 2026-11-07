@@ -387,6 +387,9 @@ Item {
     var entry = root.item(id)
     if (!entry || !entry.provider || root.providersLoaded[id]) return
     if (entry.provider === "apps") {
+      // appLibrary can still be null right after (re)load; leave it unloaded so
+      // onAppLibraryChanged below fills the list instead of it staying empty.
+      if (!root.appLibrary) return
       root.providersLoaded[id] = true
       root.mergeAppRows()
       return
@@ -1239,6 +1242,8 @@ Item {
     // read as movement and selected whatever row was under the cursor (Setup).
     referenceItem: pointerFrame
   }
+
+  onAppLibraryChanged: if (root.appLibrary && root.opened) root.loadProviderForMenu(root.activeMenu)
 
   Connections {
     target: root.appLibrary
