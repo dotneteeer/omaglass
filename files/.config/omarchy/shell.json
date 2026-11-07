@@ -6,12 +6,6 @@
           "id": "omarchy.indicators"
         },
         {
-          "id": "omarchy.keyboard-layout"
-        },
-        {
-          "id": "omarchy.weather"
-        },
-        {
           "id": "omarchy.system-update"
         }
       ],
@@ -20,15 +14,18 @@
           "id": "user.menu"
         },
         {
-          "id": "user.workspaces"
+          "id": "omarchy.workspaces"
         },
         {
-          "id": "user.active-window"
+          "id": "omarchy.active-window"
         }
       ],
       "right": [
         {
-          "id": "user.tray"
+          "id": "omarchy.keyboard-layout"
+        },
+        {
+          "id": "omarchy.tray"
         },
         {
           "id": "omarchy.agents"
@@ -49,28 +46,31 @@
           "id": "omarchy.power"
         },
         {
-          "id": "user.clock",
+          "id": "omarchy.clock",
           "format": "ddd d MMM HH:mm",
           "formatAlt": "d MMMM 'W'ww yyyy",
           "verticalFormat": "HH\n—\nmm",
           "weekStartDay": "monday"
         }
-      ]
+      ],
+      "centerEnd": [
+        {
+          "id": "omarchy.weather"
+        }
+      ],
+      "centerBegin": [],
+      "tray": []
     },
     "position": "top",
     "transparent": true
   },
   "cloneSourceRestores": [
     "user.osd",
-    "user.notifications",
-    "user.menu",
-    "user.lock"
+    "user.menu"
   ],
   "disabledPlugins": [
     "omarchy.osd",
-    "omarchy.notifications",
-    "omarchy.menu",
-    "omarchy.lock"
+    "omarchy.menu"
   ],
   "idle": {
     "lock": 2000000,
@@ -79,15 +79,6 @@
   "plugins": [
     {
       "id": "user.osd"
-    },
-    {
-      "id": "user.notifications"
-    },
-    {
-      "id": "user.lock"
-    },
-    {
-      "id": "user.shot-preview"
     }
   ],
   "version": 1

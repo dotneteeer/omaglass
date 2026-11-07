@@ -51,10 +51,6 @@ o.bind("F3", "Gmail", { launch = "gtk-launch Gmail" })
 hl.unbind("XF86Mail")
 o.bind("XF86Mail", "Real F3", send_plain_key("F3"))
 
--- Screenshot with a shutter sound (polish-19)
-hl.unbind("PRINT")
-o.bind("PRINT", "Screenshot", polish .. "screenshot-feedback")
-
 -- Move window to workspace as one gesture: the window lifts into a card in the middle
 -- of the screen, the workspaces slide underneath it like Super+N, then it drops into
 -- the new layout once the slide has settled.

@@ -36,7 +36,7 @@ warn() { printf '\033[1;33m!! %s\033[0m\n' "$*" >&2; }
 command -v omarchy >/dev/null || { echo "Omarchy not found." >&2; exit 1; }
 ver=$(omarchy version 2>/dev/null || echo 0)
 [[ ${ver%%.*} -ge 4 ]] || { echo "Needs Omarchy 4.x (Lua Hyprland config); found $ver." >&2; exit 1; }
-[[ ${ver%%-*} == 4.0.6 ]] || warn "Made on Omarchy 4.0.6, this is $ver: the cloned shell plugins (user.*) may need a refresh."
+[[ ${ver%%-*} == 4.5.0 ]] || warn "Made on Omarchy 4.5.0, this is $ver: the user.menu / user.osd clones may need a refresh."
 [[ -d $SRC/.config/omarchy/themes/$THEME ]] || { echo "Unknown theme: $THEME" >&2; exit 1; }
 
 # ---------------------------------------------------------------- backup
@@ -52,11 +52,10 @@ echo "saved to $B"
 # ---------------------------------------------------------------- packages
 step "Packages"
 # poppler: PDF previews in the menu (polish-bin/menu-preview)
-# tensaku: screenshot editor behind the screenshot thumbnail (user.shot-preview)
 # swayidle: closes the screensaver on any input (polish-bin/screensaver-wake)
 # Default apps (set under "Default apps"): loupe images, papers PDF + print preview (gtk settings.ini,
 # print-file), gnome-text-editor text, file-roller archives, google-chrome browser, VS Code code files.
-omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku swayidle loupe papers gnome-text-editor file-roller
+omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle loupe papers gnome-text-editor file-roller
 # Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
 omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
 # MacTahoe icons (themes' icons.theme), macOS cursor
@@ -72,9 +71,6 @@ for d in $(cd "$SRC" && ls -d .config/omarchy/plugins/user.*) \
 done
 (cd "$SRC" && tar cf - .) | (cd ~ && tar xf - --no-same-owner)
 chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/{agent-bypass,omarchy-menu-space,omarchy-popover-dismiss,print-file}
-
-# The lock clone only restyles LockView.qml; authentication stays upstream (as the post-update hook does).
-cp "${OMARCHY_PATH:-/usr/share/omarchy}/shell/plugins/lock/Service.qml" ~/.config/omarchy/plugins/user.lock/Service.qml
 
 # ---------------------------------------------------------------- fonts
 step "SF fonts"
@@ -237,6 +233,9 @@ xdg-mime default google-chrome.desktop text/html application/xhtml+xml x-scheme-
 locale -a | grep -ix en_GB.utf8 >/dev/null && for v in LC_PAPER LC_MEASUREMENT; do
   grep -qs "^export $v=" ~/.config/uwsm/env || { mkdir -p ~/.config/uwsm; echo "export $v=en_GB.UTF-8" >> ~/.config/uwsm/env; }
 done
+
+# Windows: Omarchy 4.5 Glassy mode (blur behind see-through windows; our blur override is gone).
+omarchy hyprland window transparency glassy >/dev/null 2>&1 || true
 
 # GNOME settings the theme hooks don't set themselves.
 iface=org.gnome.desktop.interface

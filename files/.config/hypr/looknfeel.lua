@@ -53,17 +53,7 @@ hl.config({
       color = shadow_active,
       color_inactive = shadow_inactive,
     },
-    -- Clear glass: light blur, no grain, a touch brighter and more saturated.
-    blur = {
-      enabled = true,
-      size = 5,
-      passes = 3,
-      noise = 0,
-      contrast = 0.95,
-      brightness = 1.05,
-      vibrancy = 0.35,
-      popups = true,
-    },
+    -- Window blur comes from Omarchy's Glassy mode (omarchy hyprland window transparency glassy).
   },
   -- During an animated resize Hyprland stretched the edge pixels of the old frame over the
   -- gap (text in Files turned into a barcode). Leave the gap plain.
@@ -212,3 +202,8 @@ end)
 
 -- Liquid Glass on the shell layers (hyprglass plugin). Remove this line to go back to plain blur.
 require("hypr.liquidglass")
+
+-- Opt another application in to Omarchy's standard transparency.
+-- Find its class with: hyprctl clients
+-- o.transparent_window("my-app")
+-- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.

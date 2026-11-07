@@ -31,7 +31,7 @@
 
 ## Что ставится
 
-- **Пакеты:** `adw-gtk-theme ocean-sound-theme 7zip poppler python tensaku swayidle loupe papers gnome-text-editor file-roller`;
+- **Пакеты:** `adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle loupe papers gnome-text-editor file-roller`;
   для сборки калькулятора `base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc`;
   для Punto `wl-clipboard`; AUR: `mactahoe-icon-theme-git apple_cursor google-chrome visual-studio-code-bin`.
 - **Конфиги** (`files/` = зеркало `$HOME`): `~/.config/hypr/*.lua`, `~/.config/omarchy/{shell.json,plugins/user.*,hooks,polish-bin,sf-icons,themes/firewatch*}`,
@@ -65,5 +65,5 @@
 
 Сами приложения (Telegram, Rider, Chrome, Claude Desktop, Seafile) и их данные — правила и хуки для них просто
 не срабатывают, пока приложений нет. `monitors.lua` рассчитан на мой монитор (HDMI-A-1, 1920×1080@165).
-Клоны плагинов сделаны на Omarchy 4.0.6: на более новой версии скрипт предупредит; `user.lock/Service.qml` всегда
-берётся из текущего Omarchy.
+Сделано на Omarchy 4.5.0 (переход с 4.0.6 — см. UPGRADE-4.5.md). Из клонов оболочки активны только `user.menu`
+(Spotlight-поиск файлов) и `user.osd`; остальное — стандартные плагины 4.5. На другой версии скрипт предупредит.

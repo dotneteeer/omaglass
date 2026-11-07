@@ -13,7 +13,6 @@ paths=(
   .config/omarchy/plugins
   .config/omarchy/hooks/theme-set.d/{claude-desktop,glass-tokens,gtk-tokens,tahoe-look}.sh
   .config/omarchy/hooks/post-boot.d/weather-refresh.sh
-  .config/omarchy/hooks/post-update.d/sync-user-lock.sh
   .config/omarchy/polish-bin
   .config/omarchy/sf-icons
   .config/omarchy/themes/firewatch
