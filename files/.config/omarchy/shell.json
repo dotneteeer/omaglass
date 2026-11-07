@@ -65,14 +65,14 @@
     "position": "top"
   },
   "cloneSourceRestores": [
-    "user.osd",
     "user.menu",
-    "user.notifications"
+    "user.notifications",
+    "user.osd"
   ],
   "disabledPlugins": [
-    "omarchy.osd",
     "omarchy.menu",
-    "omarchy.notifications"
+    "omarchy.notifications",
+    "omarchy.osd"
   ],
   "idle": {
     "lock": 2000000,
@@ -80,10 +80,10 @@
   },
   "plugins": [
     {
-      "id": "user.osd"
+      "id": "user.notifications"
     },
     {
-      "id": "user.notifications"
+      "id": "user.osd"
     }
   ],
   "version": 1
