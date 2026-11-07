@@ -1,9 +1,16 @@
 {
   "bar": {
+    "background": "none",
     "layout": {
-      "center": [
+      "center": [],
+      "centerBegin": [
         {
           "id": "omarchy.indicators"
+        }
+      ],
+      "centerEnd": [
+        {
+          "id": "omarchy.weather"
         },
         {
           "id": "omarchy.system-update"
@@ -14,21 +21,21 @@
           "id": "user.menu"
         },
         {
-          "id": "omarchy.workspaces"
+          "id": "user.workspaces"
         },
         {
-          "id": "omarchy.active-window"
+          "id": "user.active-window"
         }
       ],
       "right": [
         {
+          "id": "user.tray"
+        },
+        {
           "id": "omarchy.keyboard-layout"
         },
         {
-          "id": "omarchy.tray"
-        },
-        {
-          "id": "omarchy.agents"
+          "id": "user.agents"
         },
         {
           "id": "omarchy.bluetooth"
@@ -46,31 +53,26 @@
           "id": "omarchy.power"
         },
         {
-          "id": "omarchy.clock",
           "format": "ddd d MMM HH:mm",
           "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "omarchy.clock",
           "verticalFormat": "HH\n—\nmm",
           "weekStartDay": "monday"
         }
       ],
-      "centerEnd": [
-        {
-          "id": "omarchy.weather"
-        }
-      ],
-      "centerBegin": [],
       "tray": []
     },
-    "position": "top",
-    "transparent": true
+    "position": "top"
   },
   "cloneSourceRestores": [
     "user.osd",
-    "user.menu"
+    "user.menu",
+    "user.notifications"
   ],
   "disabledPlugins": [
     "omarchy.osd",
-    "omarchy.menu"
+    "omarchy.menu",
+    "omarchy.notifications"
   ],
   "idle": {
     "lock": 2000000,
@@ -79,6 +81,9 @@
   "plugins": [
     {
       "id": "user.osd"
+    },
+    {
+      "id": "user.notifications"
     }
   ],
   "version": 1

@@ -26,3 +26,18 @@ Goal: move back to stock Omarchy wherever the visual difference is small; keep w
 ## Rollback
 Root: Limine → snapshot "pre-4.5 manual" → `sudo limine-snapper-restore`.
 Home: read-only btrfs snapshot `@home-pre-4.5` (top-level subvolume).
+
+## Post-upgrade fixes (2026-11-07, after first reboot on 4.5)
+- Back to our clones, merged onto 4.5: user.workspaces (spring capsule, numbers instead of the
+  layout glyph), user.active-window (app name), user.tray (glyph icons).
+- New minimal clones (patch only, re-merge after updates):
+  user.agents — percentage next to the reset time (Panel.qml CompactLimit);
+  user.notifications — bottom corner action buttons follow the card rounding (DeedButton/Toast).
+- Bar: indicators in centerBegin (stock place; centered they grew both ways and jumped under the
+  pointer), keyboard layout right of the tray (macOS order), weather + system-update in centerEnd.
+- Tooltips near-opaque (glass-tokens.sh): 4.5 draws panel tooltips over the panel's own text.
+- OSD: Hyprland layer fade restored for omarchy-osd (4.5 sets no_anim; our clone relies on it).
+- Claude Desktop autostart waits for the tray (systemd drop-in app-claude@autostart.service.d):
+  claude-desktop-extra 4.23 shows its window when no StatusNotifierWatcher exists at launch.
+- Workspace default layout file (scrolling) removed → stock dwindle. It is written only by
+  Appearance > Workspace Layout; not by the update.

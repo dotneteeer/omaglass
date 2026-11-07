@@ -207,3 +207,7 @@ require("hypr.liquidglass")
 -- Find its class with: hyprctl clients
 -- o.transparent_window("my-app")
 -- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
+
+-- Omarchy 4.5 turned off Hyprland's layer animation for the OSD (its stock OSD animates in QML);
+-- our user.osd clone relies on the layersIn/layersOut fade, so give it back.
+hl.layer_rule({ match = { namespace = "^omarchy-osd$" }, no_anim = false, animation = "fade" })

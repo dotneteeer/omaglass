@@ -116,8 +116,9 @@ border-alpha = 1.0
 border-width = 1
 
 [tooltip]
+# Omarchy 4.5 draws panel tooltips over the panel's own text: keep them near-opaque.
 background = "#$tint"
-background-alpha = $alpha
+background-alpha = 0.94
 border = "$rim"
 border-alpha = 1.0
 border-width = 1

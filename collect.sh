@@ -26,6 +26,7 @@ paths=(
   .config/systemd/user/telegram-autostart-fix.service
   .config/systemd/user/auto-appearance.service
   .config/systemd/user/auto-appearance.timer
+  .config/systemd/user/app-claude@autostart.service.d/wait-tray.conf
   .local/share/applications/org.telegram.desktop.desktop
   .local/share/dbus-1/services/org.telegram.desktop.service
   .local/share/applications/Gmail.desktop
