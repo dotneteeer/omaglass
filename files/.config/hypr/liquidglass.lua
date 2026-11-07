@@ -64,3 +64,8 @@ hg.layer("omarchy-notifications", card)
 hg.layer("omarchy-bar", { preset = "liquid_bar", mask_threshold = 0.01 })
 -- Bar menus (audio, network, calendar…) are full-screen overlay layers, one card each.
 hg.layer("omarchy-keyboard-panel", card)
+-- Omarchy 4.5 popups that sit over windows: give them the same card glass, otherwise their
+-- 0.2-alpha wash lets the text behind read through (reminder prompt, clipboard, emojis…).
+for _, ns in ipairs({ "omarchy-reminders", "omarchy-clipboard", "omarchy-emojis", "omarchy-image-selector", "omarchy-polkit", "omarchy-network-qr" }) do
+  hg.layer(ns, card)
+end

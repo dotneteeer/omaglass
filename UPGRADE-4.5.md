@@ -41,3 +41,5 @@ Home: read-only btrfs snapshot `@home-pre-4.5` (top-level subvolume).
   claude-desktop-extra 4.23 shows its window when no StatusNotifierWatcher exists at launch.
 - Workspace default layout file (scrolling) removed → stock dwindle. It is written only by
   Appearance > Workspace Layout; not by the update.
+- user.keyboard-layout: tooltip shows only the language (no "· Super + I").
+- hyprglass card glass also on reminders, clipboard, emojis, image picker, polkit, network QR.
