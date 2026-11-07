@@ -43,4 +43,5 @@ Home: read-only btrfs snapshot `@home-pre-4.5` (top-level subvolume).
   Appearance > Workspace Layout; not by the update.
 - user.keyboard-layout: tooltip shows only the language (no "· Super + I").
 - hyprglass card glass also on reminders, clipboard, emojis, image picker, polkit, network QR.
-- user.indicators: hover-revealed inactive indicators drawn opaque in a muted colour (stock: 45% opacity), bar glass mask_threshold 0.18 + no feather — no white fringe around bar icons; bar panels (bg alpha 0.2) keep the glass.
+- Bar glass mask_threshold 0.18 + no feather: the white fringe around pale indicator icons mostly gone; bar panels (bg alpha 0.2) keep the glass.
+- DON'T clone omarchy.indicators: 4.5 gives bar-widget clones no first-party services (idle, nightlight, notifications), so a cloned indicator can't toggle anything.
