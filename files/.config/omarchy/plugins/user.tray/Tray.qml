@@ -470,6 +470,16 @@ BarWidget {
     contentWidth: managePopup.fittedContentWidth(Style.space(300))
     contentHeight: managePopup.fittedContentHeight(manageColumn.implicitHeight)
 
+    // Tray popups are xdg popups of the bar layer: hyprglass glasses only the layer's main
+    // surface, so the 0.2 glass wash let what is behind read through. Fill the card nearly opaque.
+    Rectangle {
+      anchors.fill: parent
+      anchors.margins: -(managePopup.padding + 1)
+      radius: Style.cornerRadius
+      z: -1
+      color: Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 0.92)
+    }
+
     Column {
       id: manageColumn
       anchors.fill: parent
@@ -610,6 +620,16 @@ BarWidget {
     // read the header's extent through its own visibility.
     readonly property int menuHeaderHeight: menuHeader.visible ? menuHeader.implicitHeight : 0
 
+    // Tray popups are xdg popups of the bar layer: hyprglass glasses only the layer's main
+    // surface, so the 0.2 glass wash let what is behind read through. Fill the card nearly opaque.
+    Rectangle {
+      anchors.fill: parent
+      anchors.margins: -(trayMenuPopup.padding + 1)
+      radius: Style.cornerRadius
+      z: -1
+      color: Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 0.92)
+    }
+
     Column {
       id: trayMenuLayout
       anchors.fill: parent
@@ -722,6 +742,7 @@ BarWidget {
               required property int index
 
               readonly property string rowText: String(modelData.text || "")
+              readonly property bool hasIcon: !modelData.isSeparator && String(modelData.icon || "") !== ""
               readonly property string activeTitle: root.activeTrayItem ? String(root.activeTrayItem.title || root.activeTrayItem.id || "") : ""
               // Both only ever describe the root menu; inside a submenu the first
               // rows are real entries and must not be swallowed.
@@ -769,7 +790,7 @@ BarWidget {
 
               Image {
                 id: menuIcon
-                visible: !menuRow.modelData.isSeparator && String(menuRow.modelData.icon || "") !== ""
+                visible: menuRow.hasIcon
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
                 anchors.leftMargin: Style.space(24)
@@ -788,7 +809,7 @@ BarWidget {
                 visible: !menuRow.modelData.isSeparator
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: menuIcon.visible ? Style.space(46) : Style.space(28)
+                anchors.leftMargin: menuRow.hasIcon ? Style.space(46) : Style.space(28)
                 anchors.right: submenuGlyph.left
                 anchors.rightMargin: Style.space(8)
                 text: menuRow.rowText

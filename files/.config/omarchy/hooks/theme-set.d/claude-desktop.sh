@@ -66,9 +66,11 @@ v["customCss"] = (":root,.cds-root,.epitaxy-root,[data-mode=dark],[data-mode=lig
                   "{--cds-page-bg:hsl(var(--bg-100))!important;--cds-surface-0:hsl(var(--bg-100))!important}"
 # claude-desktop-extra's custom-theme base CSS glows every hovered button (chat rows too) and
 # rims dialogs/menus with --accent-brand, which stays clay here. :not(#_) outranks its selectors.
+# Outermost popup only: a listbox nested in a dialog (project picker) got a second ring.
                   "[data-mode=dark] button:not([disabled]):not(#_):hover,.darkTheme button:not([disabled]):not(#_):hover{box-shadow:none!important}"
-                  "[data-mode=dark] :is([role=dialog],[role=menu],[role=listbox]):not(#_),.darkTheme :is([role=dialog],[role=menu],[role=listbox]):not(#_)"
+                  "[data-mode=dark] :is([role=dialog],[role=menu],[role=listbox]):not(#_):not(:is([role=dialog],[role=menu],[role=listbox]) *),.darkTheme :is([role=dialog],[role=menu],[role=listbox]):not(#_):not(:is([role=dialog],[role=menu],[role=listbox]) *)"
                   "{box-shadow:0 0 0 1px hsl(var(--text-500) / 0.25),0 8px 24px rgba(0,0,0,0.4)!important}"
+                  ":is([role=dialog],[role=menu],[role=listbox]) :is([role=dialog],[role=menu],[role=listbox]):not(#_){box-shadow:none!important}"
 # Its ::selection is clay at 0.3 alpha; overlapping line boxes stack it into a double band.
                   f":not(#_)::selection{{background:#{g('selection', mix(bg, acc, .3))}!important;color:#{g('selection_foreground', fg)}!important}}"
                   "::-webkit-scrollbar-thumb{background:hsl(var(--text-500) / 0.4)!important}"

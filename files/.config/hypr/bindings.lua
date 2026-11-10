@@ -25,6 +25,35 @@ o.bind("XF86AudioMute", "Real F10", send_plain_key("F10"), { locked = true })
 o.bind("XF86AudioLowerVolume", "Real F11", send_plain_key("F11"), { locked = true })
 o.bind("XF86AudioRaiseVolume", "Real F12", send_plain_key("F12"), { locked = true })
 
+-- Universal clipboard (Omarchy clipboard.lua) by keycode: key names like "V" are looked
+-- up in the active layout and fail with "key not found" when RU is active.
+local function send_chord(mods, key)
+  hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "down" }))
+  hl.timer(function()
+    hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "up" }))
+  end, { timeout = 50, type = "oneshot" })
+end
+
+local function is_terminal()
+  local w = hl.get_active_window()
+  for _, tag in ipairs(w and w.tags or {}) do
+    if tag:gsub("%*$", "") == "terminal" then return true end
+  end
+  return false
+end
+
+local function clip(code, term_aware)
+  return function()
+    send_chord((term_aware and is_terminal()) and "CTRL SHIFT" or "CTRL", code)
+  end
+end
+
+for _, k in ipairs({ "A", "C", "V", "X" }) do hl.unbind("SUPER + " .. k) end
+o.bind("SUPER + A", "Select all", clip("code:38"))
+o.bind("SUPER + C", "Universal copy", clip("code:54", true))
+o.bind("SUPER + V", "Universal paste", clip("code:55", true))
+o.bind("SUPER + X", "Universal cut", clip("code:53"))
+
 -- F4 opens the calculator
 o.bind("F4", "Calculator", { launch = "omarchy-calculator" })
 
@@ -72,6 +101,9 @@ local function drop(l)
   lift = nil
   local sel = "address:" .. l.addr
   hl.dispatch(hl.dsp.window.pin({ window = sel }))
+  -- Unpinned, it lands on whatever workspace is shown; send it to the target
+  -- in case Super+N switched away mid-flight.
+  hl.dispatch(hl.dsp.window.move({ workspace = l.ws, follow = false, window = sel }))
   if l.was_floating then
     hl.dispatch(hl.dsp.window.resize({ x = l.width, y = l.height, window = sel }))
     hl.dispatch(hl.dsp.window.move({ x = l.x, y = l.y, window = sel }))
@@ -93,6 +125,7 @@ local function move_window_to(ws)
     if lift and w and w.address == lift.addr then
       local l = lift
       l.gen = l.gen + 1
+      l.ws = ws
       hl.dispatch(hl.dsp.focus({ workspace = ws }))
       schedule(l, DROP_MS, function() drop(l) end)
       return
@@ -106,7 +139,7 @@ local function move_window_to(ws)
     end
     local sel = "address:" .. w.address
     local l = {
-      addr = w.address, gen = 0, was_floating = w.floating,
+      addr = w.address, gen = 0, ws = ws, was_floating = w.floating,
       x = w.at.x, y = w.at.y, width = w.size.x, height = w.size.y,
     }
     hl.dispatch(hl.dsp.window.set_prop({ prop = "no_anim", value = "1", window = sel }))
@@ -138,6 +171,14 @@ for workspace = 1, 10 do
   local key = "SUPER + SHIFT + code:" .. tostring(workspace + 9)
   hl.unbind(key)
   o.bind(key, "Move window to workspace " .. workspace, move_window_to(tostring(workspace)))
+  -- Super+N mid-flight: drop the carried window on its target first, or the
+  -- pinned card would come along.
+  local focus_key, focus = "SUPER + code:" .. tostring(workspace + 9), o.workspaces.focus(workspace)
+  hl.unbind(focus_key)
+  o.bind(focus_key, "Switch to workspace " .. workspace, function()
+    if lift then drop(lift) end
+    focus()
+  end)
 end
 
 -- Block every other keybinding (workspace switching etc.) while the slurp
