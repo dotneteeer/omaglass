@@ -2,7 +2,7 @@
 # Turn a stock Omarchy 4 into this setup: Firewatch / Firewatch Night themes plus the
 # macOS-inspired look (glass rim, Liquid Glass shell, springs, SF fonts, MacTahoe icons,
 # macOS cursor, Ocean sounds, cloned shell widgets, screenshot thumbnail, Spotlight-style file
-# search, auto light/dark at sunrise/sunset), the app fixes (JetBrains, Telegram) and the extras
+# search, auto light/dark at sunrise/sunset), the app fixes (JetBrains) and the extras
 # (Punto Switcher, Omarchy Calculator, Gmail PWA, printing helper, Loupe as image viewer).
 #
 # Usage: ./install.sh [--theme firewatch|firewatch-night] [--no-root] [--no-glass] [--no-punto]
@@ -191,8 +191,6 @@ fi
 step "User services and app settings"
 update-desktop-database ~/.local/share/applications 2>/dev/null || true
 systemctl --user daemon-reload
-systemctl --user enable --now telegram-autostart-fix.path >/dev/null 2>&1 || true
-systemctl --user enable telegram-autostart-fix.service >/dev/null 2>&1 || true
 # Appearance: Auto — light/dark theme pair at sunrise/sunset (location from the weather widget).
 systemctl --user enable --now auto-appearance.timer >/dev/null 2>&1 || true
 

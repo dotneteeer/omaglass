@@ -149,7 +149,7 @@ hl.config({
   },
 })
 
--- JetBrains and Telegram under XWayland: popups and menus are separate floating windows, so
+-- JetBrains under XWayland: popups and menus are separate floating windows, so
 -- focusing one made the app behind it look inactive (dim, lighter opacity 0.96, dim rim).
 -- While such a popup has focus, tag the app's other windows to keep them looking active.
 local rim_str = table.concat(rim.colors, " ") .. " " .. rim.angle .. "deg"
@@ -159,7 +159,6 @@ o.window({ tag = "popup-noshadow" }, { no_shadow = true })
 local function app_family(class)
   class = class or ""
   if class:match("^jetbrains%-") then return "jetbrains" end
-  if class == "TelegramDesktop" or class == "Telegram" then return "telegram" end
 end
 
 local popup_open = false

@@ -22,13 +22,9 @@ paths=(
   .config/gtk-{3,4}.0/settings.ini
   .config/imv/config
   .config/systemd/user/session.slice.d/50-ui-priority.conf
-  .config/systemd/user/telegram-autostart-fix.path
-  .config/systemd/user/telegram-autostart-fix.service
   .config/systemd/user/auto-appearance.service
   .config/systemd/user/auto-appearance.timer
   .config/systemd/user/app-claude@autostart.service.d/wait-tray.conf
-  .local/share/applications/org.telegram.desktop.desktop
-  .local/share/dbus-1/services/org.telegram.desktop.service
   .local/share/applications/Gmail.desktop
   .local/share/icons/hicolor/256x256/apps/gmail.png
   .local/share/nautilus-python/extensions/{open_terminal,open_claude,open_vscode,print_file}.py

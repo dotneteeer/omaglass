@@ -3,7 +3,7 @@
 Превращает стоковый Omarchy 4 в мою систему: темы **Firewatch** и **Firewatch Night** + macOS-образный вид
 (стеклянный ободок окон, Liquid Glass в шелле, пружинные анимации, SF Pro, иконки MacTahoe, курсор macOS,
 звуки Ocean, клоны виджетов `user.*`, превью скриншота, поиск файлов в меню, авто-смена светлой/тёмной темы),
-фиксы приложений (JetBrains, Telegram, Claude Desktop) и мои инструменты (Punto Switcher, калькулятор, Gmail, печать).
+фиксы приложений (JetBrains, Claude Desktop) и мои инструменты (Punto Switcher, калькулятор, Gmail, печать).
 
 ## Установка на чистый Omarchy
 
@@ -36,7 +36,7 @@
   для Punto `wl-clipboard`; AUR: `mactahoe-icon-theme-git apple_cursor google-chrome visual-studio-code-bin`.
 - **Конфиги** (`files/` = зеркало `$HOME`): `~/.config/hypr/*.lua`, `~/.config/omarchy/{shell.json,plugins/user.*,hooks,polish-bin,sf-icons,themes/firewatch*}`,
   `fontconfig/conf.d`, `gtk-3.0`/`gtk-4.0` (`settings.ini`, `gtk.css`), `imv/config`, user-юниты
-  (Telegram-автозапуск, приоритет UI, auto-appearance — пара тем по восходу/закату по городу погоды), иконки/плитки,
+  (приоритет UI, auto-appearance — пара тем по восходу/закату по городу погоды), иконки/плитки,
   шрифт `Omarchy SF Icons`, курсор по умолчанию.
 - **Шрифты:** SF Pro / SF Mono — из бандла (`--with-fonts`) или скачиваются с apple.com в `~/.local/share/fonts/apple`.
 - **Настройки GNOME:** курсор `macOS`, хинтинг off + grayscale, звуковая тема `ocean`; остальное (GTK-тема, шрифты UI,
@@ -56,14 +56,17 @@
 - **hyprglass** собирается из `github.com/hyprnux/hyprglass` на закреплённом коммите (`extra/hyprglass.rev`, Hyprland 0.56)
   с моими фиксами из `extra/hyprglass.patch` (стекло не залипает после закрытия окна, контур при открытии меню).
   После обновления Hyprland: `make -C ~/.local/share/hyprglass/src`.
-- **Приложения:** Telegram (меню и диалоги под XWayland, override `.desktop`/D-Bus, починка автозапуска),
-  Rider (правила попапов + `-Dawt.toolkit.name=XToolkit -Dsun.java2d.opengl=true` во всех `~/.config/JetBrains/Rider*/rider64.vmoptions`;
+- **Приложения:** Rider (правила попапов + `-Dawt.toolkit.name=XToolkit -Dsun.java2d.opengl=true` во всех `~/.config/JetBrains/Rider*/rider64.vmoptions`;
   если Rider ещё не запускался — в `Rider2026.2`), Claude Desktop (цвета темы, если установлен).
 - **sudo-часть:** обёртка `/usr/local/bin/slurp`, `MemoryLow` для user-слайсов, `/etc/opt/chrome/policies/managed`, локаль en_GB, `/etc/papersize` = a4.
 
+## Архив
+
+`archive/telegram-desktop/` — снятые фиксы Telegram Desktop (приложение удалено 2026-11-10); install.sh их не ставит.
+
 ## Не входит
 
-Сами приложения (Telegram, Rider, Chrome, Claude Desktop, Seafile) и их данные — правила и хуки для них просто
+Сами приложения (Rider, Chrome, Claude Desktop, Seafile) и их данные — правила и хуки для них просто
 не срабатывают, пока приложений нет. `monitors.lua` рассчитан на мой монитор (HDMI-A-1, 1920×1080@165).
 Сделано на Omarchy 4.5.0 (переход с 4.0.6 — см. UPGRADE-4.5.md). Из клонов оболочки активны только `user.menu`
 (Spotlight-поиск файлов) и `user.osd`; остальное — стандартные плагины 4.5. На другой версии скрипт предупредит.
