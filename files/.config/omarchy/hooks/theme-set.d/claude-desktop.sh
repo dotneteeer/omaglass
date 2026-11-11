@@ -73,6 +73,35 @@ v["customCss"] = (":root,.cds-root,.epitaxy-root,[data-mode=dark],[data-mode=lig
                   ":is([role=dialog],[role=menu],[role=listbox]) :is([role=dialog],[role=menu],[role=listbox]):not(#_){box-shadow:none!important}"
 # Its ::selection is clay at 0.3 alpha; overlapping line boxes stack it into a double band.
                   f":not(#_)::selection{{background:#{g('selection', mix(bg, acc, .3))}!important;color:#{g('selection_foreground', fg)}!important}}"
+# Window transparency (claude-desktop-extra) leaves page-coloured layers over .dframe-root,
+# which already carries the alpha: the Code tab's .tiles-shell, the chat dock's bg-page masks,
+# the right rail (.cds-pane-ground) and every transcript-surface layer (Code column, toolbar
+# pills, composer band). Stacked they read as opaque, so they go clear.
+                  "html .dframe-root :is(.tiles-shell,.bg-page,.in-data-cds-dock-masked\\:bg-page,.cds-pane-ground,"
+                  "[class*=\"bg-[var(--epitaxy-transcript-surface\"]):not(#_){background:transparent!important}"
+# The chat chin hides scrolled text with a 32px page-colour ring: square strips beside the input.
+                  "html .dframe-root [class*=\"0_0_0_32px_var(--cds-page-bg)\"]:not(#_){box-shadow:none!important}"
+# The scroll-fade strips are page-colour gradients the patch dims to 0.35 - a grey haze over
+# a see-through window. backdrop-filter is no substitute: on a transparent window Chromium
+# lays the blurred backdrop over the original, doubling the alpha into a light band.
+                  "html .dframe-root :is(.scroll-fade-strip-top,.scroll-fade-strip-bottom):not(#_){opacity:0!important}"
+# Instead the Code transcript scroller is masked: content fades out over 32px above the
+# composer band (76px) and under the title row. The composer is a sibling laid over the
+# scroller; :not(:has(...)) keeps the mask off any scroller that holds the input itself.
+                  "html .dframe-root .epitaxy-chat-panel .overflow-y-auto[class*=\"contain:strict\"]:not(:has([contenteditable])):not(#_)"
+                  "{mask-image:linear-gradient(transparent,#000 24px,#000 calc(100% - 108px),transparent calc(100% - 76px))}"
+# In a chat the composer sits inside the scroller, so the mask goes on the column's other
+# children and follows the viewport: a 100vh mask tile slid by a view() timeline. Over the
+# cover range, mask-position-y calc(0% - 100vh) -> calc(100% + 100vh) keeps the tile's top
+# exactly at the scrollport's top (the % term is element height minus 100vh). Explicit 0px
+# inset: the default (auto) takes the scroller's scroll-padding-top and shifts the tile ~45px.
+                  "@keyframes cdb-chat-mask{from{mask-position:0 calc(0% - 100vh)}to{mask-position:0 calc(100% + 100vh)}}"
+                  "html .dframe-root :has(> [data-chat-input-container]):not(.epitaxy-chat-panel *) > :not([data-chat-input-container]):not(#_)"
+                  "{mask-image:linear-gradient(transparent,#000 40px,#000 calc(100% - 122px),transparent calc(100% - 90px));"
+                  "mask-size:100% 100vh;mask-repeat:no-repeat;animation:cdb-chat-mask linear both;animation-timeline:view(block 0px 0px);"
+# mask-position can't animate on the compositor, so a fast fling outran the mask for a frame.
+# A fixed-attachment background forces main-thread scrolling: scroll and mask land together.
+                  "background-image:linear-gradient(#0000,#0000)!important;background-attachment:fixed!important}"
                   "::-webkit-scrollbar-thumb{background:hsl(var(--text-500) / 0.4)!important}"
                   "::-webkit-scrollbar-thumb:hover{background:hsl(var(--text-500) / 0.6)!important}")
 json.dump(v, sys.stdout, indent=1)
