@@ -120,9 +120,26 @@ Item {
     else root.open()
   }
 
+  function latinQuery(value) {
+    var ru = "йцукенгшщзхъфывапролджэячсмитьбюё", en = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`", out = ""
+    for (var i = 0; i < value.length; i++) {
+      var c = value[i], lc = c.toLowerCase(), k = ru.indexOf(lc)
+      out += k < 0 ? c : (c === lc ? en[k] : en[k].toUpperCase())
+    }
+    return out
+  }
+
   function rebuild() {
     root.appsStale = false
     var rows = root.appLibrary ? root.appLibrary.sortedEntries(root.filterText) : []
+    // Typed on the Russian layout: also match the QWERTY keys at the same positions
+    // ("р" finds both РИКЗ and Hype), as in user.menu.
+    var latin = root.latinQuery(root.filterText)
+    if (root.appLibrary && latin !== root.filterText) {
+      var seen = {}
+      rows.forEach(function(row) { seen[row.entry.id] = true })
+      rows = rows.concat(root.appLibrary.sortedEntries(latin).filter(function(row) { return !seen[row.entry.id] }))
+    }
     root.apps = rows.map(function(row) { return row.entry })
     root.selectedIndex = Math.max(0, Math.min(root.selectedIndex, root.apps.length - 1))
     grid.positionViewAtBeginning()
