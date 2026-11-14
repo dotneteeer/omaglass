@@ -21,6 +21,7 @@ end
 hl.unbind("XF86AudioMute")
 hl.unbind("XF86AudioLowerVolume")
 hl.unbind("XF86AudioRaiseVolume")
+hl.unbind("SUPER + SHIFT + O") -- Obsidian
 o.bind("XF86AudioMute", "Real F10", send_plain_key("F10"), { locked = true })
 o.bind("XF86AudioLowerVolume", "Real F11", send_plain_key("F11"), { locked = true })
 o.bind("XF86AudioRaiseVolume", "Real F12", send_plain_key("F12"), { locked = true })

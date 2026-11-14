@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# The full scan takes seconds (longer right after boot); menus opened before it finished fell
+# back to stock icons (e.g. a 16px favicon). Print the last result at once, refresh it behind.
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/polish-icon-index"
+if [[ -s $cache && $1 != --scan ]]; then
+  cat "$cache"
+  ( "$0" --scan >"$cache.tmp" && mv "$cache.tmp" "$cache" ) >/dev/null 2>&1 &
+  disown
+  exit 0
+fi
+if [[ $1 != --scan ]]; then "$0" --scan | tee "$cache"; exit; fi
 # Icon files, current icon theme first (find -L: MacTahoe variants are symlink trees),
 # then every other theme. Consumers keep the first hit per name.
 t=$(gsettings get org.gnome.desktop.interface icon-theme | tr -d "'")
