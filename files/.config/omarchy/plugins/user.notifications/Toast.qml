@@ -88,7 +88,7 @@ Item {
   // leaving it the front) and jumps with it when a keypress skips the move.
   // It goes out in half the time it comes in, so a card arriving over this one
   // doesn't show both texts at once.
-  property real contentOpacity: expanded || place.front ? 1 : 0
+  property real contentOpacity: (leavingNow ? place.textShown === true : (expanded || place.front)) ? 1 : 0
   Behavior on contentOpacity {
     id: contentFade
     enabled: !(card.scene && card.scene.jumping)
@@ -206,10 +206,66 @@ Item {
   property real drawnHeight: targetHeight
 
 
-  y: scene ? scene.at(row.key, "y") : 0
+  // user.notifications: a leaving card slides off the right edge at full opacity (in a deck:
+  // from under the cards closing in, its text gone first, as in stock). The stock
+  // rise-and-fade fell under the glass thresholds (blur 0.5, rim 0.12) within two frames,
+  // so the card simply vanished.
+  readonly property bool leavingNow: place.leaving === true && !place.hidden
+  property real exitX: 0
+  onLeavingNowChanged: {
+    if (leavingNow && !(scene && scene.jumping) && Style.duration(180) > 0) {
+      swipeBack.stop(); enterSlide.stop()
+      exitSlide.from = exitX   // a swipe hands over where the pointer left the card
+      exitSlide.easing.type = exitX > 0 ? Easing.OutQuad : Easing.InQuad
+      exitSlide.restart()
+    } else if (!leavingNow) { exitSlide.stop(); exitX = 0 }
+  }
+  NumberAnimation {
+    id: exitSlide
+    target: card; property: "exitX"; to: card.width + Style.space(48)
+    duration: Style.duration(180); easing.type: Easing.InQuad
+  }
+  // Swipe right to dismiss: the card follows the pointer; past a third of its width it
+  // leaves, short of that it comes back.
+  DragHandler {
+    target: null
+    yAxis.enabled: false
+    enabled: !card.leavingNow && !card.place.hidden
+    // Scene coordinates: the card moves under the pointer, so the handler's own (local)
+    // translation would count only half the way.
+    onCentroidChanged: if (active) {
+      swipeBack.stop()
+      card.exitX = Math.max(0, centroid.scenePosition.x - centroid.scenePressPosition.x)
+    }
+    onActiveChanged: {
+      if (active) return
+      if (card.exitX > card.width / 3) card.dismissed()
+      else if (card.exitX > 0) swipeBack.restart()
+    }
+  }
+  NumberAnimation {
+    id: swipeBack
+    target: card; property: "exitX"; to: 0
+    duration: Style.duration(200); easing.type: Easing.OutCubic
+  }
+  transform: Translate { x: card.exitX }
+  // Arrival: in from the right edge, the same way a swiped card leaves.
+  Component.onCompleted: {
+    if (scene && scene.arriving === String(row.key) && !scene.jumping && Style.duration(300) > 0) {
+      exitX = Math.max(card.width, cardWidth) + Style.space(48)
+      enterSlide.start()
+    }
+  }
+  NumberAnimation {
+    id: enterSlide
+    target: card; property: "exitX"; to: 0
+    duration: Style.duration(320); easing.type: Easing.OutCubic
+  }
+
+  y: leavingNow && scene ? place.y + scene.travel : (scene ? scene.at(row.key, "y") : 0)
   z: place.z
   scale: scene ? scene.at(row.key, "scale") : 1
-  opacity: place.hidden ? 0 : (scene ? scene.at(row.key, "opacity") : 1)
+  opacity: place.hidden ? 0 : (leavingNow && exitSlide.running ? (place.fromOpacity !== undefined ? place.fromOpacity : 1) : (scene ? scene.at(row.key, "opacity") : 1))
   transformOrigin: Item.Top
 
   // `visible` is deliberately unbound: anything derived from layout output
@@ -314,13 +370,16 @@ Item {
           anchors.fill: parent
           visible: thumb.lettered
           radius: Style.cornerRadius
-          color: Style.normalFillFor(Commons.Color.notifications.text, card.accentColor, Commons.Color.urgent)
+          // user.notifications: a critical card is told apart at a glance — a solid plate in
+          // the theme's red and a red title (stock tinted the plate too faintly to notice).
+          color: card.critical ? Commons.Color.urgent
+                               : Style.normalFillFor(Commons.Color.notifications.text, card.accentColor, Commons.Color.urgent)
 
           Text {
             textFormat: Text.PlainText
             anchors.centerIn: parent
             text: String(card.row.source || card.row.app || "?").substring(0, 1).toUpperCase()
-            color: card.dimColor
+            color: card.critical ? Commons.Color.background : card.dimColor
             font.family: Style.font.family
             font.pixelSize: Style.font.body
             font.weight: Font.DemiBold
@@ -409,7 +468,7 @@ Item {
                    - (titleMarks.visible ? titleMarks.width + Style.space(7) : 0)
                    - Style.space(8))
             text: card.redacted ? I18n.t("notifications.redactedSummary") : String(card.row.summary || "")
-            color: Commons.Color.notifications.text
+            color: card.critical ? Commons.Color.urgent : Commons.Color.notifications.text
             font.family: "Liberation Sans"
             font.pixelSize: Style.font.title
             font.bold: true

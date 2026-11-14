@@ -79,6 +79,9 @@ v["customCss"] = (":root,.cds-root,.epitaxy-root,[data-mode=dark],[data-mode=lig
 # pills, composer band). Stacked they read as opaque, so they go clear.
                   "html .dframe-root :is(.tiles-shell,.bg-page,.in-data-cds-dock-masked\\:bg-page,.cds-pane-ground,"
                   "[class*=\"bg-[var(--epitaxy-transcript-surface\"]):not(#_){background:transparent!important}"
+# Floating cards over the chat (the "Session activity" card behind the top-right button) are
+# bg-surface-2, which the see-through window leaves without a fill: the chat text read through.
+                  "html .dframe-root :is(aside.bg-surface-2,.bg-surface-2.shadow-field-drop):not(#_){background:hsl(var(--bg-100))!important}"
 # The chat chin hides scrolled text with a 32px page-colour ring: square strips beside the input.
                   "html .dframe-root [class*=\"0_0_0_32px_var(--cds-page-bg)\"]:not(#_){box-shadow:none!important}"
 # The scroll-fade strips are page-colour gradients the patch dims to 0.35 - a grey haze over

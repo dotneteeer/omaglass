@@ -10,7 +10,7 @@
       ],
       "centerEnd": [
         {
-          "id": "omarchy.weather"
+          "id": "user.weather"
         },
         {
           "id": "omarchy.system-update"
@@ -53,6 +53,9 @@
           "id": "omarchy.power"
         },
         {
+          "id": "user.notifications"
+        },
+        {
           "format": "ddd d MMM HH:mm",
           "formatAlt": "d MMMM 'W'ww yyyy",
           "id": "omarchy.clock",
@@ -68,13 +71,15 @@
     "user.menu",
     "user.notifications",
     "user.osd",
-    "user.dock"
+    "user.dock",
+    "user.clipboard"
   ],
   "disabledPlugins": [
     "omarchy.menu",
     "omarchy.notifications",
     "omarchy.osd",
-    "omarchy.dock"
+    "omarchy.dock",
+    "omarchy.clipboard"
   ],
   "dock": {
     "pinned": [
@@ -103,6 +108,9 @@
     },
     {
       "id": "user.dock"
+    },
+    {
+      "id": "user.clipboard"
     }
   ],
   "version": 1

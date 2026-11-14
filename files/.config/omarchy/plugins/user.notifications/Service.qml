@@ -115,6 +115,40 @@ Item {
     return false
   }
 
+  // user.notifications: a full-screen video player counts as Do Not Disturb (the card goes
+  // to history; critical ones still show). Players only: a full-screen terminal or browser
+  // is still work, and its notifications matter.
+  readonly property var videoApps: /^(mpv|vlc|org\.gnome\.(Showtime|Totem)|io\.github\.celluloid_player\.Celluloid)$/
+  function watchingVideo() {
+    var name = targetDisplayName
+    if (!fullscreenOn(name)) return false
+    var screen = null
+    for (var s = 0; s < Quickshell.screens.length; s++)
+      if (String(Quickshell.screens[s].name) === name) screen = Quickshell.screens[s]
+    var monitor = screen ? Hyprland.monitorFor(screen) : null
+    var windows = monitor && monitor.activeWorkspace && monitor.activeWorkspace.toplevels
+      ? monitor.activeWorkspace.toplevels.values : []
+    for (var i = 0; i < windows.length; i++) {
+      var ipc = windows[i].lastIpcObject || {}
+      if ((Number(ipc.fullscreen) & 2) !== 0 && videoApps.test(String(ipc["class"] || ""))) return true
+    }
+    return false
+  }
+
+  // user.notifications: a new card chimes (Ocean theme, at the 0.25 the user picked before
+  // the 4.5 upgrade dropped it); a saved screenshot gets its own sound. Low urgency and
+  // updates of a card already shown stay silent, and a burst chimes once.
+  property real lastChime: 0
+  function chime(row) {
+    if (Number(row.urgency) === 0) return
+    var now = Date.now()
+    if (now - lastChime < 2000) return
+    lastChime = now
+    var shot = /screenshot/i.test(String(row.summary || "")) || /omasnap/i.test(String(row.app || ""))
+    Util.execArgv(["pw-play", "--volume", "0.25", "/usr/share/sounds/ocean/stereo/"
+      + (shot ? "completion-success.oga" : "message-new-instant.oga")])
+  }
+
   Connections {
     target: Hyprland
     function onRawEvent(event) {
@@ -542,6 +576,16 @@ Item {
   // Copied, not borrowed: writing it into layout.placements would mutate this
   // binding's own input while reading it.
   property var departures: ({})
+  // user.notifications: leaving cards slide out sideways (Toast.qml); the clipper keeps
+  // their rows until they are gone instead of cutting them off as the deck shrinks.
+  readonly property real departureBottom: {
+    var bottom = 0
+    for (var k in departures) {
+      var d = departures[k]
+      if (!d.hidden) bottom = Math.max(bottom, d.y + travel + d.height)
+    }
+    return bottom
+  }
   readonly property var placements: {
     var out = {}
     var base = layout.placements
@@ -599,7 +643,7 @@ Item {
     }
 
     // Quiet still records it (unless ephemeral), straight to history.
-    var muted = Delivery.quietReason(row, doNotDisturb)
+    var muted = Delivery.quietReason(row, doNotDisturb || watchingVideo())
     if (muted) {
       if (!Delivery.isEphemeral(row)) storeRecord(row, muted)
       release(key)
@@ -615,6 +659,7 @@ Item {
     }
 
     storePut(row)
+    if (service.rowIndexFor(key) < 0) service.chime(row)
 
     // Only a new card waits while the deck is held; an update changes a card in place.
     if (service.holding() && service.rowIndexFor(key) < 0) {
@@ -703,11 +748,12 @@ Item {
         service.arriving = key
         toasts.insert(0, row)
         service.arriving = ""
-        // It drops in from just above where it lands, from under the bar for
-        // the top card, and fades in on the way.
+        // user.notifications: it slides in from the screen edge (Toast.qml) at full opacity,
+        // as on macOS. The stock drop-and-fade crossed the glass thresholds part-way, so the
+        // glass plate popped in in steps under the growing card.
         var landing = service.layout.placements[key]
-        snap[key] = { y: (landing ? landing.y : 0) - service.travel,
-                      scale: landing ? landing.scale : 1, opacity: 0,
+        snap[key] = { y: landing ? landing.y : 0,
+                      scale: landing ? landing.scale : 1, opacity: landing ? landing.opacity : 1,
                       height: landing ? landing.height : 0 }
         service.retarget(snap, deckNow, service.arriveDuration)
       }
@@ -776,7 +822,10 @@ Item {
       // last card keeps its words, with nothing to cover it.
       gone[keys[j]] = { y: from.y - travel, scale: from.scale, opacity: 0, height: from.height,
                         z: 0, front: staying === 0, hidden: place ? place.hidden === true : true,
-                        leaving: true, until: Date.now() + Style.duration(leaveDuration) }
+                        leaving: true, until: Date.now() + Style.duration(leaveDuration),
+                        // user.notifications: how the card looked when it started to leave, so a
+                        // card tucked behind the stack slides out as it was, not as a full card.
+                        fromOpacity: from.opacity, textShown: !!place && (place.front === true || expanded) }
     }
     departures = gone
     leaving = next
@@ -1204,8 +1253,14 @@ Item {
   }
 
   // Straight to history: a row that closed, or one quiet kept off the screen.
+  // user.notifications: cards that went straight to history unseen (quiet, full-screen
+  // video); the bar bell (user.notification-bell) shows a dot until history is opened.
+  property int missed: 0
+  // Cards on screen right now, for the bell's toggle.
+  readonly property int shownCount: toasts.count
   function storeRecord(row, reason) {
     var now = Date.now() / 1000
+    if (reason === "silenced") missed += 1
     historyEntries = Store.addHistory(historyEntries, Store.closedEntry(row, reason, now), now)
     saveSoon("history")
   }
@@ -1368,6 +1423,7 @@ Item {
   readonly property int replayCount: 6
 
   function replayHistory() {
+    missed = 0
     var rows = currentHistory().slice(0, replayCount)
     // Replaying nothing at all looks like a dead keybinding, so say so.
     if (rows.length === 0) showPlaceholder(I18n.t("notifications.noneRecent"))
@@ -1540,7 +1596,9 @@ Item {
         // Room for the arrival's scale animation, and the gap from the edge.
         readonly property int motionInset: Style.spacing.sm
         width: service.notificationWidth + motionInset + surface.margins.right
-        height: deck.y + deck.height + motionInset
+        // user.notifications: the target height, not the animated one, while the deck grows:
+        // an arriving card was cut flat along the bottom for its first frames.
+        height: Math.max(deck.y + Math.max(deck.height, service.layout.height), service.departureBottom) + motionInset
         clip: true
 
         Item {
@@ -1548,6 +1606,44 @@ Item {
           x: clipper.motionInset
           width: service.notificationWidth
           height: service.deckHeight
+
+          // user.notifications: Clear all, as on macOS — a round × on the stack's top-left
+          // corner while the pointer is over two or more cards. It takes no hover, so the
+          // deck's hover region (and with it this button) stays put while it is reached.
+          Rectangle {
+            id: clearAllButton
+            z: 6000
+            // Gone the moment it is clicked, not after the cards have finished leaving.
+            property bool used: false
+            readonly property bool wanted: service.pointerIn && service.shownCount >= 2 && !used
+            Connections {
+              target: service
+              function onShownCountChanged() { if (service.shownCount === 0) clearAllButton.used = false }
+              function onPointerInChanged() { if (!service.pointerIn) clearAllButton.used = false }
+            }
+            visible: opacity > 0.01
+            opacity: wanted ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Style.duration(clearAllButton.wanted ? 150 : 80); easing.type: Easing.OutCubic } }
+            width: Style.space(22); height: width; radius: width / 2
+            x: -Style.space(4); y: 0
+            color: Commons.Color.notifications.background
+            border.width: 1
+            border.color: Qt.rgba(Commons.Color.notifications.text.r, Commons.Color.notifications.text.g,
+                                  Commons.Color.notifications.text.b, clearAllMouse.pressed ? 0.45 : 0.22)
+            Text {
+              anchors.centerIn: parent
+              text: "\u00d7"
+              color: Commons.Color.notifications.text
+              font.pixelSize: Style.font.body + 2
+            }
+            MouseArea {
+              id: clearAllMouse
+              anchors.fill: parent
+              enabled: clearAllButton.wanted
+              cursorShape: Qt.PointingHandCursor
+              onClicked: { clearAllButton.used = true; service.clearAll("dismissed", false) }
+            }
+          }
 
           // One hover region over the whole deck, so crossing between cards does
           // not flicker it shut. It accepts no buttons; clicks reach the cards.

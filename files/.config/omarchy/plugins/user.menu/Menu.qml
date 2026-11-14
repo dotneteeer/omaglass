@@ -24,8 +24,12 @@ Item {
     running: Math.abs(target - value) > 0.25 || Math.abs(velocity) > 1
     onTriggered: {
       var dt = Math.min(frameTime, 1 / 60)
-      velocity += (-omega * omega * (value - target) - 2 * omega * velocity) * dt
-      value += velocity * dt
+      // Sub-steps keep the explicit integration stable for stiff springs (pointer: omega 120).
+      var n = Math.ceil(dt * omega / 0.5), h = dt / n
+      for (var i = 0; i < n; i++) {
+        velocity += (-omega * omega * (value - target) - 2 * omega * velocity) * h
+        value += velocity * h
+      }
       if (Math.abs(target - value) <= 0.25 && Math.abs(velocity) <= 1) snap()
     }
   }
@@ -90,7 +94,10 @@ Item {
   // would run the whole batch twice; an open before then evaluates anyway.
   property bool defaultMenuSettled: false
   property bool userMenuSettled: false
-  property bool opened: false
+  property bool isOpen: false
+  // What the shell's toggle reads. A dmenu (Super+K) does not count, so a menu shortcut
+  // pressed over it opens the menu instead of only closing the dmenu.
+  readonly property bool opened: isOpen && !dmenuActive
   property string mode: "menu"
   readonly property bool dmenuActive: mode === "select" || mode === "input"
   property string dmenuPrompt: ""
@@ -155,7 +162,7 @@ Item {
   }
   property bool deleteConfirmOpen: false
   property var deleteTarget: null
-  onOpenedChanged: if (!opened) { deleteConfirmOpen = false; deleteTarget = null }
+  onIsOpenChanged: if (!isOpen) { deleteConfirmOpen = false; deleteTarget = null }
   // Bound to the central [menu] section in shell.toml via Commons.Color.qml.
   // Each color already includes its alpha companion (composed in the
   // singleton), so consumers can drop them straight into a Rectangle.
@@ -198,7 +205,7 @@ Item {
 
   function finishRequest(selection) {
     if (!root.requestActive || !root.doneFile) {
-      root.opened = false
+      root.isOpen = false
       return
     }
 
@@ -361,7 +368,7 @@ Item {
     root.itemOrder = mergedMenu.itemOrder
     root.rowsLoaded = true
     if (!skipGuards && root.defaultMenuSettled && root.userMenuSettled) root.evaluateGuards()
-    if (root.opened) {
+    if (root.isOpen) {
       root.rebuildDisplay()
       if (!root.dmenuActive) {
         if (root.filterText.trim()) root.loadProvidersForSearch()
@@ -459,7 +466,7 @@ Item {
     var merged = MenuModel.mergeAppRows(root.items, root.itemOrder, appRows)
     root.items = merged.items
     root.itemOrder = merged.itemOrder
-    if (root.opened) root.rebuildDisplay()
+    if (root.isOpen) root.rebuildDisplay()
   }
 
   function startProviderForMenu(id) {
@@ -529,7 +536,7 @@ Item {
     var merged = MenuModel.swapProviderRows(root.items, root.itemOrder, menuId, providerRows)
     root.items = merged.items
     root.itemOrder = merged.itemOrder
-    if (root.opened) root.rebuildDisplay()
+    if (root.isOpen) root.rebuildDisplay()
   }
 
   function startNextProvider() {
@@ -719,7 +726,8 @@ Item {
         action: "", provider: "", score: -1, section: ""
       })
     }
-    var query = root.latinQuery(root.filterText.trim()).toLowerCase()
+    var typed = root.filterText.trim().toLowerCase()
+    var query = root.latinQuery(typed)
     for (var i = 0; i < root.dmenuOptions.length; i++) {
       // An option is "<label>", "<glyph>\t<label>", or
       // "<glyph>\t<label>\t<subtext>". The glyph never comes back with the
@@ -729,8 +737,8 @@ Item {
       var icon = parts.length > 1 ? parts.shift() : ""
       var label = parts.shift() || ""
       var detail = parts.join("\t")
-      if (query && label.toLowerCase().indexOf(query) < 0
-          && detail.toLowerCase().indexOf(query) < 0) continue
+      var hay = label.toLowerCase() + "\t" + detail.toLowerCase()
+      if (query && hay.indexOf(query) < 0 && hay.indexOf(typed) < 0) continue
       displayModel.append({
         itemId: "dmenu." + i,
         disabled: false,
@@ -788,7 +796,9 @@ Item {
     var active = root.item(root.activeMenu) ? root.activeMenu : "root"
     root.activeMenu = active
     var rows = []
-    var query = root.latinQuery(root.filterText.trim())
+    // The text as typed and its QWERTY twin: «ашдуы» finds Files, «рикз» finds РИКЗ.
+    var typedQuery = root.filterText.trim()
+    var query = root.latinQuery(typedQuery)
     root.searchDivider = false
 
     if (query) {
@@ -799,10 +809,12 @@ Item {
         var entry = root.item(root.itemOrder[i])
         if (!entry || entry.id === "root") continue
         if (!root.isDescendantOf(entry.id, active)) continue
-        if (!root.matchesQuery(entry, query)) continue
+        var hit = root.matchesQuery(entry, query) ? query
+          : (typedQuery !== query && root.matchesQuery(entry, typedQuery) ? typedQuery : "")
+        if (!hit) continue
 
         var detail = root.parentPathFor(entry.id)
-        var row = root.displayRow(entry, detail, root.searchScore(entry, query))
+        var row = root.displayRow(entry, detail, root.searchScore(entry, hit))
         if (entry.parent === active) currentRows.push(row)
         else drilldownRows.push(row)
       }
@@ -968,8 +980,8 @@ Item {
   }
   ParallelAnimation {
     id: navAnim
-    NumberAnimation { target: navShift; property: "x"; to: 0; duration: 260; easing.type: Easing.OutCubic }
-    NumberAnimation { target: listPane; property: "opacity"; to: 1; duration: 200; easing.type: Easing.OutCubic }
+    NumberAnimation { target: navShift; property: "x"; to: 0; duration: Style.duration(260); easing.type: Easing.OutCubic }
+    NumberAnimation { target: listPane; property: "opacity"; to: 1; duration: Style.duration(200); easing.type: Easing.OutCubic }
   }
 
   function goBack() {
@@ -1024,13 +1036,13 @@ Item {
       var appId = row.appId
       var label = row.label
       applySerial = requestSerial
-      opened = false
+      isOpen = false
       filterText = ""
       if (root.appLibrary) root.appLibrary.launch(appId, label)
     } else if (row.kind === "file") {
       var filePath = row.target
       applySerial = requestSerial
-      opened = false
+      isOpen = false
       filterText = ""
       Util.execArgv(["xdg-open", filePath])
     } else {
@@ -1066,7 +1078,7 @@ Item {
 
   function applyDmenuSelection(value) {
     applySerial = requestSerial
-    opened = false
+    isOpen = false
     filterText = ""
     root.finishRequest(value)
   }
@@ -1075,19 +1087,19 @@ Item {
     if (!id) { cancel(); return }
 
     applySerial = requestSerial
-    opened = false
+    isOpen = false
     filterText = ""
     root.runAction(action)
   }
 
   function cancel() {
     if (root.dmenuActive) root.finishRequest(null)
-    opened = false
+    isOpen = false
     filterText = ""
   }
 
   // Super+Space checks this: over a dmenu (Super+K) it switches to the menu, not closes.
-  function menuState() { return root.opened ? root.mode : "closed" }
+  function menuState() { return root.isOpen ? root.mode : "closed" }
 
   function openExistingMenu(initialMenu) {
     // Replacing a dmenu (Super+K) must answer its caller, or that script waits forever.
@@ -1105,7 +1117,7 @@ Item {
     cursorActive = true
     root.disarmPointer()
     root.evaluateGuards()
-    opened = true
+    isOpen = true
     rebuildDisplay()
     invalidateVolatileProvider(activeMenu)
     loadProviderForMenu(activeMenu)
@@ -1142,7 +1154,7 @@ Item {
     selectedIndex = 0
     cursorActive = mode !== "input"
     root.disarmPointer()
-    opened = true
+    isOpen = true
     rebuildDisplay()
 
     Qt.callLater(function() { filterInput.forceActiveFocus() })
@@ -1200,7 +1212,7 @@ Item {
   function selectFromPointer(index, item, mouse) {
     if (!pointerGate.moved(item, mouse)) return
     if (!root.rowSelectable(index)) return
-    root.springOmega = 40
+    root.springOmega = 120 // the pointer is already there: ~60 ms instead of the keyboard's ~150
     root.endHighlightSnap()
     root.cursorActive = true
     root.selectedIndex = index
@@ -1298,7 +1310,7 @@ Item {
       if (fileProc.query !== root.fileQuery) { root.startFileSearch(); return }
       root.fileAnswered = fileProc.query
       root.fileHits = fileProc.collected.split("\n").filter(function(s) { return s.length > 0 })
-      if (root.opened && !root.dmenuActive) root.rebuildDisplay()
+      if (root.isOpen && !root.dmenuActive) root.rebuildDisplay()
     }
   }
 
@@ -1306,7 +1318,7 @@ Item {
   // while a file row is selected and shows it via polish-bin/menu-preview — rendered
   // markdown, document/PDF first page, picture, text, or folder contents.
   readonly property int previewWidth: Style.space(330)
-  readonly property bool previewActive: root.opened && !root.dmenuActive && root.activeMenu === "root"
+  readonly property bool previewActive: (root.isOpen || panel.closing) && !root.dmenuActive && root.activeMenu === "root"
     && !!root.previewRow && root.previewRow.kind === "file"
   property var previewRow: null
   property string previewKind: "" // image | markdown | plain | code | folder | none; "" while loading
@@ -1459,7 +1471,7 @@ Item {
     id: resultProc
     onExited: {
       if (root.applySerial === root.requestSerial)
-        root.opened = false
+        root.isOpen = false
     }
   }
 
@@ -1470,7 +1482,7 @@ Item {
     referenceItem: pointerFrame
   }
 
-  onAppLibraryChanged: if (root.appLibrary && root.opened) root.loadProviderForMenu(root.activeMenu)
+  onAppLibraryChanged: if (root.appLibrary && root.isOpen) root.loadProviderForMenu(root.activeMenu)
 
   Connections {
     target: root.appLibrary
@@ -1600,7 +1612,7 @@ Item {
       root.whenResults = nextWhen
       root.checkedResults = nextChecked
       root.disabledResults = nextDisabled
-      if (root.opened) root.rebuildDisplay()
+      if (root.isOpen) root.rebuildDisplay()
       // Run the evaluation that had to stand aside. Deferred by a turn so the
       // process is settled before its command is set again.
       if (root.guardsPending) Qt.callLater(function() { root.evaluateGuards() })
@@ -1608,18 +1620,41 @@ Item {
   }
   OverlayWindow {
     id: panel
-    shown: root.opened && root.rowsLoaded
+    // Set only in syncPresent(), never bound: a binding on isOpen could unmap the surface
+    // before the handler below starts the closing fade.
+    shown: present
+    property bool present: false
+    // Closing: the surface stays mapped for a short fade, without the keyboard.
+    property bool closing: false
+    property real fade: 1
+    shownKeyboardFocus: closing ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
+    function syncPresent() {
+      if (root.isOpen && root.rowsLoaded) {
+        closeFade.stop(); closing = false; fade = 1; present = true
+      } else if (present && !closing) {
+        if (Style.duration(120) === 0) present = false
+        else { closing = true; closeFade.restart() }
+      }
+    }
+    NumberAnimation {
+      id: closeFade
+      target: panel; property: "fade"; from: 1; to: 0
+      duration: Style.duration(120); easing.type: Easing.OutCubic
+      onFinished: { panel.closing = false; panel.present = false; panel.fade = 1 }
+    }
     WlrLayershell.namespace: "omarchy-menu"
     Connections {
       target: root
-      function onOpenedChanged() {
-        if (root.opened) {
+      function onIsOpenChanged() {
+        if (root.isOpen) {
           settleTimer.restart()
           // Super+Space and Super+K share this window: a reopen must take the new size at
           // once, not morph from the previous menu's card (polish-35).
           panel.cardTop = -1; panel.maxRowsHeight = -1; panel.settled = false
         } else panel.settled = false
+        panel.syncPresent()
       }
+      function onRowsLoadedChanged() { panel.syncPresent() }
     }
     // False from a fresh open until the card has its first size; a menu opened over an
     // open one (Super+K over Super+Space) keeps true, so that switch still morphs.
@@ -1648,20 +1683,20 @@ Item {
     Rectangle {
       id: pointerFrame
       anchors.fill: parent
-      opacity: panel.shown
+      opacity: panel.shown ? panel.fade : 0
       color: root.scrim
     }
 
     MouseArea {
       anchors.fill: parent
-      enabled: root.opened
+      enabled: root.isOpen
       onClicked: root.cancel()
     }
 
     // Layer surfaces get no compositor shadow, so the card draws its own.
     RectangularShadow {
       anchors.fill: card
-      opacity: panel.shown
+      opacity: panel.shown ? panel.fade : 0
       transformOrigin: Item.Top
       scale: card.scale
       radius: card.radius
@@ -1673,21 +1708,21 @@ Item {
 
     BorderSurface {
       id: card
-      opacity: panel.shown
+      opacity: panel.shown ? panel.fade : 0
       // The preview pane widens the card to the right; the card stays centered like Spotlight.
       width: root.cardWidth + (root.previewActive ? root.previewWidth : 0)
-      Behavior on width { enabled: panel.settled; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+      Behavior on width { enabled: panel.settled; NumberAnimation { duration: Style.duration(260); easing.type: Easing.OutCubic } }
       height: Math.min(root.cardHeight, panel.height - Style.gapsOut - panel.effectiveCardTop)
       radius: root.cardRadius
       x: Math.round((parent.width - width) / 2)
       y: panel.effectiveCardTop
       // Grow and shrink smoothly between submenus and search results (the top is
       // frozen by then, so the card only changes at the bottom edge).
-      Behavior on height { enabled: panel.settled && panel.cardTop >= 0; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+      Behavior on height { enabled: panel.settled && panel.cardTop >= 0; NumberAnimation { duration: Style.duration(260); easing.type: Easing.OutCubic } }
       // Spotlight-like entrance: settle from slightly smaller while the layer fades in.
       transformOrigin: Item.Top
-      scale: root.opened ? 1 : 0.97
-      Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+      scale: root.isOpen ? 1 : 0.97
+      Behavior on scale { NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic } }
       color: root.background
       borderSpec: root.borderSpec
       padding: root.contentMargin
@@ -1786,7 +1821,7 @@ Item {
           width: root.previewWidth - card.contentRightInset - Style.space(12)
           height: parent.height
           opacity: root.previewActive ? 1 : 0
-          Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+          Behavior on opacity { NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
 
           Rectangle {
             width: Style.spacing.hairline
@@ -2125,7 +2160,7 @@ Item {
                 visible: row.hasIcon && !row.hasImage
                 text: row.icon
                 color: row.textColor
-                Behavior on color { ColorAnimation { duration: 90 } }
+                Behavior on color { ColorAnimation { duration: Style.duration(90) } }
                 font.family: row.iconFont.length > 0 ? row.iconFont : root.fontFamily
                 font.pixelSize: Style.space(15)
                 width: Style.space(30)
@@ -2169,7 +2204,7 @@ Item {
                   width: parent.width
                   text: row.shortcut ? row.shortcut[2] : row.label
                   color: row.textColor
-                  Behavior on color { ColorAnimation { duration: 90 } }
+                  Behavior on color { ColorAnimation { duration: Style.duration(90) } }
                   font.family: root.fontFamily
                   font.pixelSize: Style.space(14)
                   elide: Text.ElideRight
@@ -2183,7 +2218,7 @@ Item {
                   visible: (root.filterText || row.kind === "dmenu") && row.detail.length > 0
                   // On the selected pill the subtitle follows the pill's text color.
                   color: row.textColor
-                  Behavior on color { ColorAnimation { duration: 90 } }
+                  Behavior on color { ColorAnimation { duration: Style.duration(90) } }
                   opacity: row.hasCursor ? 0.75 : 0.52
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.bodySmall
@@ -2197,7 +2232,7 @@ Item {
                 visible: !!row.shortcut
                 text: row.shortcut ? row.shortcut[1] : ""
                 color: row.textColor
-                Behavior on color { ColorAnimation { duration: 90 } }
+                Behavior on color { ColorAnimation { duration: Style.duration(90) } }
                 opacity: 0.55
                 font.family: root.fontFamily
                 font.pixelSize: Style.space(13)
@@ -2229,7 +2264,7 @@ Item {
                   textFormat: Text.PlainText
                   text: row.kind === "menu" || row.kind === "link" ? (Commons.I18n.rightToLeft ? "‹" : "›") : ""
                   color: row.textColor
-                  Behavior on color { ColorAnimation { duration: 90 } }
+                  Behavior on color { ColorAnimation { duration: Style.duration(90) } }
                   opacity: row.kind === "menu" || row.kind === "link" ? 0.36 : 0
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.heading

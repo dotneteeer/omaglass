@@ -6,13 +6,21 @@
   "author": "Omarchy",
   "description": "Notification daemon: grouped stacks, inline actions, Do Not Disturb, and history",
   "kinds": [
-    "service"
+    "service",
+    "bar-widget"
   ],
   "keepLoaded": true,
   "entryPoints": {
-    "service": "Service.qml"
+    "service": "Service.qml",
+    "barWidget": "Bell.qml"
   },
   "omarchy": {
     "clonedFrom": "omarchy.notifications"
+  },
+  "barWidget": {
+    "displayName": "Notification bell",
+    "description": "Opens recent notifications; a dot marks ones that arrived silenced",
+    "category": "System",
+    "allowMultiple": false
   }
 }

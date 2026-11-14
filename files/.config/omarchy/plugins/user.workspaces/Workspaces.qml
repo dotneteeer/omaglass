@@ -260,8 +260,8 @@ BarWidget {
     x: targetX
     y: targetY
     visible: placed
-    Behavior on x { enabled: activePill.placed; SpringAnimation { spring: 5; damping: 0.42; epsilon: 0.25 } }
-    Behavior on y { enabled: activePill.placed; SpringAnimation { spring: 5; damping: 0.42; epsilon: 0.25 } }
+    Behavior on x { enabled: activePill.placed && !Style.reduceMotion; SpringAnimation { spring: 5; damping: 0.42; epsilon: 0.25 } }
+    Behavior on y { enabled: activePill.placed && !Style.reduceMotion; SpringAnimation { spring: 5; damping: 0.42; epsilon: 0.25 } }
   }
 
   GridLayout {
@@ -292,7 +292,7 @@ BarWidget {
 
         bar: root.bar
         text: slot === root.slots ? "0" : String(slot)
-        opacity: occupied || shown ? 1 : 0.5
+        opacity: occupied || shown ? 1 : 0.62 // 0.5 read at ~2.2:1 on the light theme
         horizontalMargin: 6
         verticalPadding: 6
         fixedWidth: root.vertical ? root.barSize : Style.space(20)
@@ -309,7 +309,7 @@ BarWidget {
           radius: height / 2
           color: Util.alpha(root.barForeground, 0.08)
           opacity: button.tooltipHovered && !button.shown ? 1 : 0
-          Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+          Behavior on opacity { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
         }
 
         function placePill() {

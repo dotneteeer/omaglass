@@ -30,7 +30,7 @@ BarWidget {
   readonly property var desktopEntry: toplevel && toplevel.appId ? (pwaEntry(toplevel.appId) || DesktopEntries.heuristicLookup(toplevel.appId)) : null
   readonly property var nameOverrides: ({ "org.omarchy.agent": "Claude Code" })
   // Never show the window title: .desktop name, else override, else capitalised last appId segment.
-  readonly property string title: {
+  readonly property string appTitle: {
     if (!toplevel) return ""
     if (desktopEntry && desktopEntry.name) return desktopEntry.name
     const id = toplevel.appId || ""
@@ -38,6 +38,12 @@ BarWidget {
     const last = id.split(".").pop()
     return last ? last.charAt(0).toUpperCase() + last.slice(1) : fullTitle
   }
+  // A file dialog from the desktop portal is its own window ("Portal"); it belongs to the
+  // app that asked for it, so the bar keeps that app's name.
+  function isPortal() { return /^xdg-desktop-portal/.test(toplevel ? (toplevel.appId || "") : "") }
+  property string ownerTitle: ""
+  onAppTitleChanged: if (appTitle && !isPortal()) ownerTitle = appTitle
+  readonly property string title: appTitle && ownerTitle && isPortal() ? ownerTitle : appTitle
   // On a floating workspace the window's own titlebar names the app, so the bar
   // leaves it out. Titlebars follow the omarchy-floating-workspace tag; Hyprland
   // sends no tag event, but the mode floats or tiles the window right after tagging.
@@ -61,8 +67,13 @@ BarWidget {
   Component.onCompleted: checkTitlebar()
   readonly property int maxLabelWidth: Number(setting("maxWidth", 280))
 
-  visible: title !== "" && !vertical && !titlebarShown
-  implicitWidth: visible ? Math.min(maxLabelWidth, labelText.implicitWidth) + Style.spacing.controlPaddingX * 2 : 0
+  // The width comes from nothing the bar's layout feeds back into (binding loop on
+  // implicitWidth): not `visible`, which also follows the parent, and not the label's own
+  // implicitWidth, which an eliding Text recomputes from the width it is given.
+  readonly property bool wanted: title !== "" && !vertical && !titlebarShown
+  visible: wanted
+  TextMetrics { id: labelMetrics; text: root.title; font: labelText.font }
+  implicitWidth: wanted ? Math.min(maxLabelWidth, Math.ceil(labelMetrics.advanceWidth) + 1) + Style.spacing.controlPaddingX * 2 : 0
   implicitHeight: barSize
 
   Behavior on implicitWidth {

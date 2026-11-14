@@ -11,7 +11,7 @@ paths=(
   .config/hypr/{hyprland,autostart,input,monitors,bindings,looknfeel,liquidglass}.lua
   .config/omarchy/shell.json
   .config/omarchy/plugins
-  .config/omarchy/hooks/theme-set.d/{claude-desktop,glass-tokens,gtk-tokens,tahoe-look}.sh
+  .config/omarchy/hooks/theme-set.d/{claude-desktop,glass-tokens,gtk-tokens,light-density,tahoe-look}.sh
   .config/omarchy/hooks/post-boot.d/weather-refresh.sh
   .config/omarchy/polish-bin
   .config/omarchy/sf-icons
@@ -24,11 +24,13 @@ paths=(
   .config/systemd/user/session.slice.d/50-ui-priority.conf
   .config/systemd/user/auto-appearance.service
   .config/systemd/user/auto-appearance.timer
+  .config/systemd/user/download-notify.service
+  .config/mpv/mpv.conf
   .config/systemd/user/app-claude@autostart.service.d/wait-tray.conf
   .local/share/applications/Gmail.desktop
   .local/share/icons/hicolor/256x256/apps/gmail.png
   .local/share/nautilus-python/extensions/{open_terminal,open_claude,open_vscode,print_file}.py
-  .local/bin/{agent-bypass,omarchy-menu-space,omarchy-popover-dismiss,print-file}
+  .local/bin/{agent-bypass,omarchy-popover-dismiss,print-file}
   .icons/default/index.theme
   .local/share/fonts/omarchy-sf-icons.ttf
   .local/share/icons/claude-clean.png

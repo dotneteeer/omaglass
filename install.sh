@@ -55,7 +55,7 @@ step "Packages"
 # swayidle: closes the screensaver on any input (polish-bin/screensaver-wake)
 # Default apps (set under "Default apps"): loupe images, papers PDF + print preview (gtk settings.ini,
 # print-file), gnome-text-editor text, file-roller archives, google-chrome browser, VS Code code files.
-omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle loupe papers gnome-text-editor file-roller
+omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle loupe papers gnome-text-editor file-roller inotify-tools mpv
 # Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
 omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
 # MacTahoe icons (themes' icons.theme), macOS cursor
@@ -70,7 +70,7 @@ for d in $(cd "$SRC" && ls -d .config/omarchy/plugins/user.*) \
   rm -rf "${HOME:?}/$d"
 done
 (cd "$SRC" && tar cf - .) | (cd ~ && tar xf - --no-same-owner)
-chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/{agent-bypass,omarchy-menu-space,omarchy-popover-dismiss,print-file}
+chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/{agent-bypass,omarchy-popover-dismiss,print-file}
 
 # ---------------------------------------------------------------- fonts
 step "SF fonts"
@@ -193,6 +193,8 @@ update-desktop-database ~/.local/share/applications 2>/dev/null || true
 systemctl --user daemon-reload
 # Appearance: Auto — light/dark theme pair at sunrise/sunset (location from the weather widget).
 systemctl --user enable --now auto-appearance.timer >/dev/null 2>&1 || true
+# "Downloaded" notifications (web-app windows have no toolbar for Chrome's own popup).
+systemctl --user enable --now download-notify.service >/dev/null 2>&1 || true
 
 # Claude Desktop (claude-desktop-extra) follows the theme via hooks/theme-set.d/claude-desktop.sh.
 if [[ -d ~/.config/Claude ]]; then

@@ -93,8 +93,8 @@ o.bind("XF86Mail", "Real F3", send_plain_key("F3"))
 local LIFT_AREA = 0.36
 -- The window lifts first, then the workspace changes underneath it.
 local LIFT_LEAD_MS = 120
--- Drop once springSpaces has settled (450ms left a visible jump).
-local DROP_MS = 650
+-- Drop once springSpaces has settled (within 2px after ~380ms).
+local DROP_MS = 450
 local lift = nil
 
 local function drop(l)
@@ -231,6 +231,8 @@ for _, event in ipairs({ "layer.opened", "layer.closed" }) do
   end)
 end
 
--- Super+Space over Super+K opens the menu instead of only closing Super+K (polish-35).
+-- Super+Space goes straight to the shell as a global shortcut (no process per press).
+-- Over Super+K it opens the menu instead of only closing it: user.menu reports a dmenu
+-- as not opened to the shell's toggle.
 hl.unbind("SUPER + SPACE")
-o.bind("SUPER + SPACE", "Omarchy menu", "omarchy-menu-space")
+o.bind("SUPER + SPACE", "Omarchy menu", { menu = "root" })

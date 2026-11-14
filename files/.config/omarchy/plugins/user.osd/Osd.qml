@@ -113,7 +113,7 @@ Item {
     // Hiding used to unmap the layer at once (the HUD vanished in one frame while it
     // appears with a fade + settle): keep it mapped while the HUD fades out (200ms, layersOut).
     property real shown: 0
-    NumberAnimation { id: fadeOut; target: panel; property: "shown"; to: 0; duration: 200; easing.type: Easing.OutCubic }
+    NumberAnimation { id: fadeOut; target: panel; property: "shown"; to: 0; duration: Style.duration(200); easing.type: Easing.OutCubic }
     Connections {
       target: root
       function onOpenedChanged() {
@@ -141,7 +141,7 @@ Item {
       // The glass card stays whole while the contents fade (hyprglass drops the glass as soon as
       // the card's alpha falls under its mask threshold); card and glass then leave together.
       scale: root.opened ? 1 : 0.96
-      Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
+      Behavior on scale { NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
 
       // Layer surfaces get no compositor shadow, so the HUD draws its own.
       RectangularShadow {
@@ -193,7 +193,7 @@ Item {
 
               Behavior on width {
                 enabled: root.opened
-                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic }
               }
             }
           }

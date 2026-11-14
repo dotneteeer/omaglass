@@ -23,20 +23,35 @@ local function theme_mode()
   return mode == "light" and "light" or "dark"
 end
 
+-- The theme's background colour as 0xRRGGBBAA, for the light glass tint.
+local function theme_bg(alpha, fallback)
+  local t = io.open(os.getenv("HOME") .. "/.local/state/omarchy/current/theme/colors.toml")
+  if not t then return fallback end
+  local hex
+  for line in t:lines() do
+    hex = line:match('^background%s*=%s*"#?(%x%x%x%x%x%x)')
+    if hex then break end
+  end
+  t:close()
+  return hex and (tonumber(hex, 16) * 256 + alpha) or fallback
+end
+
 hg.config({
   -- Windows stay as they are; glass only on the shell layers listed below.
   enabled = false,
   default_theme = theme_mode(),
   default_preset = "liquid",
-  layers = { enabled = true, live_resample_fps = 60 },
+  -- 0 = resample on every frame; a 60 fps cap updated the glass every 12/24ms on a 165 Hz screen.
+  layers = { enabled = true, live_resample_fps = 0 },
 })
 
 -- Apple-like: little blur, a lens rim that bends what is behind it, a soft wide bevel
 -- (a strong 1.5px bevel read as a white outline over dark wallpaper; polish-23).
 hg.preset("liquid", {
   inherits = "pomme",
-  blur_strength = 1.2,
-  blur_iterations = 2,
+  -- 1.2 / 2 left text and window chrome under a card legible (app grid over windows).
+  blur_strength = 2.5,
+  blur_iterations = 3,
   edge_thickness_px = 22,
   edge_height = 40,
   refraction_strength = 1.0,
@@ -49,8 +64,10 @@ hg.preset("liquid", {
   bevel_tint = 0.3,
   bevel_shadow = 0.25,
   dark = { tint_color = 0x1c1c1e8c, brightness = 0.9, saturation = 1.15, vibrancy = 0.2 },
-  -- tints ~55%: at 20% light text sat on white windows unreadable (polish-33)
-  light = { tint_color = 0xf5f5f78c, brightness = 1.08, saturation = 1.2, vibrancy = 0.15 },
+  -- tints ~55%: at 20% light text sat on white windows unreadable (polish-33).
+  -- Light: the theme's own background at 70% instead of a neutral grey at 55%, so a card
+  -- over a light window reads as the theme's paper, not as a grey film.
+  light = { tint_color = theme_bg(0xb3, 0xf5f5f7b3), brightness = 1.08, saturation = 1.2, vibrancy = 0.15 },
 })
 -- The thin bar: no lens rim (it would just bend the bar's own edge), only light glass.
 hg.preset("liquid_bar", { inherits = "liquid", edge_height = 0, edge_thickness_px = 6, refraction_strength = 0.3 })

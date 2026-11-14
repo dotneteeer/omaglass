@@ -1,7 +1,0 @@
-#!/bin/bash
-# Super+Space: toggles the menu, but over a dmenu (Super+K) switches to the menu instead
-# of just closing it.
-case $(qs ipc -n -p /usr/share/omarchy/shell call shell call user.menu menuState "" 2>/dev/null) in
-  select | input) exec omarchy-menu summon ;;
-  *) exec omarchy-menu toggle ;;
-esac

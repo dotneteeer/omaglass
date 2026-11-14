@@ -91,6 +91,36 @@ end)
 -- Loupe (default image viewer): photos fully opaque.
 o.window("^org.gnome.Loupe$", { tag = "-default-opacity", opacity = "1 1" })
 
+-- Light themes: Glassy's stock blur (size 4, passes 2, brightness 0.75) is tuned for dark
+-- themes. Over a light theme it greyed the lower half of every window (dark wallpaper
+-- showing through at 0.75 brightness) and left the wallpaper's shapes readable. Wider,
+-- brighter blur and denser Files; the terminal's alpha is raised by the theme-set hook
+-- light-density.sh. Dark themes keep the stock values. Runs after default.hypr.toggles,
+-- which loads window-glassy.lua.
+do
+  local mode = "dark"
+  local f = io.open(os.getenv("HOME") .. "/.local/state/omarchy/current/theme/colors.toml")
+  if f then
+    for line in f:lines() do
+      local v = line:match('^mode%s*=%s*"([^"]+)"')
+      if v then mode = v break end
+    end
+    f:close()
+  end
+  if mode == "light" then
+    hl.config({ decoration = { blur = { size = 9, passes = 3, brightness = 1.05, vibrancy = 0.17 } } })
+    -- A 60px shadow reaches across the 8px gap and greys the edge of the tiled neighbour
+    -- (12% over 15px on a light window). 28px stays inside the gap and still tells the
+    -- focused window from the rest.
+    hl.config({ decoration = { shadow = { range = 28, offset = { 0, 10 } } } })
+    o.window("org\\.gnome\\.Nautilus", { opacity = "0.92 0.92" })
+  end
+end
+
+-- mpv: floating and centred, but at the video's own size (capped by autofit-larger in
+-- ~/.config/mpv/mpv.conf). The stock 875x600 float left black bars around every video.
+o.window("^mpv$", { tag = "-floating-window", float = true, center = true })
+
 -- Floating-workspace titlebars (omarchy-hyprland-titlebars): round hover behind the
 -- buttons instead of Omarchy's square (button_rounding = -1 → circle), title in system font (SF Pro Text). Set after
 -- workspace-layouts; the plugin reloads the config when it loads, so this runs again.

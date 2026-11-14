@@ -41,10 +41,16 @@
 - **Шрифты:** SF Pro / SF Mono — из бандла (`--with-fonts`) или скачиваются с apple.com в `~/.local/share/fonts/apple`.
 - **Настройки GNOME:** курсор `macOS`, хинтинг off + grayscale, звуковая тема `ocean`; остальное (GTK-тема, шрифты UI,
   иконки) выставляют хуки при `omarchy theme set`. Город погоды берётся из `extra/weather.json`, если ещё не задан.
-- **Скрипты в `~/.local/bin`:** `omarchy-menu-space` (Super+Space), `omarchy-popover-dismiss` (закрытие панелей бара),
+- **Скрипты в `~/.local/bin`:** `omarchy-popover-dismiss` (закрытие панелей бара),
   `agent-bypass` (Super+Shift+Ctrl+A), `print-file` (печать из Nautilus/imv).
 - **Тёмный Google** (Gmail/Maps/Translate без своего авто-режима): расширение `~/.local/share/omarchy-google-dark`;
   фирменный Chrome не грузит его флагом — один раз `chrome://extensions` → Developer mode → Load unpacked.
+- **Загрузки:** юнит `download-notify.service` (inotify, `polish-bin/download-notify`) шлёт уведомление «Downloaded» с кнопкой
+  «Show in Files». В Chrome один раз выключить `chrome://settings/downloads` → «Show downloads when they're done»:
+  в окнах веб-приложений эта плашка открывается за краем окна.
+- **VS Code:** плавная прокрутка — в `settings.json` вручную: `editor.smoothScrolling`, `workbench.list.smoothScrolling`,
+  `terminal.integrated.smoothScrolling` = true, `editor.cursorSmoothCaretAnimation` = "on", `editor.cursorBlinking` = "smooth".
+- **mpv:** окно по размеру видео (правило в `hyprland.lua` + `autofit-larger` в `~/.config/mpv/mpv.conf`).
 - **Nautilus:** пункты «Open in Terminal», «Open with Claude», «Open with VS Code», «Print…».
 - **Punto Switcher** (Pause / Shift+Pause / Alt+Pause / Alt+Scroll_Lock) — собирается из `extra/punto` вместе с моим конфигом и исключениями.
 - **Omarchy Calculator** (F4) — собирается из `extra/calculator` в `~/.local`.

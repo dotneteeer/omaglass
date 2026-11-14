@@ -87,24 +87,25 @@ hl.layer_rule({ match = { namespace = "^omarchy-(osd|notifications|menu)$" }, bl
 hl.curve("macSmooth", { type = "bezier", points = { { 0.32, 0.72 }, { 0, 1 } } })
 -- macReveal: slow start, so a neighbour has mostly made room before a new window shows.
 hl.curve("macReveal", { type = "bezier", points = { { 0.55, 0 }, { 0.2, 1 } } })
--- SwiftUI .smooth (ζ 1, response 0.38s): windows moving and resizing.
-hl.curve("springSmooth", { type = "spring", mass = 1, stiffness = 273.4, dampening = 33.07 })
+-- ζ 1, response 0.3s: windows moving and resizing (0.38s took ~580ms to settle).
+hl.curve("springSmooth", { type = "spring", mass = 1, stiffness = 438.6, dampening = 41.89 })
 -- SwiftUI .snappy (ζ 0.86, response 0.34s): windows appearing.
 hl.curve("springSnappy", { type = "spring", mass = 1, stiffness = 341.5, dampening = 31.79 })
 -- No bounce, response 0.3s: windows leaving.
 hl.curve("springQuick", { type = "spring", mass = 1, stiffness = 438.6, dampening = 41.89 })
--- ζ 1, response 0.45s: the calmer slide of Spaces.
-hl.curve("springSpaces", { type = "spring", mass = 1, stiffness = 194.9, dampening = 27.93 })
+-- ζ 0.9, response 0.3s: Spaces slide (ζ 1 / 0.45s crawled the last 10% for 470ms).
+hl.curve("springSpaces", { type = "spring", mass = 1, stiffness = 438.6, dampening = 37.70 })
 
 if mac_motion then for _, a in ipairs({
   { leaf = "workspaces", speed = 3.5, spring = "springSpaces", style = "slide" },
-  { leaf = "specialWorkspace", speed = 3.5, spring = "springSpaces", style = "slidevert" },
+  { leaf = "specialWorkspaceIn", speed = 3.5, spring = "springSpaces", style = "slidevert" },
+  { leaf = "specialWorkspaceOut", speed = 3.5, spring = "springSpaces", style = "slidevert" },
   { leaf = "windows", speed = 3.2, spring = "springSmooth" },
   -- Chrome/Electron redraw at their new size at once, so the neighbour snaps: the new window
   -- appears right away (short fade, slight growth) instead of showing wallpaper in the gap.
   { leaf = "windowsIn", speed = 3.5, spring = "springSnappy", style = "popin 94%" },
   { leaf = "windowsOut", speed = 2.5, spring = "springQuick", style = "popin 95%" },
-  { leaf = "fadeIn", speed = 3, bezier = "macReveal" },
+  { leaf = "fadeIn", speed = 1.6, bezier = "macSmooth" },
   { leaf = "fadeOut", speed = 2.5, bezier = "macSmooth" },
   -- Focus: the rim cross-fades; the shadow switches at once (tiled windows touch, so a
   -- fading shadow got cut along the new top window's edge).
@@ -117,9 +118,10 @@ if mac_motion then for _, a in ipairs({
   { leaf = "fadeLayersIn", speed = 2.5, bezier = "macSmooth" },
   { leaf = "fadeLayersOut", speed = 2, bezier = "macSmooth" },
   { leaf = "fade", speed = 3, bezier = "macSmooth" },
-  -- App popups (context menus, dropdowns) match shell menus: 250ms in, 200ms out.
+  -- App popups (context menus, dropdowns): 250ms in, ~50ms out. A longer fade-out left the
+  -- old bar tooltip on screen under the next one.
   { leaf = "fadePopupsIn", speed = 2.5, bezier = "macSmooth" },
-  { leaf = "fadePopupsOut", speed = 2, bezier = "macSmooth" },
+  { leaf = "fadePopupsOut", speed = 0.5, bezier = "macSmooth" },
   -- Everything else (screen wake fade, new monitor, layers) on the same curve.
   { leaf = "global", speed = 5, bezier = "macSmooth" },
   { leaf = "layers", speed = 2.5, bezier = "macSmooth" },

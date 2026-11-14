@@ -1,0 +1,19 @@
+#!/bin/bash
+# "Downloaded" notifications for the browser. Chrome's own popup hangs off a toolbar button
+# that web-app windows (--app) do not have, so there it opened off-screen; it is switched
+# off (chrome://settings/downloads) and this takes its place. Event-driven: inotifywait
+# sleeps until a browser renames its finished temp file (*.crdownload, *.part) into place.
+dir=$(xdg-user-dir DOWNLOAD 2>/dev/null); dir=${dir:-$HOME/Downloads}
+from=
+inotifywait -m -q -e moved_from -e moved_to --format '%e|%f' "$dir" | while IFS='|' read -r event name; do
+  if [[ $event == MOVED_FROM* ]]; then from=$name; continue; fi
+  was=$from; from=
+  [[ $was == *.crdownload || $was == *.part ]] || continue
+  [[ $name == .* || $name == *.crdownload || $name == *.part ]] && continue
+  (
+    choice=$(notify-send -a "Downloads" -i folder-download -A "show=Show in Files" "Downloaded" "$name")
+    [[ $choice == show ]] && gdbus call --session --dest org.freedesktop.FileManager1 \
+      --object-path /org/freedesktop/FileManager1 --method org.freedesktop.FileManager1.ShowItems \
+      "['file://$dir/$name']" "" >/dev/null
+  ) &
+done

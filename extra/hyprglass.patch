@@ -14,6 +14,21 @@ index 2a8220e..0fe0afa 100644
          m_deferredAt = m_lastBuild + MIN_REBUILD_INTERVAL;
          return EInvalidation::Deferred;
      }
+diff --git i/src/Contour.hpp w/src/Contour.hpp
+index 08e6d9e..996b3d7 100644
+--- i/src/Contour.hpp
++++ w/src/Contour.hpp
+@@ -49,7 +49,9 @@ inline constexpr int   SMOOTH_MAX_RADIUS      = 12; // texels each side; the sha
+ 
+ // A client that commits every frame still rebuilds at most this often: the last change
+ // of a burst is rebuilt once the interval has passed.
+-inline constexpr std::chrono::milliseconds MIN_REBUILD_INTERVAL{33};
++// Was 33 ms: on a 165 Hz screen a card growing in (a notification arriving) showed its glass
++// outline catching up in 30 Hz steps. One rebuild per frame at most.
++inline constexpr std::chrono::milliseconds MIN_REBUILD_INTERVAL{5};
+ 
+ // While the layer fades in, its alpha is too coarse for a clean outline: that field is
+ // provisional, and rebuilt once the layer is at least this opaque.
 diff --git i/src/main.cpp w/src/main.cpp
 index 0d963f3..cdd1ec6 100644
 --- i/src/main.cpp

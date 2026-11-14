@@ -1,9 +1,32 @@
 #!/bin/bash
-# Volume keys with a tick at the new system level (stream at 100%, so it is exactly as loud as the sink; polish-19/23). Throttled so a held key does not rattle.
-omarchy-audio-output-volume "$@" || exit
-[[ $1 == mute-toggle ]] && [[ $(pactl get-sink-mute @DEFAULT_SINK@) == *yes ]] && exit 0
-stamp=${XDG_RUNTIME_DIR:-/tmp}/volume-feedback.stamp
-now=$(date +%s%3N); last=$(cat "$stamp" 2>/dev/null || echo 0)
-(( now - last < 150 )) && exit 0
-echo "$now" > "$stamp"
-pw-play --volume 1.0 /usr/share/sounds/ocean/stereo/audio-volume-change.oga &
+# Volume keys: the tick first, then the volume, then the OSD. The stream plays at 100%, so
+# the tick is exactly as loud as the sink (polish-19/23); throttled so a held key does not
+# rattle. A step talks to the shell directly: omarchy-audio-output-volume plus omarchy-osd
+# took ~100 ms per press, the tick came after that.
+tick() {
+  local stamp=${XDG_RUNTIME_DIR:-/tmp}/volume-feedback.stamp now last
+  now=$(date +%s%3N); last=$(cat "$stamp" 2>/dev/null || echo 0)
+  (( now - last < 150 )) && return
+  echo "$now" > "$stamp"
+  pw-play --volume 1.0 /usr/share/sounds/ocean/stereo/audio-volume-change.oga &
+}
+
+if [[ $1 =~ ^([+-])([0-9]+)$ ]]; then
+  tick
+  sink=$(omarchy-audio-output-sink)
+  cur=$(LC_ALL=C pactl get-sink-volume "$sink" 2>/dev/null | grep -o '[0-9]*%' | head -1)
+  cur=${cur%\%}
+  # Anything unexpected: the stock command knows what to do.
+  [[ -n $sink && -n $cur ]] || exec omarchy-audio-output-volume "$@"
+  next=$(( cur ${BASH_REMATCH[1]} ${BASH_REMATCH[2]} ))
+  (( next > 100 )) && next=100
+  (( next < 0 )) && next=0
+  pactl set-sink-mute "$sink" 0
+  pactl set-sink-volume "$sink" "$next%"
+  icon=volume-high; (( next == 0 )) && icon=volume-muted
+  omarchy-shell -q shell summon omarchy.osd "{\"icon\":\"$icon\",\"message\":\"\",\"value\":\"$next\",\"progressText\":\"$next%\",\"max\":\"100\",\"duration\":\"\"}"
+else
+  omarchy-audio-output-volume "$@" || exit
+  [[ $1 == mute-toggle ]] && [[ $(LC_ALL=C pactl get-sink-mute @DEFAULT_SINK@) == *yes ]] && exit 0
+  tick
+fi
