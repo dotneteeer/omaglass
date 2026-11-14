@@ -120,11 +120,13 @@ Item {
     else root.open()
   }
 
-  function latinQuery(value) {
-    var ru = "йцукенгшщзхъфывапролджэячсмитьбюё", en = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`", out = ""
+  // toCyrillic: QWERTY keys -> Russian letters on the same keys; else the reverse.
+  function layoutQuery(value, toCyrillic) {
+    var ru = "йцукенгшщзхъфывапролджэячсмитьбюё", en = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`"
+    var from = toCyrillic ? en : ru, to = toCyrillic ? ru : en, out = ""
     for (var i = 0; i < value.length; i++) {
-      var c = value[i], lc = c.toLowerCase(), k = ru.indexOf(lc)
-      out += k < 0 ? c : (c === lc ? en[k] : en[k].toUpperCase())
+      var c = value[i], lc = c.toLowerCase(), k = from.indexOf(lc)
+      out += k < 0 ? c : (c === lc ? to[k] : to[k].toUpperCase())
     }
     return out
   }
@@ -132,13 +134,13 @@ Item {
   function rebuild() {
     root.appsStale = false
     var rows = root.appLibrary ? root.appLibrary.sortedEntries(root.filterText) : []
-    // Typed on the Russian layout: also match the QWERTY keys at the same positions
-    // ("р" finds both РИКЗ and Hype), as in user.menu.
-    var latin = root.latinQuery(root.filterText)
-    if (root.appLibrary && latin !== root.filterText) {
+    // Search on both layouts: "ри" and "hb" are the same keys, so both give the same list
+    // (Cyrillic reading first, then the QWERTY one), as in user.menu.
+    if (root.appLibrary && root.filterText) {
       var seen = {}
-      rows.forEach(function(row) { seen[row.entry.id] = true })
-      rows = rows.concat(root.appLibrary.sortedEntries(latin).filter(function(row) { return !seen[row.entry.id] }))
+      rows = [root.layoutQuery(root.filterText, true), root.layoutQuery(root.filterText, false)]
+        .reduce(function(all, q) { return all.concat(root.appLibrary.sortedEntries(q)) }, [])
+        .filter(function(row) { return seen[row.entry.id] ? false : (seen[row.entry.id] = true) })
     }
     root.apps = rows.map(function(row) { return row.entry })
     root.selectedIndex = Math.max(0, Math.min(root.selectedIndex, root.apps.length - 1))
