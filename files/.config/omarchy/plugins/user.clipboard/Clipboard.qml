@@ -592,8 +592,8 @@ Item {
 
             Text {
               text: "󰅌"
-              color: root.selectedText
-              opacity: 0.8
+              color: root.foreground
+              opacity: 0.55
               font.family: root.fontFamily
               font.pixelSize: Style.font.displayLarge
               horizontalAlignment: Text.AlignHCenter
