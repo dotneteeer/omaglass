@@ -81,6 +81,8 @@ v["customCss"] = (":root,.cds-root,.epitaxy-root,[data-mode=dark],[data-mode=lig
                   "[class*=\"bg-[var(--epitaxy-transcript-surface\"]):not(#_){background:transparent!important}"
 # Since 5.x the sidebar's nav scroller paints its own --df-web-sidebar-bg layer (own-scroll-layers).
                   "html .dframe-root .dframe-sidebar :is(.dframe-nav-scroll,.dframe-sidebar-body):not(#_){background:transparent!important}"
+# Same for the chat/Code scrollers: their own-scroll-layer paints the page colour as a "local" bg.
+                  "html .dframe-root :is(.own-scroll-layer,.own-scroll-layer-in-host,.epitaxy-own-scroll-layer):not(#_){background:transparent!important}"
 # Floating cards over the chat (the "Session activity" card behind the top-right button) are
 # bg-surface-2, which the see-through window leaves without a fill: the chat text read through.
                   "html .dframe-root :is(aside.bg-surface-2,.bg-surface-2.shadow-field-drop):not(#_){background:hsl(var(--bg-100))!important}"
