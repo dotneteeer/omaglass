@@ -6,6 +6,8 @@ Changes: only Calculator + Conversion modes (toggle in header bar), keypad shown
 default (toggle Ctrl+K), Google-style keypad, live preview, exact forms (13/29, 2√3, 2∛2, π/6)
 via `lib/exact-form.vala`, `arcsin`/`arccos`/`arctan`/`arsinh`… names, `sqrt(` (typed or from the menu) shown as `√(`,
 auto-format of input (`MathEquation.tidy`: spaces next to operators/brackets and repeated spaces dropped, ASCII `* / -` → `× ÷ −`; words keep one space),
+digits grouped by spaces in input and results (`10000` → `10 000` as you type, `10 000` typed works; separator is always a space
+whatever the locale, setting `show-thousands` on by default; cursor keeps its place, Backspace/Delete on a separator removes the digit behind it),
 angle unit shown as a DEG/RAD badge in the display (click to switch) and a "Rad Deg" key with the active one highlighted. Keys always type as on the first (US) layout:
 keycode → group 0 via `MathDisplay.latin_keyval`, IM bypassed (`gtk-im-context-simple`) so fcitx5 doesn't commit Cyrillic.
 App id `org.omarchy.Calculator`, settings schema `org.omarchy.calculator`.

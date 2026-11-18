@@ -80,9 +80,17 @@ v["customCss"] = (":root,.cds-root,.epitaxy-root,[data-mode=dark],[data-mode=lig
                   "html .dframe-root :is(.tiles-shell,.bg-page,.in-data-cds-dock-masked\\:bg-page,.cds-pane-ground,"
                   "[class*=\"bg-[var(--epitaxy-transcript-surface\"]):not(#_){background:transparent!important}"
 # Since 5.x the sidebar's nav scroller paints its own --df-web-sidebar-bg layer (own-scroll-layers).
-                  "html .dframe-root .dframe-sidebar :is(.dframe-nav-scroll,.dframe-sidebar-body):not(#_){background:transparent!important}"
+                  "html .dframe-root .dframe-sidebar .dframe-nav-scroll:not(#_),html .dframe-root:not([data-collapsed]) .dframe-sidebar .dframe-sidebar-body:not(#_){background:transparent!important}"
+# Collapsed, the sidebar peeks on hover as a panel over the chat: it needs a solid fill.
+                  "html .dframe-root[data-collapsed] .dframe-sidebar .dframe-sidebar-body:not(#_){background:hsl(var(--bg-100))!important}"
 # Same for the chat/Code scrollers: their own-scroll-layer paints the page colour as a "local" bg.
                   "html .dframe-root :is(.own-scroll-layer,.own-scroll-layer-in-host,.epitaxy-own-scroll-layer):not(#_){background:transparent!important}"
+# Sticky page headers (Artifacts, Projects…) lay a bg-bg-100 plate plus a fade strip under the title.
+                  "html header[data-testid=page-header] > .pointer-events-none:is(.bg-bg-100,.from-bg-100):not(#_){display:none!important}"
+# Since 5.x that plate is a [data-cds-part=page-header-ground] sibling (0.85 page colour + blur),
+# and the 36px title strip (.dframe-chrome-bar) carries an engine-glass tint: both read as bands.
+                  "html [data-cds-part=page-header-ground]:not(#_){display:none!important}"
+                  "html .dframe-root .dframe-chrome-bar:not(#_){background:transparent!important;box-shadow:none!important}"
 # Floating cards over the chat (the "Session activity" card behind the top-right button) are
 # bg-surface-2, which the see-through window leaves without a fill: the chat text read through.
                   "html .dframe-root :is(aside.bg-surface-2,.bg-surface-2.shadow-field-drop):not(#_){background:hsl(var(--bg-100))!important}"

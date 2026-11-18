@@ -1,6 +1,7 @@
 {
   "bar": {
     "background": "none",
+    "id": "user.bar",
     "layout": {
       "center": [],
       "centerBegin": [

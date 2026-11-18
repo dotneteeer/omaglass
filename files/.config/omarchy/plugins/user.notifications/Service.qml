@@ -19,12 +19,14 @@ import "Layout.js" as Layout
 import "Markup.js" as Markup
 import "Delivery.js" as Delivery
 import "Icons.js" as Icons
+import "Link.js" as Link
 
 Item {
   id: service
 
   // Injected by omarchy-shell (the first-party service loader).
   property var shell: null
+
 
   // ------------------------------------------------------------- displays
   //
@@ -1382,9 +1384,10 @@ Item {
     onExited: function(code) { service.storeReady = code === 0 }
   }
 
-  Component.onCompleted: storePrepare.running = true
+  // user: Link.service lets the bell reach this service under a replacement bar.
+  Component.onCompleted: { Link.service = service; storePrepare.running = true }
   // A reload or a clean exit inside the save delay still writes.
-  Component.onDestruction: flushStore()
+  Component.onDestruction: { if (Link.service === service) Link.service = null; flushStore() }
 
   function restoreRows(rows, replay) {
     // Restore is oldest first; history is newest first. Both insert at zero.
@@ -1606,44 +1609,6 @@ Item {
           x: clipper.motionInset
           width: service.notificationWidth
           height: service.deckHeight
-
-          // user.notifications: Clear all, as on macOS — a round × on the stack's top-left
-          // corner while the pointer is over two or more cards. It takes no hover, so the
-          // deck's hover region (and with it this button) stays put while it is reached.
-          Rectangle {
-            id: clearAllButton
-            z: 6000
-            // Gone the moment it is clicked, not after the cards have finished leaving.
-            property bool used: false
-            readonly property bool wanted: service.pointerIn && service.shownCount >= 2 && !used
-            Connections {
-              target: service
-              function onShownCountChanged() { if (service.shownCount === 0) clearAllButton.used = false }
-              function onPointerInChanged() { if (!service.pointerIn) clearAllButton.used = false }
-            }
-            visible: opacity > 0.01
-            opacity: wanted ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Style.duration(clearAllButton.wanted ? 150 : 80); easing.type: Easing.OutCubic } }
-            width: Style.space(22); height: width; radius: width / 2
-            x: -Style.space(4); y: 0
-            color: Commons.Color.notifications.background
-            border.width: 1
-            border.color: Qt.rgba(Commons.Color.notifications.text.r, Commons.Color.notifications.text.g,
-                                  Commons.Color.notifications.text.b, clearAllMouse.pressed ? 0.45 : 0.22)
-            Text {
-              anchors.centerIn: parent
-              text: "\u00d7"
-              color: Commons.Color.notifications.text
-              font.pixelSize: Style.font.body + 2
-            }
-            MouseArea {
-              id: clearAllMouse
-              anchors.fill: parent
-              enabled: clearAllButton.wanted
-              cursorShape: Qt.PointingHandCursor
-              onClicked: { clearAllButton.used = true; service.clearAll("dismissed", false) }
-            }
-          }
 
           // One hover region over the whole deck, so crossing between cards does
           // not flicker it shut. It accepts no buttons; clicks reach the cards.

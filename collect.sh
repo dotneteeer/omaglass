@@ -12,7 +12,6 @@ paths=(
   .config/omarchy/shell.json
   .config/omarchy/plugins
   .config/omarchy/hooks/theme-set.d/{claude-desktop,glass-tokens,gtk-tokens,light-density,tahoe-look}.sh
-  .config/omarchy/hooks/post-boot.d/weather-refresh.sh
   .config/omarchy/polish-bin
   .config/omarchy/sf-icons
   .config/omarchy/themes/firewatch

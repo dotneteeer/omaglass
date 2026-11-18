@@ -46,7 +46,16 @@ BarWidget {
     if (panelLoader.item) panelLoader.item.closeForPopoutSwitch()
   }
 
-  visible: panelLoader.item && panelLoader.item.label !== ""
+  // user.weather: open-meteo can fail (it 403s this query from here), and with set
+  // coordinates only it fills the panel's label; fall back to wttr's icon so the pill shows.
+  readonly property string weatherIcon: {
+    var p = panelLoader.item
+    if (!p) return ""
+    if (p.label) return p.label
+    var c = p.report && p.report.current_condition ? p.report.current_condition[0] : null
+    return c ? p.iconForCode(c.weatherCode, false) : ""
+  }
+  visible: weatherIcon !== ""
   // user.weather: the slot grows by the temperature, or the label spilled over the
   // indicators beside it in the centre of the bar.
   TextMetrics { id: tempMetrics; text: button.labelText; font.family: button.fontFamily; font.pixelSize: button.fontSize }
@@ -73,7 +82,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: panelLoader.item ? panelLoader.item.label : ""
+    text: root.weatherIcon
     labelText: panelLoader.item && panelLoader.item.reportTempNum ? panelLoader.item.reportTempNum + "°" : ""
     slotSize: Style.bar.statusSlot
     // Tooltip suppressed because the panel is the detail view.

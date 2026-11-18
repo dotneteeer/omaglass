@@ -51,16 +51,8 @@ public class Serializer : Object
         }
         else
             radix = '.';
-        var tsep_string = Posix.nl_langinfo (Posix.NLItem.THOUSEP);
-        if (tsep_string != null && tsep_string != "") {
-            var tsep_utf8 = tsep_string.locale_to_utf8 (-1, null, null);
-            if (tsep_utf8 != null)
-                tsep = tsep_utf8.get_char (0);
-            else
-                tsep = ' ';
-        }
-        else
-            tsep = ' ';
+        /* Omarchy fork: digits are always grouped with a space ("10 000"), whatever the locale. */
+        tsep = ' ';
         tsep_count = 3;
 
         this.number_base = number_base;

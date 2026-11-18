@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Commons
 import qs.Ui
+import "Link.js" as Link
 
 // Notification history in the bar. Until now it only had a shortcut (Super+Shift+Alt+,),
 // and notifications silenced under full-screen video went to history unnoticed.
@@ -9,7 +10,10 @@ BarWidget {
   moduleName: "omarchy.notifications"
 
   // This widget belongs to user.notifications, so it may reach its own service.
-  readonly property var service: bar?.shell?.firstPartyServiceFor("omarchy.notifications")
+  // user: under user.bar the shell gives widgets no services, so take the one
+  // Service.qml left in Link.js (re-read when it reloads).
+  property var service: Link.service
+  Timer { interval: 1000; repeat: true; running: !root.service; onTriggered: root.service = Link.service }
   readonly property int missed: service && service.missed !== undefined ? service.missed : 0
 
   // The shown history counts as this widget's popout: opening it closes another bar panel

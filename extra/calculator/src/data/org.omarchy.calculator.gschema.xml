@@ -50,7 +50,7 @@
       <description>The numeric base</description>
     </key>
     <key type="b" name="show-thousands">
-      <default>false</default>
+      <default>true</default>
       <summary>Group digits</summary>
       <description>Indicates whether digits are grouped in large numbers.</description>
     </key>

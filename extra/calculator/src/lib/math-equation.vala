@@ -311,6 +311,13 @@ public class MathEquation : GtkSource.Buffer
         in_undo_operation = true;
         in_reformat = true;
 
+        /* Omarchy fork: the cursor stays where it would be without the separators;
+         * left gravity keeps it before a separator inserted right at it ("1|000" → "1| 000"). */
+        Gtk.TextIter cursor;
+        get_iter_at_mark (out cursor, get_insert ());
+        var cursor_mark = create_mark (null, cursor, true);
+        var changed = false;
+
         var text = display;
         int ans_start, ans_end;
         get_ans_offsets (out ans_start, out ans_end);
@@ -346,6 +353,7 @@ public class MathEquation : GtkSource.Buffer
                     base.insert (ref iter, serializer.get_thousands_separator ().to_string (), -1);
                     offset++;
                     last_is_tsep = true;
+                    changed = true;
                 }
 
                 digit_offset--;
@@ -355,20 +363,20 @@ public class MathEquation : GtkSource.Buffer
                 in_number = true;
                 in_radix = true;
             }
-            else if (serializer.is_thousands_separator (c))
+            /* Omarchy fork: only a space between digits is a separator; "10 kg" keeps its space. */
+            else if (serializer.is_thousands_separator (c) && in_number && !in_radix && digit_follows (text, index))
             {
-                /* Didn't expect thousands separator - delete it */
-                Gtk.TextIter start, end;
-                get_iter_at_offset (out start, offset);
-                get_iter_at_offset (out end, offset + 1);
-                @delete (ref start, ref end);
-                offset--;
-                if (expect_tsep || !in_number)
-                {
-                    Gtk.TextIter iter;
-                    get_iter_at_offset (out iter, ++offset);
-                    base.insert (ref iter, serializer.get_thousands_separator ().to_string (), -1);
+                if (expect_tsep)
                     last_is_tsep = true;
+                else
+                {
+                    /* Didn't expect thousands separator - delete it */
+                    Gtk.TextIter start, end;
+                    get_iter_at_offset (out start, offset);
+                    get_iter_at_offset (out end, offset + 1);
+                    @delete (ref start, ref end);
+                    offset--;
+                    changed = true;
                 }
             }
             else
@@ -378,8 +386,19 @@ public class MathEquation : GtkSource.Buffer
             }
         }
 
+        get_iter_at_mark (out cursor, cursor_mark);
+        delete_mark (cursor_mark);
+        if (changed && !has_selection)
+            place_cursor (cursor);
+
         in_reformat = false;
         in_undo_operation = false;
+    }
+
+    private bool digit_follows (string text, int index)
+    {
+        unichar c;
+        return text.get_next_char (ref index, out c) && isdigit (c);
     }
 
     private int count_digits (string text, int index)
@@ -1845,6 +1864,22 @@ public class MathEquation : GtkSource.Buffer
         }
 
         push_undo_stack ();
+
+        /* Omarchy fork: Backspace/Delete on a digit separator removes the digit behind it. */
+        if (end.get_offset () - start.get_offset () == 1 && serializer.get_show_thousands_separators ()
+            && serializer.is_thousands_separator (start.get_char ()))
+        {
+            var prev = start;
+            if (prev.backward_char () && isdigit (prev.get_char ()) && isdigit (end.get_char ()))
+            {
+                int cursor;
+                get ("cursor-position", out cursor, null);
+                if (cursor == end.get_offset ())
+                    start = prev;
+                else
+                    end.forward_char ();
+            }
+        }
 
         in_delete = true;
         Idle.add (() => { in_delete = false; return false; });
