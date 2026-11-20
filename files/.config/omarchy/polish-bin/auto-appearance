@@ -80,10 +80,27 @@ def _sun_times(lat, lon, n):
     return to_unix(transit - w / 360), to_unix(transit + w / 360)
 
 
-try:  # no location until the weather widget has one
-    loc = json.load(open(f"{STATE}/settings/weather.json"))
-except (OSError, ValueError):
-    sys.exit()
+def location():
+    """Weather widget's place; with none set, geo.omarchy.org's (as the widget does), cached."""
+    cache = f"{STATE}/auto-appearance.loc"
+    for path in (f"{STATE}/settings/weather.json", cache):
+        try:
+            loc = json.load(open(path))
+            float(loc["latitude"]), float(loc["longitude"])
+            return loc
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    try:
+        import urllib.request
+        loc = json.load(urllib.request.urlopen("https://geo.omarchy.org", timeout=5))
+        float(loc["latitude"]), float(loc["longitude"])
+    except Exception:
+        sys.exit()
+    open(cache, "w").write(json.dumps(loc))
+    return loc
+
+
+loc = location()
 now = time.time()
 rise, sset = sun_times(loc["latitude"], loc["longitude"], now)
 period = "day" if rise <= now < sset else "night"
