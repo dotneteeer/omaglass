@@ -77,7 +77,7 @@ v["customCss"] = (":root,.cds-root,.epitaxy-root,[data-mode=dark],[data-mode=lig
 # which already carries the alpha: the Code tab's .tiles-shell, the chat dock's bg-page masks,
 # the right rail (.cds-pane-ground) and every transcript-surface layer (Code column, toolbar
 # pills, composer band). Stacked they read as opaque, so they go clear.
-                  "html .dframe-root :is(.tiles-shell,.bg-page,.in-data-cds-dock-masked\\:bg-page,.cds-pane-ground,"
+                  "html .dframe-root :is(.tiles-shell,.bg-page,.in-data-cds-dock-masked\\:bg-page,.in-data-cds-dock-masked\\:bg-ground,.cds-pane-ground,"
                   "[class*=\"bg-[var(--epitaxy-transcript-surface\"]):not(#_){background:transparent!important}"
 # Since 5.x the sidebar's nav scroller paints its own --df-web-sidebar-bg layer (own-scroll-layers).
                   "html .dframe-root .dframe-sidebar .dframe-nav-scroll:not(#_),html .dframe-root:not([data-collapsed]) .dframe-sidebar .dframe-sidebar-body:not(#_){background:transparent!important}"
@@ -95,7 +95,9 @@ v["customCss"] = (":root,.cds-root,.epitaxy-root,[data-mode=dark],[data-mode=lig
 # bg-surface-2, which the see-through window leaves without a fill: the chat text read through.
                   "html .dframe-root :is(aside.bg-surface-2,.bg-surface-2.shadow-field-drop):not(#_){background:hsl(var(--bg-100))!important}"
 # The chat chin hides scrolled text with a 32px page-colour ring: square strips beside the input.
-                  "html .dframe-root [class*=\"0_0_0_32px_var(--cds-page-bg)\"]:not(#_){box-shadow:none!important}"
+                  "html .dframe-root :is([class*=\"0_0_0_32px_var(--cds-page-bg)\"],[class*=\"0_0_0_32px_var(--cds-ground\"]):not(#_){box-shadow:none!important}"
+# Since 5.11 the chin itself (toolbar row under the input) is bg-ground: a solid block.
+                  "html .dframe-root [data-chat-input-container] [class*=\"--cmp-chin-start\"].bg-ground:not(#_){background:transparent!important}"
 # The scroll-fade strips are page-colour gradients the patch dims to 0.35 - a grey haze over
 # a see-through window. backdrop-filter is no substitute: on a transparent window Chromium
 # lays the blurred backdrop over the original, doubling the alpha into a light band.

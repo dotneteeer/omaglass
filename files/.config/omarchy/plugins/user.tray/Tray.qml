@@ -865,6 +865,7 @@ BarWidget {
     required property var icon
     property string itemId: ""
     readonly property string glyph: root.iconGlyph(itemId)
+    readonly property bool tinted: glyph === "" && root.iconIsSymbolic(icon)
 
     OpticalGlyph {
       anchors.centerIn: parent
@@ -886,9 +887,9 @@ BarWidget {
       sourceSize.width: Math.round(Math.min(width, height) * Screen.devicePixelRatio)
       sourceSize.height: Math.round(Math.min(width, height) * Screen.devicePixelRatio)
       source: trayIconRoot.glyph === "" ? root.trayIconSource(trayIconRoot.icon) : ""
-      // Kept as a hidden layer so the effect can sample it as a mask.
-      visible: false
-      layer.enabled: true
+      // Full-color app icons show as-is; symbolic ones stay a hidden mask layer.
+      visible: trayIconRoot.glyph === "" && !trayIconRoot.tinted
+      layer.enabled: trayIconRoot.tinted
     }
 
     Rectangle {
@@ -901,7 +902,7 @@ BarWidget {
 
     MultiEffect {
       anchors.fill: parent
-      visible: trayIconRoot.glyph === ""
+      visible: trayIconRoot.tinted
       source: trayIconFill
       maskEnabled: true
       maskSource: trayIconImage

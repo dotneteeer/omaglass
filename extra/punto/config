@@ -29,6 +29,7 @@ exclude = keepassxc
 exclude = 1password
 exclude = bitwarden
 exclude = rider
+exclude = terraria
 
 # Abbreviation expansion on Space (matched exactly, in the layout typed).
 #replace = omw => on my way
