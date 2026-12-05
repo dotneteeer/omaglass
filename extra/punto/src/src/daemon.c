@@ -141,6 +141,17 @@ static unsigned query_mods(void)
 	return m;
 }
 
+/* Any key down on a keyboard, per the kernel. */
+static int keys_held(void)
+{
+	for (int i = 0; i < ndev; i++) {
+		uint8_t st[KEY_MAX / 8 + 1] = { 0 };
+		if (!devs[i].kbd || ioctl(devs[i].fd, EVIOCGKEY(sizeof st), st) < 0) continue;
+		for (unsigned j = 0; j < sizeof st; j++) if (st[j]) return 1;
+	}
+	return 0;
+}
+
 /* ---------------- word handling ---------------- */
 
 static int can_auto(void) { return cfg.auto_switch && enabled && !excluded && cur_lay >= 0; }
@@ -330,15 +341,14 @@ static void on_key(int code, int val)
 	if (mb) {
 		if (val) mods |= mb;
 		else mods &= ~mb;
-		if (!val && !mods && pending[0]) {
-			char c[sizeof pending];
-			memcpy(c, pending, sizeof c);
-			pending[0] = 0;
-			run_cmd(c);
-		}
-		return;
 	}
-	if (val == 0) return;
+	if (!val && pending[0] && !keys_held()) {
+		char c[sizeof pending];
+		memcpy(c, pending, sizeof c);
+		pending[0] = 0;
+		run_cmd(c);
+	}
+	if (mb || val == 0) return;
 	switch (code) {
 	case KEY_PAUSE: case KEY_SCROLLLOCK: case KEY_CAPSLOCK: case KEY_NUMLOCK:
 	case KEY_SYSRQ: case KEY_FN:
@@ -508,8 +518,10 @@ static void on_ctl(int lfd)
 	buf[n] = 0;
 	buf[strcspn(buf, "\r\n ")] = 0;
 	const char *reply;
-	/* Hotkeys fire while Shift/Alt are still held; wait until they're released. */
-	if (is_hotkey_cmd(buf) && (mods = query_mods())) {
+	/* Hotkeys fire while the bind keys (Pause, Shift, Alt) are still held: wait
+	 * until they're released. Hyprland drops the first key injected while the
+	 * bind key is down, so "lf" + Pause gave "lда". */
+	if (is_hotkey_cmd(buf) && ((mods = query_mods()) | keys_held())) {
 		snprintf(pending, sizeof pending, "%s", buf);
 		reply = "queued";
 	} else {
