@@ -12,7 +12,8 @@ mkdir -p $G3 $G4
 
 # 4.6 omarchy-theme-set-gnome/-qt force Adwaita icons (and Adwaita Sans in Qt) for every theme;
 # ours come from the theme's icons.theme (MacTahoe-<accent>-<mode>). Runs after both of them.
-icons=$(cat "$(dirname "$COLORS")/icons.theme" 2>/dev/null)
+# Only with the "Original" app icon set: Papercraft/Arcade need 4.6's Adwaita, or MacTahoe hides them.
+[[ $(omarchy-icons-current --id 2>/dev/null) == original ]] && icons=$(cat "$(dirname "$COLORS")/icons.theme" 2>/dev/null) || icons=""
 if [[ -n $icons ]]; then
   gsettings set org.gnome.desktop.interface icon-theme "$icons"
   qt=~/.config/qtengine/config.json

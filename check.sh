@@ -84,11 +84,14 @@ failed=$(systemctl --user --failed --no-legend --plain | awk '{print $1}')
 [[ -z $failed ]] && ok "no failed user units" || bad "failed user units: $failed"
 pgrep -f omarchy-popover-dismiss >/dev/null && ok "popover-dismiss running" || bad "popover-dismiss not running"
 g() { gsettings get "$1" "$2" | tr -d "'"; }
-[[ $(g org.gnome.desktop.interface icon-theme) == MacTahoe* ]] && ok "icons $(g org.gnome.desktop.interface icon-theme)" || bad "icon-theme is $(g org.gnome.desktop.interface icon-theme)"
+iconset=$(omarchy-icons-current --id 2>/dev/null)
+if [[ $iconset == original ]]; then
+  [[ $(g org.gnome.desktop.interface icon-theme) == MacTahoe* ]] && ok "icons $(g org.gnome.desktop.interface icon-theme)" || bad "icon-theme is $(g org.gnome.desktop.interface icon-theme)"
+else note "app icon set $iconset (MacTahoe only with 'original')"; fi
 [[ $(g org.gnome.desktop.interface cursor-theme) == macOS ]] && ok "cursor macOS" || bad "cursor-theme is $(g org.gnome.desktop.interface cursor-theme)"
 [[ $(g org.gnome.desktop.wm.preferences button-layout) == appmenu:close ]] && ok "GTK close button" || bad "button-layout is $(g org.gnome.desktop.wm.preferences button-layout)"
 [[ $(g org.gnome.desktop.sound theme-name) == ocean ]] && ok "sounds ocean" || bad "sound theme is $(g org.gnome.desktop.sound theme-name)"
-[[ $(omarchy-icons-current --id 2>/dev/null) == original ]] && ok "app icon set original" || bad "app icon set: $(omarchy-icons-current --id) (omarchy icons set original)"
+
 for m in image/jpeg:org.gnome.Loupe.desktop application/pdf:org.gnome.Papers.desktop text/plain:org.gnome.TextEditor.desktop; do
   [[ $(xdg-mime query default "${m%%:*}") == "${m#*:}" ]] && ok "${m%%:*} → ${m#*:}" || bad "${m%%:*} opens with $(xdg-mime query default "${m%%:*}")"
 done

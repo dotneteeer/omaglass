@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # The full scan takes seconds (longer right after boot); menus opened before it finished fell
 # back to stock icons (e.g. a 16px favicon). Print the last result at once, refresh it behind.
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/polish-icon-index"
+# Omarchy app icon set (omarchy icons set): anything but "original" comes before MacTahoe and our tiles.
+set=$(omarchy-icons-current --id 2>/dev/null || echo original)
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/polish-icon-index-$set"
 if [[ -s $cache && $1 != --scan ]]; then
   cat "$cache"
   ( "$0" --scan >"$cache.tmp" && mv "$cache.tmp" "$cache" ) >/dev/null 2>&1 &
@@ -15,6 +17,7 @@ t=$(gsettings get org.gnome.desktop.interface icon-theme | tr -d "'")
 dirs="$HOME/.local/share/icons/$t /usr/share/icons/$t $HOME/.icons $HOME/.local/share/icons"
 IFS=":"; for d in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do dirs="$dirs $d/icons"; done; unset IFS
 {
+[[ $set != original ]] && find -L "$HOME/.local/share/icons/hicolor/scalable/apps" -name "*.svg" 2>/dev/null
 # Uniform squircle tiles for third-party icons MacTahoe lacks (generated, see CHANGES-polish.md)
 find "$HOME/.local/share/icons/polish-tiles" -name "*.png" 2>/dev/null
 for ext in svg png; do
