@@ -242,6 +242,8 @@ xdg-mime default com.microsoft.VSCode.desktop application/yaml application/x-yam
   text/x-java text/x-go text/x-rust text/x-lua application/x-php application/sql application/octet-stream
 xdg-mime default org.gnome.FileRoller.desktop $(mimes_of org.gnome.FileRoller.desktop)
 xdg-mime default org.gnome.Nautilus.desktop inode/directory application/x-gnome-saved-search
+# Omaview plays every video type (also the aliases only mpv lists); music stays in cliamp.
+xdg-mime default omaview.desktop $( { mimes_of omaview.desktop; mimes_of mpv.desktop 2>/dev/null; } | tr ' ' '\n' | grep '^video/' | grep -v mpegurl | sort -u)
 # Chrome is the browser; links still go through omarchy-browser.desktop (hyprland-mimeapps.list) to focus it.
 xdg-settings set default-web-browser google-chrome.desktop 2>/dev/null || true
 xdg-mime default google-chrome.desktop text/html application/xhtml+xml x-scheme-handler/about x-scheme-handler/unknown x-scheme-handler/mailto
@@ -260,9 +262,9 @@ gsettings set $iface cursor-theme macOS
 gsettings set $iface font-hinting none
 gsettings set $iface font-antialiasing grayscale
 gsettings set org.gnome.desktop.sound theme-name ocean
-# GTK close button (4.6 hides it: ':'); Omarchy's Papercraft app icons (MacTahoe only with 'original').
+# GTK close button (4.6 hides it: ':'); 'original' app icon set = MacTahoe (Papercraft/Arcade switch to Adwaita).
 gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:close'
-omarchy icons set papercraft >/dev/null 2>&1 || true
+omarchy icons set original >/dev/null 2>&1 || true
 hyprctl setcursor macOS 24 >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------- apply

@@ -62,7 +62,7 @@ firewatch off --root        # + снять обёртку slurp (sudo); обра
   шрифт `Omarchy SF Icons`, курсор по умолчанию.
 - **Шрифты:** SF Pro / SF Mono — из бандла (`--with-fonts`) или скачиваются с apple.com в `~/.local/share/fonts/apple`.
 - **Настройки GNOME:** курсор `macOS`, хинтинг off + grayscale, звуковая тема `ocean`, кнопка закрытия в GTK
-  (`button-layout 'appmenu:close'`; 4.6 её прячет), набор иконок приложений Papercraft из 4.6 (с `omarchy icons set original` — MacTahoe); остальное
+  (`button-layout 'appmenu:close'`; 4.6 её прячет), набор иконок приложений `original` = MacTahoe (Papercraft/Arcade из 4.6 тоже работают — тогда иконки темы Adwaita); остальное
   (GTK-тема, шрифты UI, иконки MacTahoe в GTK и Qt) выставляют хуки при `omarchy theme set`. Город погоды берётся из `extra/weather.json`, если ещё не задан.
 - **Скрипты в `~/.local/bin`:** `omarchy-popover-dismiss` (закрытие панелей бара),
   `agent-bypass` (Super+Shift+Ctrl+A; а всё, что запускает панель агентов, идёт через `~/.local/lib/agent-bypass/claude` → `bypassPermissions`), `print-file` (печать из Nautilus), `firewatch` (ссылка на скрипт из репо).
@@ -81,7 +81,7 @@ firewatch off --root        # + снять обёртку slurp (sudo); обра
 - **Omarchy Calculator** (F4) — собирается из `extra/calculator` в `~/.local`.
 - **Gmail PWA** (F3) — `.desktop` (открывает `mail.google.com/mail/u/1/`, второй аккаунт) и иконка.
 - **Приложения по умолчанию:** Loupe — картинки, Papers — PDF, Text Editor — текст/markdown/логи,
-  VS Code — код (yaml, json, python, js/ts, css, toml, xml, C/C++ …) и неизвестные файлы, File Roller — архивы, Chrome — браузер (ссылки через `omarchy-browser`).
+  VS Code — код (yaml, json, python, js/ts, css, toml, xml, C/C++ …) и неизвестные файлы, File Roller — архивы, Omaview — видео, cliamp — музыка, Chrome — браузер (ссылки через `omarchy-browser`).
 - **Печать:** A4 и миллиметры в диалогах печати
   (`LC_PAPER`/`LC_MEASUREMENT=en_GB` в `~/.config/uwsm/env`, `/etc/papersize`).
 - **hyprglass** собирается из `github.com/hyprnux/hyprglass` на закреплённом теге (`extra/hyprglass.rev`, сейчас v1.2.0
