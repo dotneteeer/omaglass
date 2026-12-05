@@ -93,12 +93,9 @@
       "GitHub",
       "Google Drive",
       "Google Translate",
-      "Google Maps",
-      "chromium",
-      "omacalc",
-      "omawrite"
+      "Google Maps"
     ],
-    "visibility": "hidden"
+    "visibility": "first-app"
   },
   "idle": {
     "lock": 2000000,
