@@ -64,3 +64,9 @@ o.bind("SUPER + SHIFT + A", "Claude", { launch = "gtk-launch com.anthropic.Claud
 o.bind("F3", "Gmail", { launch = "gtk-launch Gmail" })
 hl.unbind("XF86Mail")
 o.bind("XF86Mail", "Real F3", send_plain_key("F3"))
+
+-- Nautilus is the file manager (Omarchy 4.6 hardcodes Folio in omarchy-launch-files*).
+hl.unbind("SUPER + SHIFT + F")
+hl.unbind("SUPER + ALT + SHIFT + F")
+o.bind("SUPER + SHIFT + F", "File manager", "uwsm-app -- nautilus --new-window")
+o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", 'uwsm-app -- nautilus --new-window "$(omarchy-cmd-terminal-cwd)"')

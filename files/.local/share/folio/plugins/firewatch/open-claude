@@ -1,3 +1,0 @@
-#!/bin/sh
-# Claude Code in a terminal at the chosen folder (was a Nautilus extension).
-exec xdg-terminal-exec --dir="$1" claude --dangerously-skip-permissions

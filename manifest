@@ -41,7 +41,13 @@ apps .config/mpv/mpv.conf
 apps .config/systemd/user/app-claude@autostart.service.d/wait-tray.conf
 apps .local/share/applications/Gmail.desktop
 apps .local/share/icons/hicolor/256x256/apps/gmail.png
-apps .local/share/folio/plugins/firewatch
+apps .local/share/nautilus-python/extensions/open_claude.py
+apps .local/share/nautilus-python/extensions/open_terminal.py
+apps .local/share/nautilus-python/extensions/open_vscode.py
+apps .local/share/nautilus-python/extensions/print_file.py
+apps .config/xdg-desktop-portal/hyprland-portals.conf
+apps .config/systemd/user/xdg-desktop-portal-gtk.service.d/fastpreview.conf
+apps .local/lib/portal-fastpreview/fastpreview.c
 apps .local/bin/agent-bypass
 apps .local/bin/print-file
 apps .local/lib/agent-bypass

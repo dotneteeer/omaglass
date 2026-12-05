@@ -57,6 +57,9 @@ step "Packages"
 # swayidle: closes the screensaver on any input (polish-bin/screensaver-wake)
 # Default apps (set under "Default apps"): loupe images, papers PDF + print preview (gtk settings.ini,
 # print-file), gnome-text-editor text, file-roller archives, google-chrome browser, VS Code code files.
+# Nautilus + sushi (Space preview) instead of 4.6's Folio; GTK file chooser with the fast-preview shim.
+omarchy-pkg-drop folio 2>/dev/null || true
+omarchy-pkg-add nautilus nautilus-python sushi
 omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle loupe papers gnome-text-editor file-roller inotify-tools mpv
 # Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
 omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
@@ -73,10 +76,15 @@ for d in $(cd "$SRC" && ls -d .config/omarchy/plugins/user.*) \
 done
 (cd "$SRC" && tar cf - .) | (cd ~ && tar xf - --no-same-owner)
 chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/{agent-bypass,omarchy-popover-dismiss,print-file} \
-  ~/.local/share/folio/plugins/firewatch/{open-claude,open-vscode,print}
+  ~/.local/share/nautilus-python/extensions/*.py
 # `firewatch off|on|status` on PATH; this install is the "on" state.
 ln -sfn "$HERE/firewatch" ~/.local/bin/firewatch
 mkdir -p ~/.local/state/omarchy-firewatch && echo on > ~/.local/state/omarchy-firewatch/mode
+
+# File chooser previews from the thumbnail cache, Space -> sushi (portal-gtk LD_PRELOAD drop-in).
+FP=~/.local/lib/portal-fastpreview
+gcc -shared -fPIC -O2 -o "$FP/fastpreview.so" "$FP/fastpreview.c" $(pkg-config --cflags --libs gtk+-3.0) -ldl ||
+  { warn "fast-preview shim did not build: file chooser keeps stock previews"; rm -f ~/.config/systemd/user/xdg-desktop-portal-gtk.service.d/fastpreview.conf; }
 
 # ---------------------------------------------------------------- fonts
 step "SF fonts"
@@ -233,6 +241,7 @@ xdg-mime default com.microsoft.VSCode.desktop application/yaml application/x-yam
   text/css application/toml application/xml text/xml text/x-c++src text/x-c++hdr text/x-chdr \
   text/x-java text/x-go text/x-rust text/x-lua application/x-php application/sql application/octet-stream
 xdg-mime default org.gnome.FileRoller.desktop $(mimes_of org.gnome.FileRoller.desktop)
+xdg-mime default org.gnome.Nautilus.desktop inode/directory application/x-gnome-saved-search
 # Chrome is the browser; links still go through omarchy-browser.desktop (hyprland-mimeapps.list) to focus it.
 xdg-settings set default-web-browser google-chrome.desktop 2>/dev/null || true
 xdg-mime default google-chrome.desktop text/html application/xhtml+xml x-scheme-handler/about x-scheme-handler/unknown x-scheme-handler/mailto
@@ -251,9 +260,9 @@ gsettings set $iface cursor-theme macOS
 gsettings set $iface font-hinting none
 gsettings set $iface font-antialiasing grayscale
 gsettings set org.gnome.desktop.sound theme-name ocean
-# GTK close button (4.6 hides it: ':'); app icons from MacTahoe, not 4.6's Papercraft set.
+# GTK close button (4.6 hides it: ':'); Omarchy's Papercraft app icons (MacTahoe only with 'original').
 gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:close'
-omarchy icons set original >/dev/null 2>&1 || true
+omarchy icons set papercraft >/dev/null 2>&1 || true
 hyprctl setcursor macOS 24 >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------- apply

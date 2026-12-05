@@ -62,10 +62,10 @@ firewatch off --root        # + снять обёртку slurp (sudo); обра
   шрифт `Omarchy SF Icons`, курсор по умолчанию.
 - **Шрифты:** SF Pro / SF Mono — из бандла (`--with-fonts`) или скачиваются с apple.com в `~/.local/share/fonts/apple`.
 - **Настройки GNOME:** курсор `macOS`, хинтинг off + grayscale, звуковая тема `ocean`, кнопка закрытия в GTK
-  (`button-layout 'appmenu:close'`; 4.6 её прячет), набор иконок приложений `original` (не Papercraft из 4.6); остальное
+  (`button-layout 'appmenu:close'`; 4.6 её прячет), набор иконок приложений Papercraft из 4.6 (с `omarchy icons set original` — MacTahoe); остальное
   (GTK-тема, шрифты UI, иконки MacTahoe в GTK и Qt) выставляют хуки при `omarchy theme set`. Город погоды берётся из `extra/weather.json`, если ещё не задан.
 - **Скрипты в `~/.local/bin`:** `omarchy-popover-dismiss` (закрытие панелей бара),
-  `agent-bypass` (Super+Shift+Ctrl+A; а всё, что запускает панель агентов, идёт через `~/.local/lib/agent-bypass/claude` → `bypassPermissions`), `print-file` (печать из Folio), `firewatch` (ссылка на скрипт из репо).
+  `agent-bypass` (Super+Shift+Ctrl+A; а всё, что запускает панель агентов, идёт через `~/.local/lib/agent-bypass/claude` → `bypassPermissions`), `print-file` (печать из Nautilus), `firewatch` (ссылка на скрипт из репо).
 - **Тёмный Google** (Gmail/Maps/Translate без своего авто-режима): расширение `~/.local/share/omarchy-google-dark`;
   фирменный Chrome не грузит его флагом — один раз `chrome://extensions` → Developer mode → Load unpacked.
 - **Загрузки:** юнит `download-notify.service` (inotify, `polish-bin/download-notify`) шлёт уведомление «Downloaded» с кнопкой
@@ -74,8 +74,9 @@ firewatch off --root        # + снять обёртку slurp (sudo); обра
 - **VS Code:** плавная прокрутка — в `settings.json` вручную: `editor.smoothScrolling`, `workbench.list.smoothScrolling`,
   `terminal.integrated.smoothScrolling` = true, `editor.cursorSmoothCaretAnimation` = "on", `editor.cursorBlinking` = "smooth".
 - **mpv:** окно по размеру видео (правило в `hyprland.lua` + `autofit-larger` в `~/.config/mpv/mpv.conf`).
-- **Folio** (файловый менеджер 4.6, вместо Nautilus): плагин `~/.local/share/folio/plugins/firewatch` —
-  «Open with Claude», «Open with VS Code», «Print…» в контекстном меню.
+- **Nautilus** вместо Folio из 4.6 (Folio удаляется; Super+Shift+F → Nautilus в `hypr/apps.lua`): пункты «Open in Terminal»,
+  «Open with Claude», «Open with VS Code», «Print…». Диалог открытия файлов — GTK с быстрым превью из кэша миниатюр
+  и Space → sushi (`~/.local/lib/portal-fastpreview`, собирается install.sh).
 - **Punto Switcher** (Pause / Shift+Pause / Alt+Pause / Alt+Scroll_Lock) — собирается из `extra/punto` вместе с моим конфигом и исключениями.
 - **Omarchy Calculator** (F4) — собирается из `extra/calculator` в `~/.local`.
 - **Gmail PWA** (F3) — `.desktop` (открывает `mail.google.com/mail/u/1/`, второй аккаунт) и иконка.

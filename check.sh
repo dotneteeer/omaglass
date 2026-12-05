@@ -59,7 +59,7 @@ hyprctl plugin list | grep -q hyprglass && ok "hyprglass loaded" ||
   bad "hyprglass not loaded (rebuild: make -C ~/.local/share/hyprglass/src; load: hyprctl plugin load ~/.local/share/hyprglass/src/hyprglass.so)"
 binds=$(hyprctl binds -j)
 # modmask: SHIFT 1, CTRL 4, ALT 8, SUPER 64
-for b in "64 SPACE Omarchy menu" "64 K " "65 A Claude" "0 F4 Calculator" "0 F3 Gmail" "0 Pause Punto: convert last word"; do
+for b in "65 F File manager" "64 SPACE Omarchy menu" "64 K " "65 A Claude" "0 F4 Calculator" "0 F3 Gmail" "0 Pause Punto: convert last word"; do
   read -r m k d <<<"$b"
   jq -e --argjson m "$m" --arg k "$k" --arg d "$d" 'any(.[]; .modmask == $m and .key == $k and (.description | startswith($d)))' <<<"$binds" >/dev/null &&
     ok "bind $k (mods $m) ${d:-}" || bad "bind $k (mods $m) ${d:-} missing"
@@ -92,7 +92,7 @@ else note "app icon set $iconset (MacTahoe only with 'original')"; fi
 [[ $(g org.gnome.desktop.wm.preferences button-layout) == appmenu:close ]] && ok "GTK close button" || bad "button-layout is $(g org.gnome.desktop.wm.preferences button-layout)"
 [[ $(g org.gnome.desktop.sound theme-name) == ocean ]] && ok "sounds ocean" || bad "sound theme is $(g org.gnome.desktop.sound theme-name)"
 
-for m in image/jpeg:org.gnome.Loupe.desktop application/pdf:org.gnome.Papers.desktop text/plain:org.gnome.TextEditor.desktop; do
+for m in inode/directory:org.gnome.Nautilus.desktop image/jpeg:org.gnome.Loupe.desktop application/pdf:org.gnome.Papers.desktop text/plain:org.gnome.TextEditor.desktop; do
   [[ $(xdg-mime query default "${m%%:*}") == "${m#*:}" ]] && ok "${m%%:*} → ${m#*:}" || bad "${m%%:*} opens with $(xdg-mime query default "${m%%:*}")"
 done
 

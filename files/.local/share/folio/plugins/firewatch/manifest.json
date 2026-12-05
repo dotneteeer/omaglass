@@ -1,9 +1,0 @@
-{
-  "folio": 1,
-  "actions": [
-    { "id": "claude", "label": "Open with Claude", "types": ["inode/directory"], "single": true,
-      "detach": true, "command": ["./open-claude"] },
-    { "id": "vscode", "label": "Open with VS Code", "detach": true, "command": ["./open-vscode"] },
-    { "id": "print", "label": "Print…", "files": true, "detach": true, "command": ["./print"] }
-  ]
-}
