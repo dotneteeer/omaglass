@@ -1,0 +1,51 @@
+# Paths (relative to $HOME, bash globs) that make up this setup, one per line, with a class:
+#   look  the firewatch look and behaviour: `firewatch off` puts Omarchy's stock file in its place
+#         (when $OMARCHY_PATH/config has one) or removes it; `firewatch on` brings it back
+#   apps  app fixes and personal tools: kept in both modes
+#   keep  machine/personal settings that are not part of the look: kept in both modes
+# collect.sh snapshots every line into files/; install.sh copies files/ back.
+
+look .config/hypr/hyprland.lua
+look .config/hypr/autostart.lua
+look .config/hypr/bindings.lua
+look .config/hypr/looknfeel.lua
+look .config/hypr/liquidglass.lua
+look .config/omarchy/shell.json
+look .config/omarchy/plugins
+look .config/omarchy/hooks/theme-set.d/claude-desktop.sh
+look .config/omarchy/hooks/theme-set.d/glass-tokens.sh
+look .config/omarchy/hooks/theme-set.d/gtk-tokens.sh
+look .config/omarchy/hooks/theme-set.d/light-density.sh
+look .config/omarchy/hooks/theme-set.d/tahoe-look.sh
+look .config/omarchy/polish-bin
+look .config/omarchy/sf-icons
+look .config/omarchy/themes/firewatch
+look .config/omarchy/themes/firewatch-night
+look .config/fontconfig/conf.d
+look .config/gtk-4.0/gtk.css
+look .config/qtengine/config.json
+look .config/systemd/user/auto-appearance.service
+look .config/systemd/user/auto-appearance.timer
+look .config/systemd/user/download-notify.service
+look .local/bin/omarchy-popover-dismiss
+look .icons/default/index.theme
+look .local/share/fonts/omarchy-sf-icons.ttf
+look .local/share/icons/claude-clean.png
+look .local/share/icons/polish-tiles
+look .local/share/icons/MacTahoe-*
+
+apps .config/hypr/apps.lua
+apps .config/gtk-3.0/settings.ini
+apps .config/gtk-4.0/settings.ini
+apps .config/mpv/mpv.conf
+apps .config/systemd/user/app-claude@autostart.service.d/wait-tray.conf
+apps .local/share/applications/Gmail.desktop
+apps .local/share/icons/hicolor/256x256/apps/gmail.png
+apps .local/share/folio/plugins/firewatch
+apps .local/bin/agent-bypass
+apps .local/bin/print-file
+apps .local/share/omarchy-google-dark
+
+keep .config/hypr/input.lua
+keep .config/hypr/monitors.lua
+keep .config/systemd/user/session.slice.d/50-ui-priority.conf

@@ -1067,7 +1067,7 @@ Item {
       if (root.mode === "keybindings") {
         var kbEntry = root.keybindingsEntries[Number(picked.itemId.substring(6))]
         applySerial = requestSerial
-        opened = false
+        isOpen = false  // user: our clone keeps the open state in isOpen
         filterText = ""
         if (kbEntry && kbEntry.dispatcher)
           Util.execArgv(["omarchy-menu-keybindings", "--dispatch", kbEntry.dispatcher, kbEntry.arg])
@@ -1277,7 +1277,7 @@ Item {
     panel.cardTop = -1
     panel.maxRowsHeight = -1
     root.disarmPointer()
-    opened = true
+    isOpen = true
     rebuildDisplay()
     keybindingsPreloadTimer.stop()
     root.refreshKeybindings()

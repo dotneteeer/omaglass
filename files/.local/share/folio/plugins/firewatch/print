@@ -1,0 +1,3 @@
+#!/bin/sh
+# Print dialog for the selected files (~/.local/bin/print-file).
+exec print-file "$@"

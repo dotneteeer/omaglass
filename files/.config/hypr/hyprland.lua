@@ -113,7 +113,7 @@ do
     -- (12% over 15px on a light window). 28px stays inside the gap and still tells the
     -- focused window from the rest.
     hl.config({ decoration = { shadow = { range = 28, offset = { 0, 10 } } } })
-    o.window("org\\.gnome\\.Nautilus", { opacity = "0.92 0.92" })
+    o.window("(org\\.gnome\\.Nautilus|folio)", { opacity = "0.92 0.92" })
   end
 end
 

@@ -7,36 +7,8 @@ OUT=$HERE/files EXTRA=$HERE/extra
 rm -rf "$OUT" "$EXTRA" && mkdir "$OUT" "$EXTRA"
 cd ~  # globs below resolve in $HOME
 
-paths=(
-  .config/hypr/{hyprland,autostart,input,monitors,bindings,looknfeel,liquidglass}.lua
-  .config/omarchy/shell.json
-  .config/omarchy/plugins
-  .config/omarchy/hooks/theme-set.d/{claude-desktop,glass-tokens,gtk-tokens,light-density,tahoe-look}.sh
-  .config/omarchy/polish-bin
-  .config/omarchy/sf-icons
-  .config/omarchy/themes/firewatch
-  .config/omarchy/themes/firewatch-night
-  .config/fontconfig/conf.d
-  .config/gtk-4.0/gtk.css
-  .config/gtk-{3,4}.0/settings.ini
-  .config/imv/config
-  .config/systemd/user/session.slice.d/50-ui-priority.conf
-  .config/systemd/user/auto-appearance.service
-  .config/systemd/user/auto-appearance.timer
-  .config/systemd/user/download-notify.service
-  .config/mpv/mpv.conf
-  .config/systemd/user/app-claude@autostart.service.d/wait-tray.conf
-  .local/share/applications/Gmail.desktop
-  .local/share/icons/hicolor/256x256/apps/gmail.png
-  .local/share/nautilus-python/extensions/{open_terminal,open_claude,open_vscode,print_file}.py
-  .local/bin/{agent-bypass,omarchy-popover-dismiss,print-file}
-  .icons/default/index.theme
-  .local/share/fonts/omarchy-sf-icons.ttf
-  .local/share/icons/claude-clean.png
-  .local/share/icons/polish-tiles
-  .local/share/icons/MacTahoe-*
-  .local/share/omarchy-google-dark
-)
+# Every path in ./manifest (look, apps and keep alike); globs expand here in $HOME.
+mapfile -t paths < <(sed -nE 's/^(look|apps|keep)[[:space:]]+//p' "$HERE/manifest" | while read -r p; do compgen -G "$p" || true; done)
 [[ ${1:-} == --with-fonts ]] && paths+=(.local/share/fonts/apple)
 
 # Aether's marker would let Aether regenerate (overwrite) the hand-tuned colors.
@@ -45,7 +17,9 @@ cp /usr/local/bin/slurp "$EXTRA/slurp"
 # Weather widget location; auto-appearance needs it for sunrise/sunset.
 cp ~/.local/state/omarchy/settings/weather.json "$EXTRA/weather.json" 2>/dev/null || true
 git -C ~/.local/share/hyprglass/src rev-parse HEAD > "$EXTRA/hyprglass.rev"
-# Local fixes on top of it (stale layer glass after a window closes, contour throttle on open).
+# What this snapshot was made on: install.sh, check.sh and firewatch status compare against it.
+{ echo "omarchy $(omarchy version)"; echo "hyprland $(hyprctl version -j | jq -r .tag)"; } > "$EXTRA/versions"
+# Local fix on top of it: contour throttle on open (stale glass is fixed upstream since v1.2.0).
 git -C ~/.local/share/hyprglass/src diff > "$EXTRA/hyprglass.patch"
 # Rider window fixes (XWayland toolkit + OpenGL); hypr rules for its popups are in hyprland.lua.
 grep -hE '^-D(awt\.toolkit\.name|sun\.java2d\.opengl)=' ~/.config/JetBrains/Rider*/rider64.vmoptions 2>/dev/null | sort -u > "$EXTRA/rider.vmoptions" || true

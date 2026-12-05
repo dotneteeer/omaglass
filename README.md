@@ -20,6 +20,27 @@
 Скрипт идемпотентен. Всё, что перезаписывает, сначала кладёт в `~/.local/state/omarchy-firewatch/backup-*.tgz`.
 После установки — один раз перелогиниться (курсор, шрифты, env, группа `input` для Punto).
 
+## Сток ↔ firewatch
+
+```bash
+firewatch off               # стоковый Omarchy (тема по умолчанию; или: firewatch off tokyo-night)
+firewatch on                # вернуть ровно то, что было перед off
+firewatch status
+firewatch off --root        # + снять обёртку slurp (sudo); обратно: firewatch on --root
+```
+
+`off` сохраняет все пути класса `look` из `manifest` (+ dconf GNOME, тему, набор иконок) в
+`~/.local/state/omarchy-firewatch/stash-*.tgz` и кладёт на их место стоковые файлы из `$OMARCHY_PATH/config`
+(или удаляет): клоны шелла, хуки тем, hyprglass, шрифты/иконки/курсор, auto-appearance, download-notify.
+Остаются приложения и личное (`apps`/`keep`): Punto, F3 Gmail, F4 калькулятор, Claude, печать, приложения по умолчанию,
+`monitors.lua`, `input.lua`, защита памяти UI. Их сочетания клавиш живут в `~/.config/hypr/apps.lua`, который
+подключается и к стоковому `bindings.lua`.
+
+## После обновления Omarchy
+
+Ранбук — `UPDATE.md`: предполётная проверка до обновления (`./check.sh --against <пакеты>`), после — `./check.sh`,
+`./clones.sh merge` для клонов шелла, визуальная проверка по эталону `ref/<версия>/`.
+
 ## Обновить снимок после изменений
 
 ```bash
@@ -27,7 +48,8 @@
 ./collect.sh --with-fonts  # + шрифты Apple (~310 МБ); без них install.sh скачает их с apple.com
 ```
 
-Новый постоянный файл вида/поведения — добавить его путь в `paths` в `collect.sh`.
+Новый постоянный файл — добавить путь в `manifest` с классом: `look` (вид/поведение, `firewatch off` его снимает),
+`apps` (приложения, остаются всегда) или `keep` (железо и личное).
 
 ## Что ставится
 
@@ -35,14 +57,15 @@
   для сборки калькулятора `base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc`;
   для Punto `wl-clipboard`; AUR: `mactahoe-icon-theme-git apple_cursor google-chrome visual-studio-code-bin`.
 - **Конфиги** (`files/` = зеркало `$HOME`): `~/.config/hypr/*.lua`, `~/.config/omarchy/{shell.json,plugins/user.*,hooks,polish-bin,sf-icons,themes/firewatch*}`,
-  `fontconfig/conf.d`, `gtk-3.0`/`gtk-4.0` (`settings.ini`, `gtk.css`), `imv/config`, user-юниты
+  `fontconfig/conf.d`, `gtk-3.0`/`gtk-4.0` (`settings.ini`, `gtk.css`), `qtengine/config.json`, user-юниты
   (приоритет UI, auto-appearance — пара тем по восходу/закату по городу погоды), иконки/плитки,
   шрифт `Omarchy SF Icons`, курсор по умолчанию.
 - **Шрифты:** SF Pro / SF Mono — из бандла (`--with-fonts`) или скачиваются с apple.com в `~/.local/share/fonts/apple`.
-- **Настройки GNOME:** курсор `macOS`, хинтинг off + grayscale, звуковая тема `ocean`; остальное (GTK-тема, шрифты UI,
-  иконки) выставляют хуки при `omarchy theme set`. Город погоды берётся из `extra/weather.json`, если ещё не задан.
+- **Настройки GNOME:** курсор `macOS`, хинтинг off + grayscale, звуковая тема `ocean`, кнопка закрытия в GTK
+  (`button-layout 'appmenu:close'`; 4.6 её прячет), набор иконок приложений `original` (не Papercraft из 4.6); остальное
+  (GTK-тема, шрифты UI, иконки MacTahoe в GTK и Qt) выставляют хуки при `omarchy theme set`. Город погоды берётся из `extra/weather.json`, если ещё не задан.
 - **Скрипты в `~/.local/bin`:** `omarchy-popover-dismiss` (закрытие панелей бара),
-  `agent-bypass` (Super+Shift+Ctrl+A), `print-file` (печать из Nautilus/imv).
+  `agent-bypass` (Super+Shift+Ctrl+A), `print-file` (печать из Folio), `firewatch` (ссылка на скрипт из репо).
 - **Тёмный Google** (Gmail/Maps/Translate без своего авто-режима): расширение `~/.local/share/omarchy-google-dark`;
   фирменный Chrome не грузит его флагом — один раз `chrome://extensions` → Developer mode → Load unpacked.
 - **Загрузки:** юнит `download-notify.service` (inotify, `polish-bin/download-notify`) шлёт уведомление «Downloaded» с кнопкой
@@ -51,7 +74,8 @@
 - **VS Code:** плавная прокрутка — в `settings.json` вручную: `editor.smoothScrolling`, `workbench.list.smoothScrolling`,
   `terminal.integrated.smoothScrolling` = true, `editor.cursorSmoothCaretAnimation` = "on", `editor.cursorBlinking` = "smooth".
 - **mpv:** окно по размеру видео (правило в `hyprland.lua` + `autofit-larger` в `~/.config/mpv/mpv.conf`).
-- **Nautilus:** пункты «Open in Terminal», «Open with Claude», «Open with VS Code», «Print…».
+- **Folio** (файловый менеджер 4.6, вместо Nautilus): плагин `~/.local/share/folio/plugins/firewatch` —
+  «Open with Claude», «Open with VS Code», «Print…» в контекстном меню.
 - **Punto Switcher** (Pause / Shift+Pause / Alt+Pause / Alt+Scroll_Lock) — собирается из `extra/punto` вместе с моим конфигом и исключениями.
 - **Omarchy Calculator** (F4) — собирается из `extra/calculator` в `~/.local`.
 - **Gmail PWA** (F3) — `.desktop` (открывает `mail.google.com/mail/u/1/`, второй аккаунт) и иконка.
@@ -59,8 +83,8 @@
   VS Code — код (yaml, json, python, js/ts, css, toml, xml, C/C++ …) и неизвестные файлы, File Roller — архивы, Chrome — браузер (ссылки через `omarchy-browser`).
 - **Печать:** A4 и миллиметры в диалогах печати
   (`LC_PAPER`/`LC_MEASUREMENT=en_GB` в `~/.config/uwsm/env`, `/etc/papersize`).
-- **hyprglass** собирается из `github.com/hyprnux/hyprglass` на закреплённом коммите (`extra/hyprglass.rev`, Hyprland 0.56)
-  с моими фиксами из `extra/hyprglass.patch` (стекло не залипает после закрытия окна, контур при открытии меню).
+- **hyprglass** собирается из `github.com/hyprnux/hyprglass` на закреплённом теге (`extra/hyprglass.rev`, сейчас v1.2.0
+  под Hyprland из `extra/versions`) с моим фиксом из `extra/hyprglass.patch` (контур при открытии меню).
   После обновления Hyprland: `make -C ~/.local/share/hyprglass/src`.
 - **Приложения:** Rider (правила попапов + `-Dawt.toolkit.name=XToolkit -Dsun.java2d.opengl=true` во всех `~/.config/JetBrains/Rider*/rider64.vmoptions`;
   если Rider ещё не запускался — в `Rider2026.2`), Claude Desktop (цвета темы, если установлен).
@@ -74,5 +98,7 @@
 
 Сами приложения (Rider, Chrome, Claude Desktop, Seafile) и их данные — правила и хуки для них просто
 не срабатывают, пока приложений нет. `monitors.lua` рассчитан на мой монитор (HDMI-A-1, 1920×1080@165).
-Сделано на Omarchy 4.5.0 (переход с 4.0.6 — см. UPGRADE-4.5.md). Из клонов оболочки активны только `user.menu`
-(Spotlight-поиск файлов) и `user.osd`; остальное — стандартные плагины 4.5. На другой версии скрипт предупредит.
+Сделано на Omarchy и Hyprland из `extra/versions` (сейчас 4.6.0 / 0.57.2; переходы — UPGRADE-4.5.md, UPGRADE-4.6.md).
+Клоны шелла `user.*` (бар, меню, док, трей, уведомления, OSD, agents, clipboard, workspaces, active-window, раскладка,
+погода) смержены на стоковые плагины этой версии; `bases/` — сток, на который они смержены (для `clones.sh merge`).
+На другой версии install.sh предупредит.

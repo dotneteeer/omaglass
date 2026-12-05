@@ -10,6 +10,7 @@
 #   --no-glass  don't build the hyprglass plugin (shell keeps plain blur)
 #   --no-punto  skip Punto Switcher (its install needs sudo once: uinput rule + input group)
 # Safe to re-run. Everything it overwrites is saved to ~/.local/state/omarchy-firewatch/backup-*.tgz first.
+# Afterwards `firewatch off` / `firewatch on` switch between stock Omarchy and this setup (see README).
 set -euo pipefail
 
 HERE=$(dirname "$(readlink -f "$0")")
@@ -36,7 +37,8 @@ warn() { printf '\033[1;33m!! %s\033[0m\n' "$*" >&2; }
 command -v omarchy >/dev/null || { echo "Omarchy not found." >&2; exit 1; }
 ver=$(omarchy version 2>/dev/null || echo 0)
 [[ ${ver%%.*} -ge 4 ]] || { echo "Needs Omarchy 4.x (Lua Hyprland config); found $ver." >&2; exit 1; }
-[[ ${ver%%-*} == 4.5.0 ]] || warn "Made on Omarchy 4.5.0, this is $ver: the user.menu / user.osd clones may need a refresh."
+made=$(sed -n 's/^omarchy //p' "$EXTRA/versions" 2>/dev/null)
+[[ ${ver%%-*} == "${made%%-*}" ]] || warn "Made on Omarchy $made, this is $ver: shell clones may need ./clones.sh merge (see UPDATE.md)."
 [[ -d $SRC/.config/omarchy/themes/$THEME ]] || { echo "Unknown theme: $THEME" >&2; exit 1; }
 
 # ---------------------------------------------------------------- backup
@@ -70,7 +72,11 @@ for d in $(cd "$SRC" && ls -d .config/omarchy/plugins/user.*) \
   rm -rf "${HOME:?}/$d"
 done
 (cd "$SRC" && tar cf - .) | (cd ~ && tar xf - --no-same-owner)
-chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/{agent-bypass,omarchy-popover-dismiss,print-file}
+chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/{agent-bypass,omarchy-popover-dismiss,print-file} \
+  ~/.local/share/folio/plugins/firewatch/{open-claude,open-vscode,print}
+# `firewatch off|on|status` on PATH; this install is the "on" state.
+ln -sfn "$HERE/firewatch" ~/.local/bin/firewatch
+mkdir -p ~/.local/state/omarchy-firewatch && echo on > ~/.local/state/omarchy-firewatch/mode
 
 # ---------------------------------------------------------------- fonts
 step "SF fonts"
@@ -103,10 +109,12 @@ if ((GLASS)); then
   rev=$(cat "$EXTRA/hyprglass.rev" 2>/dev/null || echo main)
   [[ -d $HG/.git ]] || git clone https://github.com/hyprnux/hyprglass "$HG"
   git -C "$HG" fetch -q origin
-  # The pinned commit builds against Hyprland 0.56; for another Hyprland try the latest.
-  # -f drops a previous run's patch so it re-applies cleanly.
-  if hyprctl version 2>/dev/null | grep -q 'Hyprland 0\.56\.'; then git -C "$HG" checkout -q -f "$rev"
-  else git -C "$HG" checkout -q -f origin/main; fi
+  # The pinned commit builds against the Hyprland in extra/versions; for another Hyprland try the
+  # newest release tag. -f drops a previous run's patch so it re-applies cleanly.
+  git -C "$HG" fetch -q --tags origin
+  if [[ $(hyprctl version -j 2>/dev/null | jq -r .tag) == "$(sed -n 's/^hyprland //p' "$EXTRA/versions")" ]]; then
+    git -C "$HG" checkout -q -f "$rev"
+  else git -C "$HG" checkout -q -f "$(git -C "$HG" describe --tags --abbrev=0 origin/main)"; fi
   if [[ -s $EXTRA/hyprglass.patch ]] && ! git -C "$HG" apply "$EXTRA/hyprglass.patch"; then
     warn "hyprglass fixes (extra/hyprglass.patch) don't apply to this revision: building without them"
   fi
@@ -243,6 +251,9 @@ gsettings set $iface cursor-theme macOS
 gsettings set $iface font-hinting none
 gsettings set $iface font-antialiasing grayscale
 gsettings set org.gnome.desktop.sound theme-name ocean
+# GTK close button (4.6 hides it: ':'); app icons from MacTahoe, not 4.6's Papercraft set.
+gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:close'
+omarchy icons set original >/dev/null 2>&1 || true
 hyprctl setcursor macOS 24 >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------- apply

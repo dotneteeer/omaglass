@@ -1,13 +1,27 @@
 #!/bin/bash
 # GTK3/GTK4/Qt apps follow the current theme's colors.toml (adw-gtk3 + libadwaita named colors).
 # Writes ~/.config/gtk-4.0/omarchy-tokens.css and a GTK3 theme ~/.local/share/themes/omarchy-<theme>;
-# tahoe themes keep MacTahoe. Qt follows via QT_QPA_PLATFORMTHEME=gtk3. Safe to run by hand: bash gtk-tokens.sh <theme>
+# tahoe themes keep MacTahoe. Qt (qtengine since 4.6) gets the theme's icons.theme and SF Pro here.
+# Safe to run by hand: bash gtk-tokens.sh <theme>
 # GTK3 reads ~/.config/gtk-3.0/gtk.css only at process start (running Electron apps kept the old
 # colors in native dialogs), but reloads its theme when gtk-theme changes — so the colors live
 # in a per-theme GTK3 theme and that file stays empty.
 COLORS=${COLORS:-~/.local/state/omarchy/current/theme/colors.toml}
 G3=~/.config/gtk-3.0 G4=~/.config/gtk-4.0
 mkdir -p $G3 $G4
+
+# 4.6 omarchy-theme-set-gnome/-qt force Adwaita icons (and Adwaita Sans in Qt) for every theme;
+# ours come from the theme's icons.theme (MacTahoe-<accent>-<mode>). Runs after both of them.
+icons=$(cat "$(dirname "$COLORS")/icons.theme" 2>/dev/null)
+if [[ -n $icons ]]; then
+  gsettings set org.gnome.desktop.interface icon-theme "$icons"
+  qt=~/.config/qtengine/config.json
+  font=$(gsettings get org.gnome.desktop.interface font-name | tr -d "'")
+  if [[ -f $qt ]] && jq --arg i "$icons" --arg f "${font% *}" --argjson s "${font##* }" \
+      '.theme.iconTheme = $i | .theme.font.family = $f | .theme.font.size = $s' "$qt" > "$qt.tmp"; then
+    cmp -s "$qt.tmp" "$qt" && rm "$qt.tmp" || mv "$qt.tmp" "$qt"
+  fi
+fi
 
 if [[ $1 == tahoe* ]] || [[ ! -f $COLORS ]]; then
   : > $G4/omarchy-tokens.css; : > $G3/gtk.css
