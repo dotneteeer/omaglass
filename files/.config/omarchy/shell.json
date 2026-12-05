@@ -45,6 +45,9 @@
           "id": "omarchy.network"
         },
         {
+          "id": "omarchy.mv7plus"
+        },
+        {
           "id": "omarchy.audio"
         },
         {
@@ -94,7 +97,8 @@
       "chromium",
       "omacalc",
       "omawrite"
-    ]
+    ],
+    "visibility": "hidden"
   },
   "idle": {
     "lock": 2000000,
