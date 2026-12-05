@@ -123,3 +123,17 @@ end
 if hl.plugin.hyprbars then
   hl.config({ plugin = { hyprbars = { button_rounding = -1, bar_text_font = "SF Pro Text" } } })
 end
+
+-- No titlebar over windows that draw their own frame. Omarchy only exempts Chromium.
+-- Wayland: "csd" = bar only for apps that ask for server-side decorations (foot, Qt);
+-- GTK/libadwaita (Calculator, Papers, file pickers, Nautilus) and Electron draw their own.
+hl.window_rule({ match = { xwayland = false }, ["hyprbars:no_bar"] = "csd" })
+-- XWayland: the plugin ignores X11's "no decorations" hint (Rider splash, frameless
+-- popups). x11-undecorated.sh reads _MOTIF_WM_HINTS on open and tags such windows.
+-- JetBrains "winNN" popups are always frameless and frequent: matched statically.
+hl.window_rule({ match = { tag = "x11-undecorated" }, ["hyprbars:no_bar"] = true })
+hl.window_rule({ match = { class = "^jetbrains-.*$", title = "^win\\d+$" }, ["hyprbars:no_bar"] = true })
+hl.on("window.open", function(w)
+  if not w.xwayland or (w.title or ""):match("^win%d+$") then return end
+  hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/x11-undecorated.sh " .. w.pid)
+end)

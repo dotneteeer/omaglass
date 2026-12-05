@@ -10,6 +10,7 @@ look .config/hypr/autostart.lua
 look .config/hypr/bindings.lua
 look .config/hypr/looknfeel.lua
 look .config/hypr/liquidglass.lua
+look .config/hypr/x11-undecorated.sh
 look .config/omarchy/shell.json
 look .config/omarchy/plugins
 look .config/omarchy/hooks/theme-set.d/claude-desktop.sh
