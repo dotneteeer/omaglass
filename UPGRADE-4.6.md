@@ -16,6 +16,7 @@ Hyprland 0.56 → 0.57.2, 208 новых миграций.
 | кнопка закрытия GTK | нет крестика в GTK-окнах | миграция 1795967957: `button-layout ':'` | вернули `'appmenu:close'` |
 | Nautilus | пропали «Open with Claude / VS Code / Print» | Nautilus, nautilus-python, sushi удалены (миграция 1794330979), теперь Folio | плагин Folio `~/.local/share/folio/plugins/firewatch` |
 | imv | `imv/config` не нужен | imv удалён, картинки и видео — Omaview | убран из снимка; картинки по-прежнему Loupe |
+| тосты | тост не выезжал справа (`ReferenceError: cardWidth`) | 4.6 заменил `cardWidth` на динамическую ширину; merge чистый, ошибка только в работе | `card.targetWidth`; поймал `check.sh` после `ref.sh` |
 | прозрачность Folio | Folio непрозрачный в светлой теме | правило было на `org.gnome.Nautilus` | правило `(org\.gnome\.Nautilus|folio)` |
 
 Не наше: предупреждение `claude-light.svg` в agents — в стоке 4.6 этого файла тоже нет.

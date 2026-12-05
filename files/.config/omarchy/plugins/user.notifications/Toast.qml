@@ -274,7 +274,7 @@ Item {
   // Arrival: in from the right edge, the same way a swiped card leaves.
   Component.onCompleted: {
     if (scene && scene.arriving === String(row.key) && !scene.jumping && Style.duration(300) > 0) {
-      exitX = Math.max(card.width, cardWidth) + Style.space(48)
+      exitX = Math.max(card.width, card.targetWidth) + Style.space(48)  // user: 4.6 renamed cardWidth
       enterSlide.start()
     }
   }
