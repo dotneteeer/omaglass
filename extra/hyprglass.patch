@@ -1,5 +1,5 @@
 diff --git i/src/Contour.cpp w/src/Contour.cpp
-index 2a8220e..0fe0afa 100644
+index 39431f3..2c7e021 100644
 --- i/src/Contour.cpp
 +++ w/src/Contour.cpp
 @@ -107,7 +107,10 @@ CField::EInvalidation CField::invalidate(std::chrono::steady_clock::time_point n
@@ -15,10 +15,10 @@ index 2a8220e..0fe0afa 100644
          return EInvalidation::Deferred;
      }
 diff --git i/src/Contour.hpp w/src/Contour.hpp
-index 08e6d9e..996b3d7 100644
+index 449fdd2..dd91423 100644
 --- i/src/Contour.hpp
 +++ w/src/Contour.hpp
-@@ -49,7 +49,9 @@ inline constexpr int   SMOOTH_MAX_RADIUS      = 12; // texels each side; the sha
+@@ -53,7 +53,9 @@ inline constexpr int   SMOOTH_MAX_RADIUS      = 12; // texels each side; the sha
  
  // A client that commits every frame still rebuilds at most this often: the last change
  // of a burst is rebuilt once the interval has passed.
@@ -29,60 +29,3 @@ index 08e6d9e..996b3d7 100644
  
  // While the layer fades in, its alpha is too coarse for a clean outline: that field is
  // provisional, and rebuilt once the layer is at least this opaque.
-diff --git i/src/main.cpp w/src/main.cpp
-index 0d963f3..cdd1ec6 100644
---- i/src/main.cpp
-+++ w/src/main.cpp
-@@ -10,6 +10,7 @@
- #include "GlassSubsurfacePassElement.hpp"
- #include "GlassSubsurfaceState.hpp"
- #include "Globals.hpp"
-+#include "Hash.hpp"
- #include "ItemHints.hpp"
- #include "LoadGuard.hpp"
- #include "PluginConfig.hpp"
-@@ -19,6 +20,7 @@
- #include <hyprland/src/Compositor.hpp>
- #include <hyprland/src/desktop/Workspace.hpp>
- #include <hyprland/src/desktop/view/LayerSurface.hpp>
-+#include <hyprland/src/desktop/state/FadingOutState.hpp>
- #include <hyprland/src/state/WorkspaceState.hpp>
- #include <hyprland/src/desktop/view/WLSurface.hpp>
- #include <hyprland/src/helpers/time/Time.hpp>
-@@ -887,6 +889,26 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
-             if (!monitor)
-                 return;
-             auto& fingerprint = g_pGlobalState->renderFingerprints[monitor->m_id];
-+            // Plain (non-glass) windows fold nothing in their own draw, so a window
-+            // closing, finishing its fade or moving behind layer glass left the layer's
-+            // cached sample stale. Fold every rendered window's end state here; alpha only
-+            // as visible/not, so a fade resamples at its end, not every step.
-+            for (const auto& window : Desktop::viewState()->windows()) {
-+                if (!window || !window->m_isMapped || window->isHidden() || !g_pHyprRenderer->shouldRenderWindow(window, monitor))
-+                    continue;
-+                Hash::hashCombine(fingerprint.runningHash, window.get(), window->positionAnimation()->value(),
-+                                   window->sizeAnimation()->value(), window->visibleByAlpha());
-+            }
-+            // A closed window leaves the list above at once but keeps drawing as a
-+            // fadeout snapshot; folding the fadeout too makes its end (removal) a change.
-+            for (const auto& fadeout : Desktop::fadingOutState()->fadeouts()) {
-+                if (!fadeout || fadeout->monitor().lock() != monitor)
-+                    continue;
-+                const auto plane = fadeout->plane();
-+                if (plane < Desktop::FADEOUT_PLANE_WINDOW_TILED || plane > Desktop::FADEOUT_PLANE_WINDOW_OVER_FULLSCREEN)
-+                    continue;
-+                Hash::hashCombine(fingerprint.runningHash, fadeout.get(), fadeout->done());
-+            }
-             if (fingerprint.runningHash == fingerprint.lastHash)
-                 return;
-             g_pGlobalState->bumpSceneGeneration(monitor);
-@@ -987,7 +1009,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
-     commitPendingPresets();
-     parseLayerNamespaceFilters();
-     commitPendingLayers();
--    validateConfig();
-+    // validateConfig() runs on the reload that follows: Lua presets are not declared yet here,
-+    // so a custom default_preset would be reported as unknown on every load.
-     refreshSurfaceObserver();
-     notifySubsurfaceHookFailure();
- 

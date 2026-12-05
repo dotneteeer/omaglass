@@ -66,6 +66,7 @@ BarWidget {
   }
   Component.onCompleted: checkTitlebar()
   readonly property int maxLabelWidth: Number(setting("maxWidth", 280))
+  readonly property bool tooltipHovered: visible && opacity > 0 && mouseArea.containsMouse
 
   // The width comes from nothing the bar's layout feeds back into (binding loop on
   // implicitWidth): not `visible`, which also follows the parent, and not the label's own
@@ -103,6 +104,7 @@ BarWidget {
   }
 
   MouseArea {
+    id: mouseArea
     anchors.fill: parent
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
