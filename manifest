@@ -37,7 +37,6 @@ look .local/share/icons/MacTahoe-*
 apps .config/hypr/apps.lua
 apps .config/gtk-3.0/settings.ini
 apps .config/gtk-4.0/settings.ini
-apps .config/mpv/mpv.conf
 apps .config/systemd/user/app-claude@autostart.service.d/wait-tray.conf
 apps .local/share/applications/Gmail.desktop
 apps .local/share/icons/hicolor/256x256/apps/gmail.png

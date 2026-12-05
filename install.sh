@@ -60,7 +60,7 @@ step "Packages"
 # Nautilus + sushi (Space preview) instead of 4.6's Folio; GTK file chooser with the fast-preview shim.
 omarchy-pkg-drop folio 2>/dev/null || true
 omarchy-pkg-add nautilus nautilus-python sushi
-omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle loupe papers gnome-text-editor file-roller inotify-tools mpv
+omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle loupe papers gnome-text-editor file-roller inotify-tools
 # Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
 omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
 # MacTahoe icons (themes' icons.theme), macOS cursor

@@ -87,17 +87,22 @@
   ],
   "dock": {
     "pinned": [
-      "org.gnome.Nautilus",
-      "google-chrome",
-      "Gmail",
-      "Telegram",
-      "YouTube",
-      "Google Translate",
-      "GitHub",
       "com.anthropic.Claude",
+      "google-chrome",
       "foot",
+      "org.gnome.Nautilus",
+      "Telegram",
+      "Gmail",
+      "Google Translate",
+      "YouTube",
+      "GitHub",
+      "Notion",
+      "Discord",
+      "Google Drive",
+      "jetbrains-rider-77997944-3623-4528-b3dd-777bdf4e1716",
       "РИКЗ",
-      "Time4VPS Status"
+      "Time4VPS Status",
+      "Google Maps"
     ],
     "visibility": "first-app"
   },

@@ -117,10 +117,6 @@ do
   end
 end
 
--- mpv: floating and centred, but at the video's own size (capped by autofit-larger in
--- ~/.config/mpv/mpv.conf). The stock 875x600 float left black bars around every video.
-o.window("^mpv$", { tag = "-floating-window", float = true, center = true })
-
 -- Floating-workspace titlebars (omarchy-hyprland-titlebars): round hover behind the
 -- buttons instead of Omarchy's square (button_rounding = -1 → circle), title in system font (SF Pro Text). Set after
 -- workspace-layouts; the plugin reloads the config when it loads, so this runs again.

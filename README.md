@@ -73,7 +73,6 @@ firewatch off --root        # + снять обёртку slurp (sudo); обра
   в окнах веб-приложений эта плашка открывается за краем окна.
 - **VS Code:** плавная прокрутка — в `settings.json` вручную: `editor.smoothScrolling`, `workbench.list.smoothScrolling`,
   `terminal.integrated.smoothScrolling` = true, `editor.cursorSmoothCaretAnimation` = "on", `editor.cursorBlinking` = "smooth".
-- **mpv:** окно по размеру видео (правило в `hyprland.lua` + `autofit-larger` в `~/.config/mpv/mpv.conf`).
 - **Nautilus** вместо Folio из 4.6 (Folio удаляется; Super+Shift+F → Nautilus в `hypr/apps.lua`): пункты «Open in Terminal»,
   «Open with Claude», «Open with VS Code», «Print…». Диалог открытия файлов — GTK с быстрым превью из кэша миниатюр
   и Space → sushi (`~/.local/lib/portal-fastpreview`, собирается install.sh).
