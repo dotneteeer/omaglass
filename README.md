@@ -65,7 +65,7 @@ firewatch off --root        # + снять обёртку slurp (sudo); обра
   (`button-layout 'appmenu:close'`; 4.6 её прячет), набор иконок приложений `original` (не Papercraft из 4.6); остальное
   (GTK-тема, шрифты UI, иконки MacTahoe в GTK и Qt) выставляют хуки при `omarchy theme set`. Город погоды берётся из `extra/weather.json`, если ещё не задан.
 - **Скрипты в `~/.local/bin`:** `omarchy-popover-dismiss` (закрытие панелей бара),
-  `agent-bypass` (Super+Shift+Ctrl+A), `print-file` (печать из Folio), `firewatch` (ссылка на скрипт из репо).
+  `agent-bypass` (Super+Shift+Ctrl+A; а всё, что запускает панель агентов, идёт через `~/.local/lib/agent-bypass/claude` → `bypassPermissions`), `print-file` (печать из Folio), `firewatch` (ссылка на скрипт из репо).
 - **Тёмный Google** (Gmail/Maps/Translate без своего авто-режима): расширение `~/.local/share/omarchy-google-dark`;
   фирменный Chrome не грузит его флагом — один раз `chrome://extensions` → Developer mode → Load unpacked.
 - **Загрузки:** юнит `download-notify.service` (inotify, `polish-bin/download-notify`) шлёт уведомление «Downloaded» с кнопкой

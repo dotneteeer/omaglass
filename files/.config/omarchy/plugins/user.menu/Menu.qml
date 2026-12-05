@@ -2192,6 +2192,8 @@ Item {
           Text {
             id: searchGlyph
             textFormat: Text.PlainText
+            // user: in a submenu 4.6's back button takes the magnifier's place
+            visible: !backButton.visible
             anchors.left: parent.left
             anchors.leftMargin: Style.space(11)
             anchors.verticalCenter: parent.verticalCenter
@@ -2207,6 +2209,7 @@ Item {
             visible: root.activeMenu !== "root"
             enabled: !root.deleteConfirmOpen
             anchors.left: parent.left
+            anchors.leftMargin: Style.space(4)  // user: inside the search capsule
             anchors.verticalCenter: parent.verticalCenter
             iconText: Commons.I18n.rightToLeft ? "→" : "←"
             tooltipText: Commons.I18n.t("common.back")
@@ -2219,8 +2222,8 @@ Item {
 
           FilterInput {
             id: filterInput
-            anchors.left: searchGlyph.right
-            anchors.leftMargin: Style.space(8)
+            anchors.left: backButton.visible ? backButton.right : searchGlyph.right  // user: glyph or back button
+            anchors.leftMargin: backButton.visible ? Style.space(4) : Style.space(8)
             anchors.right: parent.right
             anchors.rightMargin: Style.space(11)
             anchors.verticalCenter: parent.verticalCenter

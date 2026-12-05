@@ -44,6 +44,7 @@ apps .local/share/icons/hicolor/256x256/apps/gmail.png
 apps .local/share/folio/plugins/firewatch
 apps .local/bin/agent-bypass
 apps .local/bin/print-file
+apps .local/lib/agent-bypass
 apps .local/share/omarchy-google-dark
 
 keep .config/hypr/input.lua

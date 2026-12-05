@@ -1266,7 +1266,7 @@ Panel {
 
   function startPrompt(kind) {
     root.close()
-    Util.execArgv(["omarchy-agent-make", kind])
+    Util.execArgv(root.bypass(["omarchy-agent-make", kind]))  // user
   }
 
   function renameAccount(p, account, label) {
@@ -1341,7 +1341,7 @@ Panel {
     if (command[1] === "--agent" && line.account && !line.account.active)
       command = ["bash", "-c", 'omarchy-agent-account-use "$1" "$2" >/dev/null && exec "${@:3}"',
                  "run-line", line.providerId, String(line.account.id)].concat(command)
-    Util.execArgv(command)
+    Util.execArgv(root.bypass(command))  // user
     root.close()
   }
 
@@ -1475,8 +1475,15 @@ Panel {
   }
 
   function launchAgent() {
-    if (root.bar) root.bar.run("omarchy-agent --pick")
+    Util.execArgv(root.bypass(["omarchy-agent", "--pick"]))  // user: was bar.run, bypass PATH
     root.close()
+  }
+
+  // user: Claude started from this panel runs with --permission-mode bypassPermissions:
+  // ~/.local/lib/agent-bypass/claude swaps omarchy-agent's "auto" (PATH reaches the terminal).
+  function bypass(command) {
+    var shim = Quickshell.env("HOME") + "/.local/lib/agent-bypass"
+    return ["env", "PATH=" + shim + ":" + Quickshell.env("PATH")].concat(command)
   }
 
   // The coding agent made for each subscription, by usage provider id. A

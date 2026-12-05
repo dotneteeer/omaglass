@@ -1,0 +1,11 @@
+#!/bin/bash
+# Agents panel (user.agents): omarchy-agent starts Claude with --permission-mode auto; the panel puts
+# this directory first on PATH so everything it launches runs with bypassPermissions instead.
+here=$(dirname "$(readlink -f "$0")")
+PATH=$(tr : '\n' <<<"$PATH" | grep -vxF "$here" | paste -sd:)
+args=() prev=""
+for a; do
+  [[ $prev == --permission-mode && $a == auto ]] && a=bypassPermissions
+  args+=("$a"); prev=$a
+done
+exec claude "${args[@]}"
