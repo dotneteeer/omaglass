@@ -82,7 +82,7 @@ local function move_window_to(ws)
     end
     if lift then drop(lift) end
     local cur = hl.get_active_workspace()
-    if not w or w.pinned or not w.workspace or w.workspace.id < 0
+    if not w or w.pinned or not w.workspace or type(w.workspace.id) ~= "number" or w.workspace.id < 0
       or (cur and tostring(cur.id) == ws) then
       hl.dispatch(hl.dsp.window.move({ workspace = ws }))
       return
