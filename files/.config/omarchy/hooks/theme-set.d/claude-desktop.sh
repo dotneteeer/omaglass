@@ -119,6 +119,9 @@ v["customCss"] = (":root,.cds-root,.epitaxy-root,[data-mode=dark],[data-mode=lig
 # mask-position can't animate on the compositor, so a fast fling outran the mask for a frame.
 # A fixed-attachment background forces main-thread scrolling: scroll and mask land together.
                   "background-image:linear-gradient(#0000,#0000)!important;background-attachment:fixed!important}"
+# 5.x CDS Switch fills its checked track with --cds-fill-accent, which the neutral (gray)
+# accent role turns into a near-white track behind the white knob: on/off looked the same.
+                  "html [data-cds=Switch]:is([data-checked],[data-indeterminate]):not(#_){background-color:hsl(var(--accent-100,210 70.9% 51.6%))!important;--cds-switch-knob:#fff!important}"
                   "::-webkit-scrollbar-thumb{background:hsl(var(--text-500) / 0.4)!important}"
                   "::-webkit-scrollbar-thumb:hover{background:hsl(var(--text-500) / 0.6)!important}")
 json.dump(v, sys.stdout, indent=1)

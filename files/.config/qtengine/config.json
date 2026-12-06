@@ -1,7 +1,7 @@
 {
   "theme": {
     "colorScheme": "~/.local/state/omarchy/current/theme/qtengine.colors",
-    "iconTheme": "MacTahoe-blue-dark",
+    "iconTheme": "MacTahoe-red-light",
     "style": "Fusion",
     "quickStyle": "Fusion",
     "font": {

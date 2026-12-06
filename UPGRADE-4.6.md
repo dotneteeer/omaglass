@@ -33,8 +33,10 @@ firewatch ↔ firewatch-night (GTK, Qt, иконки), защита памяти
 
 - **Файлы:** Nautilus (+ sushi, nautilus-python); Folio удалён, Super+Shift+F → Nautilus (`hypr/apps.lua`).
   Диалог открытия файлов — GTK с быстрым превью (`portal-fastpreview`, теперь в firewatch).
-- **Видео:** Omaview для всех видеоформатов. mpv остаётся только как зависимость owe (наш конфиг и правило окна убраны).
-  Музыка — cliamp, картинки — Loupe.
+- **Видео:** Showtime (GNOME Video Player) для всех видеоформатов; Omaview удалён 12-06 (не понравился),
+  `~/.local/bin/omaview` — обёртка для кнопок «Открыть» в уведомлениях записи экрана и загрузок (→ xdg-open).
+  Celluloid установлен как альтернатива. mpv остаётся только как зависимость owe.
+  Музыка — Decibels (GNOME Audio Player), Amberol как альтернатива; плейлисты (m3u, pls) — cliamp. Картинки — Loupe.
 - **Иконки приложений:** Original (MacTahoe). Papercraft/Arcade пробовали — работают, тогда иконки темы Adwaita.
 - **Док:** `first-app` (виден на пустом воркспейсе), 21 закреплённое приложение по важности.
 - **Тосты** глушатся только при полноэкранном *видео* (наша логика); сток — при любом полноэкранном окне.

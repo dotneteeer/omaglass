@@ -65,12 +65,15 @@ for b in "65 F File manager" "64 SPACE Omarchy menu" "64 K " "65 A Claude" "0 F4
     ok "bind $k (mods $m) ${d:-}" || bad "bind $k (mods $m) ${d:-} missing"
 done
 
+# Warnings stock 4.6 has too (the same code in omarchy.*): not ours to fix.
+KNOWN_STOCK='claude-light\.svg|Binding loop detected for property "(layout|placements)"'
 # Shell: no runtime QML errors from the clones (a broken clone logs 'falling back' to stock)
 pid=$(pgrep -o -f "quickshell.*omarchy/shell")
 if [[ -z $pid ]]; then bad "Omarchy shell not running"
 else
   log=$(journalctl --user _PID="$pid" --no-pager -o cat | sed 's/\x1b\[[0-9;]*m//g')
-  errs=$(grep -E 'WARN|ERROR' <<<"$log" | grep -v qmlscanner | grep -E 'user\.|falling back|is not a type|unavailable|RangeError' | sort -u)
+  errs=$(grep -E 'WARN|ERROR' <<<"$log" | grep -v qmlscanner | grep -E 'user\.|falling back|is not a type|unavailable|RangeError' |
+    grep -vE "$KNOWN_STOCK" | sort -u)
   [[ -z $errs ]] && ok "shell log clean (pid $pid)" || bad "shell warnings:"$'\n'"$(head -20 <<<"$errs")"
 fi
 "$HERE/clones.sh" status | grep -q "all clones match" && ok "clones match their stock base" ||
@@ -92,7 +95,7 @@ else note "app icon set $iconset (MacTahoe only with 'original')"; fi
 [[ $(g org.gnome.desktop.wm.preferences button-layout) == appmenu:close ]] && ok "GTK close button" || bad "button-layout is $(g org.gnome.desktop.wm.preferences button-layout)"
 [[ $(g org.gnome.desktop.sound theme-name) == ocean ]] && ok "sounds ocean" || bad "sound theme is $(g org.gnome.desktop.sound theme-name)"
 
-for m in inode/directory:org.gnome.Nautilus.desktop image/jpeg:org.gnome.Loupe.desktop application/pdf:org.gnome.Papers.desktop text/plain:org.gnome.TextEditor.desktop; do
+for m in inode/directory:org.gnome.Nautilus.desktop video/mp4:org.gnome.Showtime.desktop audio/mpeg:org.gnome.Decibels.desktop image/jpeg:org.gnome.Loupe.desktop application/pdf:org.gnome.Papers.desktop text/plain:org.gnome.TextEditor.desktop; do
   [[ $(xdg-mime query default "${m%%:*}") == "${m#*:}" ]] && ok "${m%%:*} → ${m#*:}" || bad "${m%%:*} opens with $(xdg-mime query default "${m%%:*}")"
 done
 

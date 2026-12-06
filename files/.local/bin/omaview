@@ -1,0 +1,5 @@
+#!/bin/bash
+# Omaview is removed; Omarchy's "Open" buttons (screen recording, downloads) still call `omaview open <file>`.
+# Hand the file to the default app instead (Showtime for video, Loupe for pictures).
+[[ ${1:-} == open ]] && shift
+for f in "$@"; do xdg-open "$f" & done

@@ -58,8 +58,8 @@ step "Packages"
 # Default apps (set under "Default apps"): loupe images, papers PDF + print preview (gtk settings.ini,
 # print-file), gnome-text-editor text, file-roller archives, google-chrome browser, VS Code code files.
 # Nautilus + sushi (Space preview) instead of 4.6's Folio; GTK file chooser with the fast-preview shim.
-omarchy-pkg-drop folio 2>/dev/null || true
-omarchy-pkg-add nautilus nautilus-python sushi
+omarchy-pkg-drop folio omaview 2>/dev/null || true
+omarchy-pkg-add nautilus nautilus-python sushi showtime decibels celluloid amberol
 omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle loupe papers gnome-text-editor file-roller inotify-tools
 # Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
 omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
@@ -242,8 +242,11 @@ xdg-mime default com.microsoft.VSCode.desktop application/yaml application/x-yam
   text/x-java text/x-go text/x-rust text/x-lua application/x-php application/sql application/octet-stream
 xdg-mime default org.gnome.FileRoller.desktop $(mimes_of org.gnome.FileRoller.desktop)
 xdg-mime default org.gnome.Nautilus.desktop inode/directory application/x-gnome-saved-search
-# Omaview plays every video type (also the aliases only mpv lists); music stays in cliamp.
-xdg-mime default omaview.desktop $( { mimes_of omaview.desktop; mimes_of mpv.desktop 2>/dev/null; } | tr ' ' '\n' | grep '^video/' | grep -v mpegurl | sort -u)
+# GNOME players next to Loupe: Showtime for every video type, Decibels for every audio file
+# (also the aliases only mpv lists; playlists excluded). Celluloid and Amberol stay installed as alternatives.
+media() { { mimes_of "$1"; mimes_of mpv.desktop 2>/dev/null; } | tr ' ' '\n' | grep "^$2/" | grep -vE 'mpegurl|scpls' | sort -u; }
+xdg-mime default org.gnome.Showtime.desktop $(media org.gnome.Showtime.desktop video)
+xdg-mime default org.gnome.Decibels.desktop $(media org.gnome.Decibels.desktop audio)
 # Chrome is the browser; links still go through omarchy-browser.desktop (hyprland-mimeapps.list) to focus it.
 xdg-settings set default-web-browser google-chrome.desktop 2>/dev/null || true
 xdg-mime default google-chrome.desktop text/html application/xhtml+xml x-scheme-handler/about x-scheme-handler/unknown x-scheme-handler/mailto
