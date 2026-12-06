@@ -138,3 +138,8 @@ o.exec_on_start("nice -n 19 ionice -c3 cat /opt/google/chrome/chrome > /dev/null
 
 -- Seafile tray applet if installed (starts its own daemon, no window).
 o.exec_on_start("command -v seafile-applet >/dev/null && exec seafile-applet")
+
+-- Document Viewer (Papers): Omarchy 4.6 floats it at 875x600 (apps/system.lua); here it tiles
+-- like any other app, filling an empty workspace.
+hl.window_rule({ match = { class = "^org.gnome.Papers$" }, tag = "-floating-window" })
+hl.window_rule({ match = { class = "^org.gnome.Papers$" }, float = false })
