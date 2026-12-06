@@ -483,7 +483,8 @@ PanelWindow {
     function placeTuck() {
       if (window.covered()) return
       tuckMotion.stop()
-      if (window.present && tuckWorkspace === window.workspaceId) {
+      // user: slides on a workspace switch too, as the macOS dock does when the space fills or empties.
+      if (window.present) {
         tuckMotion.to = tuckTarget
         tuckMotion.start()
       } else {
@@ -520,7 +521,8 @@ PanelWindow {
       id: tuckMotion
       target: body
       property: "tuck"
-      duration: Style.duration(tuckMotion.to > 0 ? 156 : 180)
+      // user: a slower slide, near macOS's auto-hide (was 156/180).
+      duration: Style.duration(tuckMotion.to > 0 ? 220 : 260)
       easing.type: Easing.OutCubic
     }
 
