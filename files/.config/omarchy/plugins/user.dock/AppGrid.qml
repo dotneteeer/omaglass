@@ -279,7 +279,9 @@ Item {
       color: Commons.Color.menu.background
       borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, root.borderWidth)
       padding: root.contentMargin
-      opacity: root.dragging ? 0 : Math.min(1, root.revealAt(0, 120)) * root.closeFade
+      // Opaque from the first frame, as the Super+Space menu: the glass only takes the card once
+      // it is opaque enough, so fading it in left the icons floating without it for a few frames.
+      opacity: root.dragging ? 0 : root.closeFade
       // user: rises out of the dock at the bottom edge, as the menu settles from slightly smaller.
       readonly property real springIn: root.easeOutCubic(root.revealAt(0, root.revealCardMs)) * (0.5 + 0.5 * root.closeFade)
       transformOrigin: Item.Bottom
