@@ -1,0 +1,49 @@
+#!/bin/bash
+# macOS accent colors for Omaglass (System Settings → Appearance → Accent color).
+# Writes the accent, the selection tint and the MacTahoe folder color into both Omaglass themes,
+# so a light <-> dark switch keeps the choice, then re-applies the current theme (wallpaper kept).
+#
+#   accent              print the current accent
+#   accent list         the choices
+#   accent <name>       blue purple pink red orange yellow green graphite
+set -euo pipefail
+
+declare -A LIGHT=([blue]=007aff [purple]=af52de [pink]=ff2d55 [red]=ff3b30 [orange]=ff9500 [yellow]=ffcc00 [green]=34c759 [graphite]=8e8e93)
+declare -A DARK=([blue]=0a84ff [purple]=bf5af2 [pink]=ff375f [red]=ff453a [orange]=ff9f0a [yellow]=ffd60a [green]=30d158 [graphite]=98989d)
+# MacTahoe has no pink: red folders are the nearest.
+declare -A FOLDERS=([blue]="" [purple]=-purple [pink]=-red [red]=-red [orange]=-orange [yellow]=-yellow [green]=-green [graphite]=-grey)
+ORDER=(blue purple pink red orange yellow green graphite)
+THEMES=~/.config/omarchy/themes
+STATE=~/.local/state/omaglass/accent
+
+mix() {  # accent bg alpha -> hex of accent laid over bg
+  local a=$1 b=$2 t=$3 out="" i
+  for i in 0 2 4; do
+    out+=$(printf '%02x' $(( (16#${a:i:2} * t + 16#${b:i:2} * (100 - t) + 50) / 100 )))
+  done
+  echo "$out"
+}
+
+set_toml() {  # file key hex
+  sed -i "s/^$2 = \"#[0-9a-fA-F]*\"/$2 = \"#$3\"/" "$1"
+}
+
+case ${1:-} in
+  "") cat "$STATE" 2>/dev/null || echo blue ;;
+  list) printf '%s\n' "${ORDER[@]}" ;;
+  *)
+    name=$1
+    [[ -n ${LIGHT[$name]:-} ]] || { echo "accent: unknown color '$name' (${ORDER[*]})" >&2; exit 1; }
+    set_toml $THEMES/omaglass/colors.toml accent "${LIGHT[$name]}"
+    set_toml $THEMES/omaglass/colors.toml selection "$(mix "${LIGHT[$name]}" ffffff 30)"
+    set_toml $THEMES/omaglass-night/colors.toml accent "${DARK[$name]}"
+    set_toml $THEMES/omaglass-night/colors.toml selection "$(mix "${DARK[$name]}" 1c1c1e 45)"
+    echo "MacTahoe${FOLDERS[$name]}-light" > $THEMES/omaglass/icons.theme
+    echo "MacTahoe${FOLDERS[$name]}-dark" > $THEMES/omaglass-night/icons.theme
+    mkdir -p "${STATE%/*}" && echo "$name" > "$STATE"
+    theme=$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null)
+    if [[ $theme == omaglass || $theme == omaglass-night ]]; then
+      OMARCHY_THEME_SKIP_BACKGROUND=1 omarchy theme set "$theme"
+    fi
+    ;;
+esac

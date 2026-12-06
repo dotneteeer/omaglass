@@ -4,6 +4,7 @@
 #   omaglass off [theme]   stock Omarchy look and behaviour; the theme stays (or switch to [theme])
 #   omaglass on            back to exactly the state `off` saved, with the theme you are on now
 #   omaglass status
+#   omaglass accent [color|list]   macOS accent color (also Super+Space → Appearance → Accent Color)
 #
 # `off` saves every "ui" path of ./manifest plus the GNOME settings and icon set into
 # ~/.local/state/omaglass/stash-<time>.tgz, then puts Omarchy's stock file in place of each one
@@ -153,5 +154,6 @@ case ${1:-status} in
   off) shift; cmd_off "$@" ;;
   on) shift; cmd_on "$@" ;;
   status) cmd_status ;;
-  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  accent) shift; exec ~/.config/omarchy/polish-bin/accent "$@" ;;
+  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

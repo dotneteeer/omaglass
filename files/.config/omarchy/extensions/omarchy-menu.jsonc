@@ -1,0 +1,40 @@
+{
+  // Extend the Quickshell Omarchy menu with JSONC.
+  //
+  // IDs are object keys. The parent is inferred from the dotted id, so
+  // "personal.notes" appears under "personal", and "personal" appears on the
+  // root menu. Reuse an existing id to override/extend it.
+  //
+  // Fields:
+  //   icon        Nerd Font glyph shown in the icon column.
+  //   label       Visible row title.
+  //   action      Shell command to run. If omitted, the row is a submenu.
+  //   target      Existing submenu id to open. Use for links/aliases.
+  //   provider    Runtime provider function/command returning JSON rows.
+  //   aliases     alternate `omarchy menu summon <name>` routes; also searchable.
+  //   description Optional subtitle and extra search text.
+  //   when        Shell condition; hide row when it fails.
+  //   checked     Shell condition; append ✓ when it succeeds.
+  //
+  // Examples:
+  // "personal": {"icon":"","label":"Personal"},
+  // "personal.notes": {"icon":"󰎞","label":"Notes","action":"omarchy-launch-editor ~/notes"},
+  // "personal.files": {"icon":"","label":"Files","action":"uwsm-app -- nautilus ~/Documents"},
+  //
+  // Only use provider when a provider_name function or command named "name"
+  // returns JSON rows. Static submenus only need dotted ids.
+  //
+  // Example: replace the default About action by reusing the same id. Existing
+  // fields are kept unless overridden.
+  // "about": {"icon":"","label":"About","action":"omarchy-launch-or-focus-tui \"zsh -c 'fastfetch; read -k 1'\""},
+  // Omaglass: macOS accent colors (polish-bin/accent); swatch:#hex is a user.menu patch.
+  "appearance.accent": {"icon":"󰏘","label":"Accent Color","aliases":["accent","accent color"],"when":"[[ $(cat ~/.local/state/omarchy/current/theme.name) == omaglass* ]]"},
+  "appearance.accent.blue": {"icon":"","iconFont":"swatch:#007aff","label":"Blue","checked":"[[ $(~/.config/omarchy/polish-bin/accent) == blue ]]","action":"~/.config/omarchy/polish-bin/accent blue"},
+  "appearance.accent.purple": {"icon":"","iconFont":"swatch:#af52de","label":"Purple","checked":"[[ $(~/.config/omarchy/polish-bin/accent) == purple ]]","action":"~/.config/omarchy/polish-bin/accent purple"},
+  "appearance.accent.pink": {"icon":"","iconFont":"swatch:#ff2d55","label":"Pink","checked":"[[ $(~/.config/omarchy/polish-bin/accent) == pink ]]","action":"~/.config/omarchy/polish-bin/accent pink"},
+  "appearance.accent.red": {"icon":"","iconFont":"swatch:#ff3b30","label":"Red","checked":"[[ $(~/.config/omarchy/polish-bin/accent) == red ]]","action":"~/.config/omarchy/polish-bin/accent red"},
+  "appearance.accent.orange": {"icon":"","iconFont":"swatch:#ff9500","label":"Orange","checked":"[[ $(~/.config/omarchy/polish-bin/accent) == orange ]]","action":"~/.config/omarchy/polish-bin/accent orange"},
+  "appearance.accent.yellow": {"icon":"","iconFont":"swatch:#ffcc00","label":"Yellow","checked":"[[ $(~/.config/omarchy/polish-bin/accent) == yellow ]]","action":"~/.config/omarchy/polish-bin/accent yellow"},
+  "appearance.accent.green": {"icon":"","iconFont":"swatch:#34c759","label":"Green","checked":"[[ $(~/.config/omarchy/polish-bin/accent) == green ]]","action":"~/.config/omarchy/polish-bin/accent green"},
+  "appearance.accent.graphite": {"icon":"","iconFont":"swatch:#8e8e93","label":"Graphite","checked":"[[ $(~/.config/omarchy/polish-bin/accent) == graphite ]]","action":"~/.config/omarchy/polish-bin/accent graphite"},
+}

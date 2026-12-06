@@ -2390,10 +2390,13 @@ Item {
                 textFormat: Text.PlainText
                 visible: row.hasIcon && !row.hasImage
                 readonly property string glyphFont: row.altVariant ? row.altVariant.iconFont : row.iconFont
+                // user: iconFont "swatch:#rrggbb" paints the glyph in that color (accent color swatches).
+                readonly property bool swatch: glyphFont.indexOf("swatch:") === 0
                 text: row.altVariant ? row.altVariant.icon : row.icon
-                color: row.textColor
+                // On the lit row a swatch of the accent itself would vanish: it takes the row's text color.
+                color: swatch && !row.lit ? glyphFont.slice(7) : row.textColor
                 Behavior on color { ColorAnimation { duration: Style.duration(90) } }
-                font.family: glyphFont.length > 0 ? glyphFont : root.fontFamily
+                font.family: glyphFont.length > 0 && !swatch ? glyphFont : root.fontFamily
                 font.pixelSize: Style.space(15)
                 width: Style.space(30)
                 horizontalAlignment: Text.AlignHCenter
