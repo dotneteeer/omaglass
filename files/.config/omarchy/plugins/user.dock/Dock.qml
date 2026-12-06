@@ -128,7 +128,13 @@ Item {
       })
     }
 
-    return DockModel.orderItems(DockModel.buildItems(pinned, windows), root.order)
+    // user: every window of the app, on any workspace: one launched while the scratchpad is
+    // open lands there, out of the dock's own count, and the launch bounced for its full 10 s.
+    var counts = {}
+    for (var w = 0; w < windows.length; w++) counts[windows[w].key] = (counts[windows[w].key] || 0) + 1
+    var ordered = DockModel.orderItems(DockModel.buildItems(pinned, windows), root.order)
+    for (var k = 0; k < ordered.length; k++) ordered[k].allWindows = counts[ordered[k].key] || 0
+    return ordered
   }
 
   readonly property var itemsByKey: {
@@ -185,7 +191,7 @@ Item {
     for (var key in root.launches) {
       var launch = root.launches[key]
       var item = root.itemsByKey[key]
-      var windows = item ? item.windows.length : 0
+      var windows = item ? item.allWindows : 0
       if (windows > launch.windows || now - launch.at > root.launchTimeout) changed = true
       else next[key] = launch
     }
@@ -242,7 +248,7 @@ Item {
     var entry = entryFor(item)
     if (!entry) return
     var next = Object.assign({}, root.launches)
-    next[item.key] = { at: Date.now(), windows: item.windows.length }
+    next[item.key] = { at: Date.now(), windows: item.allWindows || 0 }
     root.launches = next
     root.launchEntry(entry)
   }
