@@ -521,8 +521,7 @@ PanelWindow {
       id: tuckMotion
       target: body
       property: "tuck"
-      // user: a slower slide, near macOS's auto-hide (was 156/180).
-      duration: Style.duration(tuckMotion.to > 0 ? 220 : 260)
+      duration: Style.duration(tuckMotion.to > 0 ? 156 : 180)
       easing.type: Easing.OutCubic
     }
 
