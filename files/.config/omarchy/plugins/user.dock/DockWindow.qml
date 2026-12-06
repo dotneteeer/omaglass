@@ -56,10 +56,28 @@ PanelWindow {
   readonly property bool floating: !!dock && dock.isFloating(workspaceId)
   // Whether the workspace has a window on it. One minimized to the dock waits
   // on a workspace of its own, so it does not count.
+  // user: an open scratchpad (or other special workspace) with a window counts too: the dock
+  // tucked under it as under any window. Name from Hyprland's activespecial events.
+  property string specialName: {
+    var ipc = monitor ? monitor.lastIpcObject : null
+    return ipc && ipc.specialWorkspace ? String(ipc.specialWorkspace.name || "") : ""
+  }
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (!event || String(event.name) !== "activespecial") return
+      var data = String(event.data || "")
+      var comma = data.lastIndexOf(",")
+      if (window.monitor && data.slice(comma + 1) === window.monitor.name) window.specialName = data.slice(0, comma)
+    }
+  }
   readonly property bool occupied: {
     var toplevels = Hyprland.toplevels.values
     for (var i = 0; i < toplevels.length; i++) {
-      if (toplevels[i].workspace && toplevels[i].workspace.id === workspaceId) return true
+      var ws = toplevels[i].workspace
+      if (!ws) continue
+      if (ws.id === workspaceId) return true
+      if (specialName !== "" && ws.name === specialName) return true
     }
     return false
   }
