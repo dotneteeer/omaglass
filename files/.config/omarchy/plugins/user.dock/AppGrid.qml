@@ -51,29 +51,42 @@ Item {
   readonly property int gridWidth: columns * cellWidth
   readonly property int cardHeight: Math.min(panel.height - screenMargin * 2, inset * 2 + headerHeight + headerSpacing + visibleRows * cellHeight)
 
-  // user: the macOS opening. One clock drives it: the card springs up out of the dock,
-  // and the icons come in row by row behind it.
+  // user: opens and closes on the Super+Space menu's timing (220 ms in, 120 ms out). One
+  // clock drives the opening: the card rises out of the dock, the icons follow row by row.
   property real revealTime: 1
-  readonly property int revealCardMs: 340
-  readonly property int revealRowMs: 35
-  readonly property int revealIconMs: 260
+  readonly property int revealCardMs: 220
+  readonly property int revealRowMs: 12
+  readonly property int revealIconMs: 150
   NumberAnimation {
     id: revealClock
     target: root
     property: "revealTime"
     from: 0
     to: 1
-    duration: root.revealCardMs + root.revealRowMs * 6 + root.revealIconMs
+    duration: root.revealCardMs * 0.15 + root.revealRowMs * 6 + root.revealIconMs
+  }
+  // Closing: the surface stays mapped, without the keyboard, while the card fades out.
+  property bool closing: false
+  property real closeFade: 1
+  NumberAnimation {
+    id: closeClock
+    target: root
+    property: "closeFade"
+    from: 1
+    to: 0
+    duration: 120
+    easing.type: Easing.OutCubic
+    onFinished: { root.closing = false; root.closeFade = 1 }
   }
   function revealAt(startMs, lengthMs) {  // 0..1 progress of a piece starting at startMs
     var total = revealClock.duration
     return Math.max(0, Math.min(1, (root.revealTime * total - startMs) / lengthMs))
   }
-  function easeOutBack(x) { var c = 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) }
   function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3) }
 
   function open() {
     root.selectedIndex = 0
+    closeClock.stop(); root.closing = false; root.closeFade = 1
     root.revealTime = Style.reduceMotion ? 1 : 0
     if (root.appLibrary) {
       root.appLibrary.refreshIcons()
@@ -94,6 +107,7 @@ Item {
 
   function close() {
     if (root.dragging && root.dock) root.dock.endExternalDrag()
+    if (root.opened && !Style.reduceMotion) { root.closing = true; closeClock.restart() }
     root.opened = false
     root.uninstallEntry = null
     root.dragging = false
@@ -232,15 +246,17 @@ Item {
 
   OverlayWindow {
     id: panel
-    shown: root.opened
+    shown: root.opened || root.closing
+    shownKeyboardFocus: root.closing ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "omarchy-dock-apps"
     Rectangle {
       anchors.fill: parent
       color: Commons.Color.menu.scrim
-      opacity: root.dragging ? 0 : 1
+      opacity: (root.dragging ? 0 : 1) * root.closeFade
 
       Behavior on opacity {
         id: scrimFade
+        enabled: !root.closing
         NumberAnimation { duration: Style.duration(scrimFade.targetValue > 0 ? 150 : 100); easing.type: Easing.OutCubic }
       }
     }
@@ -263,15 +279,17 @@ Item {
       color: Commons.Color.menu.background
       borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, root.borderWidth)
       padding: root.contentMargin
-      opacity: root.dragging ? 0 : Math.min(1, root.revealAt(0, 160))
-      // user: springs up out of the dock at the bottom edge.
-      readonly property real springIn: root.easeOutBack(root.revealAt(0, root.revealCardMs))
+      opacity: root.dragging ? 0 : Math.min(1, root.revealAt(0, 120)) * root.closeFade
+      // user: rises out of the dock at the bottom edge, as the menu settles from slightly smaller.
+      readonly property real springIn: root.easeOutCubic(root.revealAt(0, root.revealCardMs)) * (0.5 + 0.5 * root.closeFade)
       transformOrigin: Item.Bottom
-      scale: 0.86 + 0.14 * springIn
-      transform: Translate { y: (1 - card.springIn) * Style.space(40) }
+      scale: 0.94 + 0.06 * springIn
+      transform: Translate { y: (1 - card.springIn) * Style.space(16) }
 
       Behavior on opacity {
         id: cardFade
+        // user: only for a drag; the opening and closing clocks animate the rest.
+        enabled: !root.closing && !revealClock.running
         NumberAnimation { duration: Style.duration(cardFade.targetValue > 0 ? 150 : 100); easing.type: Easing.OutCubic }
       }
 
@@ -408,9 +426,11 @@ Item {
               height: root.cellHeight
 
               // user: rows come in one after another, each icon rising into place.
-              readonly property real rowIn: root.easeOutCubic(root.revealAt(root.revealCardMs * 0.35
+              readonly property real rowIn: root.easeOutCubic(root.revealAt(root.revealCardMs * 0.15
                 + Math.min(6, Math.floor(index / root.columns)) * root.revealRowMs, root.revealIconMs))
-              opacity: rowIn
+              // Closing, the icons go in the first half: the glass follows the drawn shapes, and icons
+              // outliving the card left their squares on screen for a few frames.
+              opacity: rowIn * Math.max(0, root.closeFade * 2 - 1)
               transform: Translate { y: (1 - cell.rowIn) * Style.space(14) }
 
               Image {
