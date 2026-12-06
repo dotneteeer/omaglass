@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -78,7 +79,8 @@ PanelWindow {
   readonly property bool contentShown: shown && !tucked
 
   readonly property int gap: Style.spacing.xs
-  readonly property int iconSize: Math.round(36 * Style.fontScale)
+  // user: macOS-sized icons (36 stock).
+  readonly property int iconSize: Math.round(48 * Style.fontScale)
   // Each slot includes the gap at the screen edge. These offsets keep the
   // icons and shelf inset when the extra space comes before them.
   readonly property int iconInset: Style.spacing.md
@@ -439,7 +441,8 @@ PanelWindow {
     visible: on && window.present && body.tuck < window.slotSize + window.gap
     opacity: body.opacity
     color: Util.alpha(Commons.Color.background, 0.35)
-    radius: Math.round(window.slotSize * 0.2)
+    // user: the rounder macOS shelf (hyprglass gives it the Liquid Glass rim, liquidglass.lua).
+    radius: Math.round(Math.min(width, height) * 0.34)
     x: window.vertical ? body.x + window.leftInset : body.x - past
     y: window.vertical ? body.y - past : body.y + window.topInset + inset
     width: window.vertical ? window.slotSize : body.width + past * 2
@@ -660,7 +663,7 @@ PanelWindow {
       y: window.topInset + window.iconInset
       width: window.iconSize
       height: window.iconSize
-      scale: appsSlot.hovered ? 1.15 : 1
+      scale: 1  // user: no magnification, as the apps beside it
       transformOrigin: window.popOrigin
 
       Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
@@ -711,6 +714,13 @@ PanelWindow {
     property point pressPoint
     property bool dragged: false
     property real pulse: 1
+    // user: a starting app bounces away from the screen edge, as on macOS, instead of pulsing.
+    property real bounce: 0
+    readonly property var entry: modelData && window.dock ? window.dock.entryFor(modelData) : null
+    readonly property bool running: !!modelData && modelData.windows.length > 0
+    // The first app that is open but not pinned gets a divider before it.
+    readonly property bool afterPins: !!modelData && !modelData.pinned && index > 0 && !!window.dock
+      && !!window.dock.items[index - 1] && window.dock.items[index - 1].pinned
 
     // Slots between where the dragged app was and where it would land step
     // aside to make room; the dragged one follows the pointer.
@@ -729,7 +739,7 @@ PanelWindow {
       NumberAnimation { duration: Style.duration(150); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
     }
 
-    z: lifted ? 1 : 0
+    z: lifted ? 2 : hovered ? 1 : 0
 
     // The slot, and the pointer handling in it, stays where it is; only the
     // icon moves. Reading the pointer through a slot that moves with it would
@@ -797,12 +807,14 @@ PanelWindow {
       width: window.iconSize
       height: window.iconSize
       source: window.dock && appSlot.modelData ? window.dock.iconFor(appSlot.modelData) : ""
-      opacity: appSlot.launching ? appSlot.pulse : 1
       transform: Translate {
-        x: window.vertical ? 0 : appSlot.displayedShift
-        y: window.vertical ? appSlot.displayedShift : 0
+        x: (window.vertical ? 0 : appSlot.displayedShift) + (window.position === "left" ? appSlot.bounce : window.position === "right" ? -appSlot.bounce : 0)
+        y: (window.vertical ? appSlot.displayedShift : 0) + (window.position === "top" ? appSlot.bounce : window.position === "bottom" ? -appSlot.bounce : 0)
       }
-      scale: appSlot.lifted || appSlot.hovered ? 1.15 : 1
+      // user: no magnification (macOS default); the icon darkens while pressed.
+      scale: appSlot.lifted ? 1.15 : 1
+      layer.enabled: appSlot.pressed && !appSlot.lifted
+      layer.effect: MultiEffect { brightness: -0.35 }
       transformOrigin: window.popOrigin
 
       Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
@@ -813,10 +825,63 @@ PanelWindow {
     SequentialAnimation {
       running: appSlot.launching && !Style.reduceMotion
       loops: Animation.Infinite
-      onRunningChanged: if (!running) appSlot.pulse = 1
+      onRunningChanged: if (!running) appSlot.bounce = 0
 
-      NumberAnimation { target: appSlot; property: "pulse"; from: 1; to: window.pulseOpacity; duration: Style.duration(500); easing.type: Easing.InOutSine }
-      NumberAnimation { target: appSlot; property: "pulse"; to: 1; duration: Style.duration(500); easing.type: Easing.InOutSine }
+      NumberAnimation { target: appSlot; property: "bounce"; from: 0; to: window.iconSize * 0.45; duration: Style.duration(260); easing.type: Easing.OutQuad }
+      NumberAnimation { target: appSlot; property: "bounce"; to: 0; duration: Style.duration(260); easing.type: Easing.InQuad }
+      PauseAnimation { duration: Style.duration(90) }
+    }
+
+    // user: a dot beside an open app, on the screen-edge side of its icon.
+    Rectangle {
+      readonly property int size: Math.max(3, Math.round(window.iconSize * 0.085))
+      readonly property real cx: window.leftInset + window.iconInset + window.iconSize / 2
+      readonly property real cy: window.topInset + window.iconInset + window.iconSize / 2
+      readonly property real off: window.iconSize / 2 + Style.spacing.sm / 2 + 1
+      visible: appSlot.running
+      width: size; height: size; radius: size / 2
+      color: Util.alpha(Commons.Color.foreground, 0.75)
+      x: cx - size / 2 + (window.vertical ? (window.position === "left" ? -off : off) : appSlot.displayedShift)
+      y: cy - size / 2 + (window.vertical ? appSlot.displayedShift : (window.position === "top" ? -off : off))
+    }
+
+    // user: macOS's divider between the pinned apps and the open ones that are not.
+    Rectangle {
+      visible: appSlot.afterPins && !window.dragging
+      readonly property int length: Math.round(window.iconSize * 0.8)
+      width: window.vertical ? length : 1
+      height: window.vertical ? 1 : length
+      color: Util.alpha(Commons.Color.foreground, 0.3)
+      x: window.vertical ? window.leftInset + window.iconInset + (window.iconSize - length) / 2 : 0
+      y: window.vertical ? 0 : window.topInset + window.iconInset + (window.iconSize - length) / 2
+    }
+
+    // user: the app's name over a hovered icon, as macOS shows it.
+    Rectangle {
+      id: nameTip
+      readonly property real cx: window.leftInset + window.iconInset + window.iconSize / 2
+      readonly property real cy: window.topInset + window.iconInset + window.iconSize / 2
+      readonly property real off: window.iconSize / 2 + Style.spacing.md + 4
+      opacity: appSlot.hovered && !window.menuOpen && !window.dragging && nameText.text !== "" ? 1 : 0
+      visible: opacity > 0
+      Behavior on opacity { NumberAnimation { duration: Style.duration(90) } }
+      width: nameText.implicitWidth + 20
+      height: nameText.implicitHeight + 10
+      radius: height / 2
+      color: Commons.Color.tooltip.background
+      border.width: 1
+      border.color: Commons.Color.tooltip.border
+      x: window.position === "left" ? cx + off : window.position === "right" ? cx - off - width : cx - width / 2
+      y: window.position === "top" ? cy + off : window.position === "bottom" ? cy - off - height : cy - height / 2
+
+      Text {
+        id: nameText
+        anchors.centerIn: parent
+        text: appSlot.entry ? appSlot.entry.name : ""
+        color: Commons.Color.tooltip.text
+        font.family: Style.font.family
+        font.pixelSize: Style.font.body
+      }
     }
   }
 

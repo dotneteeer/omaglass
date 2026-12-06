@@ -86,7 +86,7 @@
     "omarchy.clipboard"
   ],
   "dock": {
-    "background": "auto",
+    "background": "glassy",
     "pinned": [
       "com.anthropic.Claude",
       "google-chrome",

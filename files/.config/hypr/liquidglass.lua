@@ -88,6 +88,14 @@ if glassy then
 end
 -- Bar menus (audio, network, calendar…) are full-screen overlay layers, one card each.
 hg.layer("omarchy-keyboard-panel", card)
+-- The dock's shelf (and its name tips and menus) as Liquid Glass cards, as macOS Tahoe's dock.
+-- A see-through tint, as the macOS dock: more of the wallpaper shows than through a menu card.
+hg.preset("liquid_dock", {
+  inherits = "liquid",
+  dark = { tint_color = 0x1c1c1e59, brightness = 0.95, saturation = 1.2, vibrancy = 0.2 },
+  light = { tint_color = theme_bg(0x66, 0xf5f5f766), brightness = 1.05, saturation = 1.25, vibrancy = 0.15 },
+})
+hg.layer("omarchy-dock", { preset = "liquid_dock", mask_mode = "contour", mask_threshold = 0.12, mask_feather = 0.04 })
 -- Omarchy 4.5 popups that sit over windows: give them the same card glass, otherwise their
 -- 0.2-alpha wash lets the text behind read through (reminder prompt, clipboard, emojis…).
 for _, ns in ipairs({ "omarchy-reminders", "omarchy-clipboard", "omarchy-emojis", "omarchy-image-selector", "omarchy-polkit", "omarchy-network-qr", "omarchy-dock-apps" }) do

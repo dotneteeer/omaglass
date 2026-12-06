@@ -129,7 +129,7 @@ subprocess.run(["systemd-run", "--user", "--quiet", f"--unit=auto-appearance-at-
 phase_file = os.path.expanduser("~/.local/state/omaglass/phase")
 os.makedirs(os.path.dirname(phase_file), exist_ok=True)
 open(phase_file, "w").write(phase + "\n")
-subprocess.run([os.path.expanduser("~/.config/omarchy/polish-bin/wallpaper-family"), "phase", phase])
+subprocess.run([os.path.expanduser("~/.config/omarchy/polish-bin/wallpaper-family"), "phase"])
 
 last_file = f"{STATE}/auto-appearance"
 last = open(last_file).read().strip() if os.path.exists(last_file) else ""

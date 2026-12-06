@@ -5,7 +5,7 @@
 # and follows the sun (auto-appearance writes the phase).
 #
 #   wallpaper-family theme          theme-set hook: show the previous theme's family in this theme
-#   wallpaper-family phase <phase>  auto-appearance: dynamic family -> the frame for <phase>
+#   wallpaper-family phase          auto-appearance (after writing the phase): dynamic family -> its frame
 set -uo pipefail
 
 DYN=~/.local/share/omaglass/dynamic
@@ -20,19 +20,24 @@ family_of() {  # resolved wallpaper path -> family name
   p=${p##*/}; echo "${p%.*}"
 }
 
-phase() {  # saved sun phase; without one, the theme's mode decides
+phase() {  # the frame for now: the sun's phase, within the theme's half (light: dawn/day, dark: dusk/night)
   local p; p=$(cat "$PHASE_FILE" 2>/dev/null)
-  [[ -n $p ]] && { echo "$p"; return; }
-  grep -qs '^mode *= *"light"' ~/.local/state/omarchy/current/theme/colors.toml && echo day || echo night
+  if grep -qs '^mode *= *"light"' ~/.local/state/omarchy/current/theme/colors.toml; then
+    [[ $p == dawn ]] && echo dawn || echo day
+  else
+    [[ $p == dusk ]] && echo dusk || echo night
+  fi
 }
 
-file_in_theme() {  # family -> its file in the current theme, or the frame of a dynamic family
+file_in_theme() {  # family -> its file in the current theme (a dynamic one: the frame for now)
   local fam=$1 f
-  if [[ -d $DYN/$fam ]]; then
-    f=$(compgen -G "$DYN/$fam/$(phase).*" | head -1) && { echo "$f"; return; }
-  fi
   for f in ~/.config/omarchy/backgrounds/"$theme"/"$fam".* ~/.local/state/omarchy/current/theme/backgrounds/"$fam".*; do
-    [[ -f $f ]] && { echo "$f"; return; }
+    [[ -f $f ]] || continue
+    # Only a theme that lists the family gets its frames (Tokyo Night keeps its own wallpaper).
+    if [[ $(readlink -f "$f") == "$DYN/$fam/"* ]]; then
+      compgen -G "$DYN/$fam/$(phase).*" | head -1 && return
+    fi
+    echo "$f"; return
   done
   return 1
 }
@@ -52,10 +57,9 @@ case ${1:-} in
     target=$(file_in_theme "$fam") && show "$target"
     ;;
   phase)
-    [[ -n ${2:-} ]] || exit 2
     fam=$(family_of "$LINK") || exit 0
     [[ -d $DYN/$fam ]] || exit 0
-    target=$(compgen -G "$DYN/$fam/$2.*" | head -1) && show "$target"
+    target=$(compgen -G "$DYN/$fam/$(phase).*" | head -1) && show "$target"
     ;;
   *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
