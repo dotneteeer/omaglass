@@ -56,6 +56,10 @@ local function drop(l)
   else
     hl.dispatch(hl.dsp.window.float({ action = "disable", window = sel }))
   end
+  -- A maximized or fullscreen window lands as it was.
+  if l.fs ~= 0 then
+    hl.dispatch(hl.dsp.window.fullscreen({ mode = l.fs == 1 and "maximized" or "fullscreen", action = "set", window = sel }))
+  end
 end
 
 local function schedule(l, ms, fn)
@@ -78,7 +82,7 @@ local function move_window_to(ws)
     end
     if lift then drop(lift) end
     local cur = hl.get_active_workspace()
-    if not w or w.fullscreen ~= 0 or w.pinned or not w.workspace or w.workspace.id < 0
+    if not w or w.pinned or not w.workspace or w.workspace.id < 0
       or (cur and tostring(cur.id) == ws) then
       hl.dispatch(hl.dsp.window.move({ workspace = ws }))
       return
@@ -86,9 +90,14 @@ local function move_window_to(ws)
     local sel = "address:" .. w.address
     local l = {
       addr = w.address, gen = 0, ws = ws, was_floating = w.floating,
-      x = w.at.x, y = w.at.y, width = w.size.x, height = w.size.y,
+      x = w.at.x, y = w.at.y, width = w.size.x, height = w.size.y, fs = w.fullscreen,
     }
     hl.dispatch(hl.dsp.window.set_prop({ prop = "no_anim", value = "1", window = sel }))
+    -- user: maximized and fullscreen windows are carried too: out of that state for the
+    -- flight (from the size they had on screen), back into it on landing (drop).
+    if l.fs ~= 0 then
+      hl.dispatch(hl.dsp.window.fullscreen({ mode = l.fs == 1 and "maximized" or "fullscreen", action = "unset", window = sel }))
+    end
     if not l.was_floating then
       hl.dispatch(hl.dsp.window.float({ action = "enable", window = sel }))
       hl.dispatch(hl.dsp.window.resize({ x = l.width, y = l.height, window = sel }))
