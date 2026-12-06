@@ -78,7 +78,14 @@ local card = { mask_mode = "contour", mask_threshold = 0.12, mask_feather = 0.04
 hg.layer("omarchy-menu", card)
 hg.layer("omarchy-osd", card)
 hg.layer("omarchy-notifications", card)
-hg.layer("omarchy-bar", { preset = "liquid_bar", mask_threshold = 0.18, mask_feather = 0 })
+-- Only a glassy bar: a clear bar (background none) is just text over the wallpaper, and the
+-- contour mask would put glass on the glyphs themselves (hollow, rimmed letters). The flag is
+-- Omarchy's own; `omarchy bar background` reloads Hyprland when it comes or goes.
+local glassy = io.open((os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/omarchy/toggles/hypr/bar-glassy.lua")
+if glassy then
+  glassy:close()
+  hg.layer("omarchy-bar", { preset = "liquid_bar", mask_threshold = 0.18, mask_feather = 0 })
+end
 -- Bar menus (audio, network, calendar…) are full-screen overlay layers, one card each.
 hg.layer("omarchy-keyboard-panel", card)
 -- Omarchy 4.5 popups that sit over windows: give them the same card glass, otherwise their
