@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Omarchy Google Dark",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Dark Gmail, Maps and Translate while the system theme is dark (they have no 'follow system' theme).",
   "content_scripts": [{
     "matches": ["https://mail.google.com/*", "https://www.google.com/maps*", "https://maps.google.com/*", "https://translate.google.com/*"],

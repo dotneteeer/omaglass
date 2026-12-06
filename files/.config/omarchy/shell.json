@@ -36,7 +36,12 @@
           "id": "user.keyboard-layout"
         },
         {
-          "id": "user.agents"
+          "id": "user.agents",
+          "providers": {
+            "codex": {
+              "enabled": false
+            }
+          }
         },
         {
           "id": "omarchy.bluetooth"

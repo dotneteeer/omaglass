@@ -1,3 +1,8 @@
-/* Inverted page with images flipped back; contrast keeps black/white off the extremes. */
+/* Inverted page; pictures are flipped back. contrast keeps black/white off the extremes. */
 html.og-dark { filter: invert(1) hue-rotate(180deg) contrast(.88) !important; background: #fff !important; }
-html.og-dark :is(img, video, picture, [style*="background-image"]) { filter: invert(1) hue-rotate(180deg) !important; }
+/* Only the outermost picture is flipped back: one nested in another flipped one (img in <picture>,
+   an image over a background photo) would be flipped twice and show inverted again.
+   contrast first undoes the page's contrast(.88). */
+html.og-dark :is(img, video, picture, .og-media, [style*="background-image"]):not(:is(picture, .og-media, [style*="background-image"]) *) {
+  filter: contrast(1.136) invert(1) hue-rotate(180deg) !important;
+}
