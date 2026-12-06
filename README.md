@@ -96,7 +96,6 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
 - **hyprglass** is built from `github.com/hyprnux/hyprglass` at the tag pinned in `extra/hyprglass.rev` (v1.2.0 for the
   Hyprland in `extra/versions`) with `extra/hyprglass.patch`. After a Hyprland update: `make -C ~/.local/share/hyprglass/src`.
 - **Downloads:** `download-notify.service` shows "Downloaded" with a "Show in Files" button.
-- **Claude Desktop** takes the theme's colors (hook `claude-desktop.sh`) when installed.
 - **sudo:** the `/usr/local/bin/slurp` wrapper (screenshot selection without the square frame).
 
 ### Themes

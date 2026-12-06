@@ -16,7 +16,6 @@ ui .config/hypr/liquidglass.lua
 ui .config/hypr/x11-undecorated.sh
 ui .config/omarchy/shell.json
 ui .config/omarchy/plugins
-ui .config/omarchy/hooks/theme-set.d/claude-desktop.sh
 ui .config/omarchy/hooks/theme-set.d/glass-tokens.sh
 ui .config/omarchy/hooks/theme-set.d/gtk-tokens.sh
 ui .config/omarchy/hooks/theme-set.d/light-density.sh

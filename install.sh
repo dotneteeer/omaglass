@@ -245,18 +245,6 @@ systemctl --user enable --now auto-appearance.timer >/dev/null 2>&1 || true
 # "Downloaded" notifications (web-app windows have no toolbar for Chrome's own popup).
 systemctl --user enable --now download-notify.service >/dev/null 2>&1 || true
 
-# Claude Desktop (claude-desktop-extra) follows the theme via hooks/theme-set.d/claude-desktop.sh.
-if [[ -d ~/.config/Claude ]]; then
-  cfg=~/.config/Claude/claude-desktop-extra.jsonc
-  if [[ ! -f $cfg ]]; then
-    printf '{\n  "activeTheme": "omarchy"\n}\n' > "$cfg"
-  elif ! grep -q '"activeTheme": *"omarchy"' "$cfg"; then
-    cp "$cfg" "$cfg.pre-omarchy"
-    if grep -q '"activeTheme"' "$cfg"; then sed -i -E 's/("activeTheme": *)"[^"]*"/\1"omarchy"/' "$cfg"
-    else sed -i '0,/{/s//{\n  "activeTheme": "omarchy",/' "$cfg"; fi
-  fi
-fi
-
 # Weather location (also drives auto-appearance; without one it asks geo.omarchy.org); keep one the widget already has.
 W=~/.local/state/omarchy/settings/weather.json
 ((MACHINE)) && [[ ! -f $W && -f $EXTRA/weather.json ]] && install -Dm644 "$EXTRA/weather.json" "$W"
@@ -308,7 +296,7 @@ hyprctl setcursor macOS 24 >/dev/null 2>&1 || true
 # ---------------------------------------------------------------- apply
 [[ $THEME == none ]] && THEME=$(cat ~/.local/state/omarchy/current/theme.name)
 step "Applying theme $THEME"
-# Runs the theme-set hooks: shell glass tokens, GTK/Qt colors, fonts, icons, Claude colors.
+# Runs the theme-set hooks: shell glass tokens, GTK/Qt colors, fonts, icons.
 omarchy theme set "$THEME"
 hyprctl reload >/dev/null
 omarchy restart shell >/dev/null 2>&1 || true
