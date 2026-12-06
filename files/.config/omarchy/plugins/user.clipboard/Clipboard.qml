@@ -5,6 +5,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "../user.dock" as DockUi
 import "ClipboardHistory.js" as ClipboardHistory
 
 Item {
@@ -582,7 +583,8 @@ Item {
           }
         }
 
-        ConfirmDialog {
+        // user: a macOS alert (user.dock/MacAlert.qml); the stock dialog was see-through over the glass.
+        DockUi.MacAlert {
           id: clearConfirm
 
           anchors.fill: parent
@@ -590,13 +592,7 @@ Item {
           z: 10
           message: Commons.I18n.t("clipboard.deleteHistory")
           confirmText: Commons.I18n.t("common.delete")
-          background: root.background
-          foreground: root.foreground
-          scrim: root.scrim
-          selectedBackground: root.selectedBackground
-          selectedText: root.selectedText
           fontFamily: root.fontFamily
-          cornerRadius: root.cornerRadius
           onCanceled: root.cancelClearHistory()
           onConfirmed: root.confirmClearHistory()
         }

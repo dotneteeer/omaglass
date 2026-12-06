@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "../user.dock" as DockUi
 import "file:/usr/share/omarchy/shell/plugins/panels/elsewhen/Model.js" as Reorder // user: clone lives outside the plugins dir
 import "file:/usr/share/omarchy/shell/plugins/panels/tailscale" as Tailscale
 
@@ -2181,7 +2182,8 @@ Panel {
       property alias hero: hero
       property alias column: column
       property alias providerSections: providerSections
-      ConfirmDialog {
+      // user: a macOS alert (user.dock/MacAlert.qml); the stock dialog was see-through over the glass.
+      DockUi.MacAlert {
         id: deleteConfirm
         anchors.fill: parent
         z: 20
@@ -2208,8 +2210,6 @@ Panel {
           : root.deleteTarget.localModel ? Commons.I18n.t("agents.removeLocalModelConfirm").arg(root.deleteTarget.providerName)
           : root.forgets(root.deleteTarget) ? Commons.I18n.t("agents.forgetAccountConfirm").arg(root.lineName(root.deleteTarget))
           : Commons.I18n.t("agents.hideProviderConfirm").arg(root.deleteTarget.providerName)
-        foreground: root.foreground
-        background: root.surface
         fontFamily: root.fontFamily
         onCanceled: root.deleteTarget = null
         onConfirmed: root.confirmDelete()
