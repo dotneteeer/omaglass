@@ -51,8 +51,30 @@ Item {
   readonly property int gridWidth: columns * cellWidth
   readonly property int cardHeight: Math.min(panel.height - screenMargin * 2, inset * 2 + headerHeight + headerSpacing + visibleRows * cellHeight)
 
+  // user: the macOS opening. One clock drives it: the card springs up out of the dock,
+  // and the icons come in row by row behind it.
+  property real revealTime: 1
+  readonly property int revealCardMs: 340
+  readonly property int revealRowMs: 35
+  readonly property int revealIconMs: 260
+  NumberAnimation {
+    id: revealClock
+    target: root
+    property: "revealTime"
+    from: 0
+    to: 1
+    duration: root.revealCardMs + root.revealRowMs * 6 + root.revealIconMs
+  }
+  function revealAt(startMs, lengthMs) {  // 0..1 progress of a piece starting at startMs
+    var total = revealClock.duration
+    return Math.max(0, Math.min(1, (root.revealTime * total - startMs) / lengthMs))
+  }
+  function easeOutBack(x) { var c = 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) }
+  function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3) }
+
   function open() {
     root.selectedIndex = 0
+    root.revealTime = Style.reduceMotion ? 1 : 0
     if (root.appLibrary) {
       root.appLibrary.refreshIcons()
       root.appLibrary.refreshVersions()
@@ -66,6 +88,7 @@ Item {
       grid.positionViewAtBeginning()
     }
     root.opened = true
+    if (!Style.reduceMotion) revealClock.restart()
     Qt.callLater(function() { keyCatcher.forceActiveFocus() })
   }
 
@@ -240,7 +263,12 @@ Item {
       color: Commons.Color.menu.background
       borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, root.borderWidth)
       padding: root.contentMargin
-      opacity: root.dragging ? 0 : 1
+      opacity: root.dragging ? 0 : Math.min(1, root.revealAt(0, 160))
+      // user: springs up out of the dock at the bottom edge.
+      readonly property real springIn: root.easeOutBack(root.revealAt(0, root.revealCardMs))
+      transformOrigin: Item.Bottom
+      scale: 0.86 + 0.14 * springIn
+      transform: Translate { y: (1 - card.springIn) * Style.space(40) }
 
       Behavior on opacity {
         id: cardFade
@@ -378,6 +406,12 @@ Item {
 
               width: root.cellWidth
               height: root.cellHeight
+
+              // user: rows come in one after another, each icon rising into place.
+              readonly property real rowIn: root.easeOutCubic(root.revealAt(root.revealCardMs * 0.35
+                + Math.min(6, Math.floor(index / root.columns)) * root.revealRowMs, root.revealIconMs))
+              opacity: rowIn
+              transform: Translate { y: (1 - cell.rowIn) * Style.space(14) }
 
               Image {
                 id: icon

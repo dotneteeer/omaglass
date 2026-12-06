@@ -56,10 +56,9 @@ BarWidget {
     return c ? p.iconForCode(c.weatherCode, false) : ""
   }
   visible: weatherIcon !== ""
-  // user.weather: the slot grows by the temperature, or the label spilled over the
-  // indicators beside it in the centre of the bar.
-  TextMetrics { id: tempMetrics; text: button.labelText; font.family: button.fontFamily; font.pixelSize: button.fontSize }
-  implicitWidth: button.implicitWidth + (button.labelText !== "" ? Math.ceil(tempMetrics.advanceWidth) + Style.space(12) : 0)
+  // BarIconButton widens its slot by the label itself (labelExtent); adding the temperature
+  // here again left an empty gap beside the indicators in the centre of the bar.
+  implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
   onBarChanged: injectPanel()
