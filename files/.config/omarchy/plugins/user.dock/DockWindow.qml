@@ -109,6 +109,34 @@ PanelWindow {
   property int dragIndex: -1
   property int dropIndex: -1
   property real dragOffset: 0
+  // user: macOS Dock magnification: icons near the pointer grow (up to magnifyMax) and push
+  // their neighbours apart; the shelf widens with them. Pointer and slots are read along the
+  // dock, in body coordinates, where slot k (0 = apps button) is centred at (k + 0.5) slots.
+  readonly property real magnifyMax: 1.5
+  readonly property real magnifyRange: 2.5
+  property real magnifyAt: 0
+  readonly property bool magnifying: bodyHover.hovered && !dragging && !menuOpen && !tucked && !hoverStale
+  property real magnifyAmount: magnifying ? 1 : 0
+  Behavior on magnifyAmount { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
+  readonly property int slotCount: appRepeater.count + 1
+  function magnifyScale(k) {
+    if (magnifyAmount <= 0) return 1
+    var u = Math.abs((k + 0.5) * slotSize - magnifyAt) / (magnifyRange * slotSize)
+    return 1 + (magnifyMax - 1) * magnifyAmount * (u < 1 ? (Math.cos(u * Math.PI) + 1) / 2 : 0)
+  }
+  function magnifyShift(k) {
+    if (magnifyAmount <= 0) return 0
+    var shift = 0
+    for (var j = 0; j < slotCount; j++) if (j !== k) shift += (j < k ? 1 : -1) * (magnifyScale(j) - 1) * slotSize / 2
+    return shift
+  }
+  // How far the magnified icons reach past each end of the dock.
+  readonly property real magnifyReach: {
+    if (magnifyAmount <= 0) return 0
+    var extra = 0
+    for (var k = 0; k < slotCount; k++) extra += magnifyScale(k) - 1
+    return extra * slotSize / 2
+  }
   // user: a pinned app pulled off the dock, as on macOS: it follows the pointer on a layer of
   // its own (no glass around it), says "Remove", and goes in a puff when let go.
   property bool dragOff: false
@@ -468,10 +496,10 @@ PanelWindow {
     color: Util.alpha(Commons.Color.background, 0.35)
     // user: the rounder macOS shelf (hyprglass gives it the Liquid Glass rim, liquidglass.lua).
     radius: Math.round(Math.min(width, height) * 0.34)
-    x: window.vertical ? body.x + window.leftInset : body.x - past
-    y: window.vertical ? body.y - past : body.y + window.topInset + inset
-    width: window.vertical ? window.slotSize : body.width + past * 2
-    height: window.vertical ? body.height + past * 2 : window.slotSize - inset * 2
+    x: window.vertical ? body.x + window.leftInset : body.x - past - window.magnifyReach
+    y: window.vertical ? body.y - past - window.magnifyReach : body.y + window.topInset + inset
+    width: window.vertical ? window.slotSize : body.width + past * 2 + window.magnifyReach * 2
+    height: window.vertical ? body.height + past * 2 + window.magnifyReach * 2 : window.slotSize - inset * 2
   }
 
   Item {
@@ -562,6 +590,7 @@ PanelWindow {
       onHoveredChanged: if (!hovered && window.autohide) hideTimer.restart()
       // Only a real move clears it: the release itself reports the pointer too.
       onPointChanged: {
+        if (hovered) window.magnifyAt = window.vertical ? point.position.y : point.position.x
         if (!window.hoverStale || window.dragging) return
         var at = point.position
         if (Math.hypot(at.x - window.dropPoint.x, at.y - window.dropPoint.y) > Style.space(4)) window.hoverStale = false
@@ -689,10 +718,10 @@ PanelWindow {
       y: window.topInset + window.iconInset
       width: window.iconSize
       height: window.iconSize
-      scale: 1  // user: no magnification, as the apps beside it
+      scale: window.magnifyScale(0)  // user: magnified as the apps beside it
       transformOrigin: window.popOrigin
+      transform: Translate { x: window.vertical ? 0 : window.magnifyShift(0); y: window.vertical ? window.magnifyShift(0) : 0 }
 
-      Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
 
       // A light tile like the app icons beside it: the dock has no plate, so bare
       // squares in the bar's text color vanished over dark wallpapers.
@@ -917,17 +946,18 @@ PanelWindow {
       height: window.iconSize
       source: window.dock && appSlot.modelData ? window.dock.iconFor(appSlot.modelData) : ""
       transform: Translate {
-        x: (window.vertical ? 0 : appSlot.displayedShift) + (window.position === "left" ? appSlot.bounce : window.position === "right" ? -appSlot.bounce : 0)
-        y: (window.vertical ? appSlot.displayedShift : 0) + (window.position === "top" ? appSlot.bounce : window.position === "bottom" ? -appSlot.bounce : 0)
+        x: (window.vertical ? 0 : appSlot.displayedShift + window.magnifyShift(appSlot.index + 1)) + (window.position === "left" ? appSlot.bounce : window.position === "right" ? -appSlot.bounce : 0)
+        y: (window.vertical ? appSlot.displayedShift + window.magnifyShift(appSlot.index + 1) : 0) + (window.position === "top" ? appSlot.bounce : window.position === "bottom" ? -appSlot.bounce : 0)
       }
-      // user: no magnification (macOS default); the icon darkens while pressed.
-      scale: appSlot.lifted ? 1.15 : 1
+      // user: magnified near the pointer (magnifyScale); the icon darkens while pressed.
+      scale: appSlot.lifted ? 1.15 : window.magnifyScale(appSlot.index + 1)
       opacity: appSlot.lifted && window.dragOff ? 0 : 1
       layer.enabled: appSlot.pressed && !appSlot.lifted
       layer.effect: MultiEffect { brightness: -0.35 }
       transformOrigin: window.popOrigin
 
-      Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+      // Not while magnifying: the icon follows the pointer at once, as on macOS.
+      Behavior on scale { enabled: !window.magnifying; NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
     }
 
     // With animations off it holds still rather than spinning through
@@ -951,8 +981,8 @@ PanelWindow {
       visible: appSlot.running
       width: size; height: size; radius: size / 2
       color: Util.alpha(Commons.Color.foreground, 0.75)
-      x: cx - size / 2 + (window.vertical ? (window.position === "left" ? -off : off) : appSlot.displayedShift)
-      y: cy - size / 2 + (window.vertical ? appSlot.displayedShift : (window.position === "top" ? -off : off))
+      x: cx - size / 2 + (window.vertical ? (window.position === "left" ? -off : off) : appSlot.displayedShift + window.magnifyShift(appSlot.index + 1))
+      y: cy - size / 2 + (window.vertical ? appSlot.displayedShift + window.magnifyShift(appSlot.index + 1) : (window.position === "top" ? -off : off))
     }
 
     // user: macOS's divider between the pinned apps and the open ones that are not.
