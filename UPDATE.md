@@ -5,7 +5,7 @@
 ## 1. До обновления
 
 ```bash
-cd ~/Work/omarchy-firewatch
+cd ~/Work/omaglass
 ./collect.sh && git add -A && git commit -m "snapshot before X.Y" && git tag pre-X.Y && git push --tags
 sudo snapper list | tail -1                       # номер снимка корня — запомнить
 sudo pacman -Sy && sudo pacman -Sw --noconfirm omarchy omarchy-settings hyprland   # только скачать

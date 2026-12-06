@@ -26,9 +26,6 @@ o.bind("XF86AudioMute", "Real F10", send_plain_key("F10"), { locked = true })
 o.bind("XF86AudioLowerVolume", "Real F11", send_plain_key("F11"), { locked = true })
 o.bind("XF86AudioRaiseVolume", "Real F12", send_plain_key("F12"), { locked = true })
 
--- Apps: calculator, Gmail, Claude, Punto, agent, clipboard by keycode (kept by `firewatch off`).
-require("hypr.apps")
-
 -- Move window to workspace as one gesture: the window lifts into a card in the middle
 -- of the screen, the workspaces slide underneath it like Super+N, then it drops into
 -- the new layout once the slide has settled.

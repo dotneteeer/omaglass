@@ -27,23 +27,7 @@ require("default.hypr.toggles")
 
 -- Personal Hyprland configuration below.
 
--- Rider welcome window: floating, centered, native size.
-o.window({ class = "^jetbrains-rider$", title = "^Welcome to JetBrains Rider$" }, {
-  float = true,
-  center = true,
-})
-
--- Omarchy Calculator (gnome-calculator fork, ~/Work/ClaudeProjects/Omarchy Calculator):
--- floating, centered; height follows the keypad toggle.
-o.window({ class = "^org.omarchy.Calculator$" }, {
-  float = true,
-  center = true,
-  size = "760 616",
-})
 hl.config({ misc = { size_limits_tiled = true } })
-
--- Re-enable focus-follows-mouse for JetBrains (Omarchy disables it by default).
-o.window("^(jetbrains-.*)$", { no_follow_mouse = false })
 
 -- Bar popups hold a focus grab: the screensaver opens unfocused and not
 -- fullscreen, then quits (it exits when unfocused). Close the panels, then
@@ -57,39 +41,6 @@ hl.on("window.open", function(w)
     hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = sel }))
   end, { timeout = 250, type = "oneshot" })
 end)
-
--- JetBrains popups (tooltips, hover previews) are titled "winNN" under XWayland:
--- don't animate them or let them steal focus (focus flip animates the main window).
-o.window({ class = "^jetbrains-.*$", title = "^win\\d+$" }, {
-  no_anim = true,
-  no_initial_focus = true,
-  no_shadow = true,
-  border_size = 0,
-  -- Swing draws its own square 1px border; rounding clipped its corners.
-  rounding = 0,
-  -- Popups never get focus, so they were dimmed as inactive.
-  no_dim = true,
-  no_blur = true,
-  -- Hovering a popup (focus follows mouse) moved focus into it: the editor looked
-  -- inactive and lost keyboard focus. Clicking still focuses it (Search Everywhere).
-  no_follow_mouse = true,
-  -- With the OpenGL pipeline a new popup is black until Swing's first paint:
-  -- keep it invisible for a moment (the window.open handler below reveals it).
-  opacity = "0 override 0 override",
-})
-local JB_REVEAL_MS = 50
-hl.on("window.open", function(w)
-  if not (w.class or ""):match("^jetbrains%-") or not (w.title or ""):match("^win%d+$") then return end
-  local sel = "address:" .. w.address
-  hl.timer(function()
-    for _, prop in ipairs({ "opacity", "opacity_inactive" }) do
-      hl.dispatch(hl.dsp.window.set_prop({ window = sel, prop = prop, value = "1 override" }))
-    end
-  end, { timeout = JB_REVEAL_MS, type = "oneshot" })
-end)
-
--- Loupe (default image viewer): photos fully opaque.
-o.window("^org.gnome.Loupe$", { tag = "-default-opacity", opacity = "1 1" })
 
 -- Light themes: Glassy's stock blur (size 4, passes 2, brightness 0.75) is tuned for dark
 -- themes. Over a light theme it greyed the lower half of every window (dark wallpaper
@@ -126,14 +77,16 @@ end
 
 -- No titlebar over windows that draw their own frame. Omarchy only exempts Chromium.
 -- Wayland: "csd" = bar only for apps that ask for server-side decorations (foot, Qt);
--- GTK/libadwaita (Calculator, Papers, file pickers, Nautilus) and Electron draw their own.
+-- GTK/libadwaita apps and Electron draw their own.
 hl.window_rule({ match = { xwayland = false }, ["hyprbars:no_bar"] = "csd" })
--- XWayland: the plugin ignores X11's "no decorations" hint (Rider splash, frameless
+-- XWayland: the plugin ignores X11's "no decorations" hint (splash screens, frameless
 -- popups). x11-undecorated.sh reads _MOTIF_WM_HINTS on open and tags such windows.
--- JetBrains "winNN" popups are always frameless and frequent: matched statically.
 hl.window_rule({ match = { tag = "x11-undecorated" }, ["hyprbars:no_bar"] = true })
-hl.window_rule({ match = { class = "^jetbrains-.*$", title = "^win\\d+$" }, ["hyprbars:no_bar"] = true })
 hl.on("window.open", function(w)
   if not w.xwayland or (w.title or ""):match("^win%d+$") then return end
   hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/x11-undecorated.sh " .. w.pid)
 end)
+
+-- App rules and keybindings (Rider, calculator, Loupe, Gmail, Punto …): not part of Omaglass,
+-- kept by `omaglass off` (which requires this file from the stock hyprland.lua). Loaded last.
+require("hypr.apps")

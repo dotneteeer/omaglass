@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # macOS "Appearance: Auto": switch a theme to its light pair at sunrise and its dark pair at sunset
 # (polish-31). Acts only when day/night flips, so a manual theme change sticks until the next flip.
+# Also moves a dynamic wallpaper (polish-bin/wallpaper-family) through dawn/day/dusk/night.
 # Location = weather widget's coordinates. Run by ~/.config/systemd/user/auto-appearance.timer.
 import json, math, os, subprocess, sys, threading, time
 
 PAIRS = {  # light: dark
+    "omaglass": "omaglass-night",
     "firewatch": "firewatch-night",
     "tahoe-light": "tahoe",
     "catppuccin-latte": "catppuccin-mocha",
@@ -104,19 +106,30 @@ loc = location()
 now = time.time()
 rise, sset = sun_times(loc["latitude"], loc["longitude"], now)
 period = "day" if rise <= now < sset else "night"
+# Dynamic wallpaper frames: dawn around sunrise, dusk around sunset.
+HOUR = 3600
+edges = [(rise - HOUR / 2, "dawn"), (rise + 1.5 * HOUR, "day"), (sset - 1.5 * HOUR, "dusk"), (sset + HOUR / 2, "night")]
+phase = next((p for t, p in reversed(edges) if now >= t), "night")
 
 if "--print" in sys.argv:
-    print(period, time.strftime("rise %H:%M", time.localtime(rise)), time.strftime("set %H:%M", time.localtime(sset)))
+    print(period, phase, time.strftime("rise %H:%M", time.localtime(rise)), time.strftime("set %H:%M", time.localtime(sset)))
     sys.exit()
 
 # Arm a one-shot timer for the exact next flip; the 5-minute timer stays as a fallback.
 # The unit name carries the time, so re-arming the same flip is a no-op.
-nxt = min(t for t in (rise, sset, *sun_times(loc["latitude"], loc["longitude"], now + 86400)) if t > now) + 1
+tomorrow = sun_times(loc["latitude"], loc["longitude"], now + 86400)
+nxt = min(t for t in (rise, sset, *tomorrow, *(t for t, _ in edges), tomorrow[0] - HOUR / 2) if t > now) + 1
 subprocess.run(["systemd-run", "--user", "--quiet", f"--unit=auto-appearance-at-{int(nxt)}",
                 "--on-calendar=" + time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(nxt)),
                 "--timer-property=AccuracySec=1s",
                 "systemctl", "--user", "--no-block", "start", "auto-appearance.service"],
                stderr=subprocess.DEVNULL)
+
+# wallpaper-family reads the phase (also when the theme switch below runs its hook).
+phase_file = os.path.expanduser("~/.local/state/omaglass/phase")
+os.makedirs(os.path.dirname(phase_file), exist_ok=True)
+open(phase_file, "w").write(phase + "\n")
+subprocess.run([os.path.expanduser("~/.config/omarchy/polish-bin/wallpaper-family"), "phase", phase])
 
 last_file = f"{STATE}/auto-appearance"
 last = open(last_file).read().strip() if os.path.exists(last_file) else ""

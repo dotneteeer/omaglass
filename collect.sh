@@ -1,5 +1,5 @@
 #!/bin/bash
-# Snapshot this machine's look for install.sh: ./files mirrors $HOME, ./extra holds the rest.
+# Snapshot this machine's Omaglass setup for install.sh: ./files mirrors $HOME, ./extra holds the rest.
 # Re-run after every change you want to keep. Apple fonts: --with-fonts (≈310 MB, see README).
 set -euo pipefail
 HERE=$(dirname "$(readlink -f "$0")")
@@ -7,8 +7,8 @@ OUT=$HERE/files EXTRA=$HERE/extra
 rm -rf "$OUT" "$EXTRA" && mkdir "$OUT" "$EXTRA"
 cd ~  # globs below resolve in $HOME
 
-# Every path in ./manifest (look, apps and keep alike); globs expand here in $HOME.
-mapfile -t paths < <(sed -nE 's/^(look|apps|keep)[[:space:]]+//p' "$HERE/manifest" | while read -r p; do compgen -G "$p" || true; done)
+# Every path in ./manifest (all layers); globs expand here in $HOME.
+mapfile -t paths < <(sed -nE 's/^(ui|theme|apps|machine)[[:space:]]+//p' "$HERE/manifest" | while read -r p; do compgen -G "$p" || true; done)
 [[ ${1:-} == --with-fonts ]] && paths+=(.local/share/fonts/apple)
 
 # Aether's marker would let Aether regenerate (overwrite) the hand-tuned colors.
@@ -17,7 +17,7 @@ cp /usr/local/bin/slurp "$EXTRA/slurp"
 # Weather widget location; auto-appearance needs it for sunrise/sunset.
 cp ~/.local/state/omarchy/settings/weather.json "$EXTRA/weather.json" 2>/dev/null || true
 git -C ~/.local/share/hyprglass/src rev-parse HEAD > "$EXTRA/hyprglass.rev"
-# What this snapshot was made on: install.sh, check.sh and firewatch status compare against it.
+# What this snapshot was made on: install.sh, check.sh and omaglass status compare against it.
 { echo "omarchy $(omarchy version)"; echo "hyprland $(hyprctl version -j | jq -r .tag)"; } > "$EXTRA/versions"
 # Local fix on top of it: contour throttle on open (stale glass is fixed upstream since v1.2.0).
 git -C ~/.local/share/hyprglass/src diff > "$EXTRA/hyprglass.patch"

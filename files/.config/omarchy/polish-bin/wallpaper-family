@@ -1,0 +1,61 @@
+#!/bin/bash
+# Wallpaper families: one name in the light and the dark theme (03-silk.jpg in omaglass and in
+# omaglass-night), so a light <-> dark switch keeps the same picture in its other variant.
+# A dynamic family keeps its frames in ~/.local/share/omaglass/dynamic/<family>/{dawn,day,dusk,night}.jpg
+# and follows the sun (auto-appearance writes the phase).
+#
+#   wallpaper-family theme          theme-set hook: show the previous theme's family in this theme
+#   wallpaper-family phase <phase>  auto-appearance: dynamic family -> the frame for <phase>
+set -uo pipefail
+
+DYN=~/.local/share/omaglass/dynamic
+LINK=~/.local/state/omarchy/current/background
+REMEMBERED=~/.local/state/omarchy/theme-backgrounds
+PHASE_FILE=~/.local/state/omaglass/phase
+theme=$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null) || exit 0
+
+family_of() {  # resolved wallpaper path -> family name
+  local p; p=$(readlink -f "$1" 2>/dev/null) || return 1
+  [[ $p == "$DYN"/*/* ]] && { p=${p#"$DYN"/}; echo "${p%%/*}"; return; }
+  p=${p##*/}; echo "${p%.*}"
+}
+
+phase() {  # saved sun phase; without one, the theme's mode decides
+  local p; p=$(cat "$PHASE_FILE" 2>/dev/null)
+  [[ -n $p ]] && { echo "$p"; return; }
+  grep -qs '^mode *= *"light"' ~/.local/state/omarchy/current/theme/colors.toml && echo day || echo night
+}
+
+file_in_theme() {  # family -> its file in the current theme, or the frame of a dynamic family
+  local fam=$1 f
+  if [[ -d $DYN/$fam ]]; then
+    f=$(compgen -G "$DYN/$fam/$(phase).*" | head -1) && { echo "$f"; return; }
+  fi
+  for f in ~/.config/omarchy/backgrounds/"$theme"/"$fam".* ~/.local/state/omarchy/current/theme/backgrounds/"$fam".*; do
+    [[ -f $f ]] && { echo "$f"; return; }
+  done
+  return 1
+}
+
+show() {  # set $1 unless it is already on screen
+  [[ $(readlink -f "$LINK") == "$(readlink -f "$1")" ]] || omarchy-theme-bg-set "$1"
+}
+
+case ${1:-} in
+  theme)
+    # omarchy-theme-set saves the outgoing theme's wallpaper just before the switch:
+    # the newest saved file, if it is not this theme's (re-applying a theme saves its own).
+    prev=$(ls -1t "$REMEMBERED" 2>/dev/null | head -1)
+    [[ -n $prev && $prev != "$theme" ]] || exit 0
+    (( $(date +%s) - $(stat -c %Y "$REMEMBERED/$prev") < 120 )) || exit 0
+    fam=$(family_of "$(cat "$REMEMBERED/$prev")") || exit 0
+    target=$(file_in_theme "$fam") && show "$target"
+    ;;
+  phase)
+    [[ -n ${2:-} ]] || exit 2
+    fam=$(family_of "$LINK") || exit 0
+    [[ -d $DYN/$fam ]] || exit 0
+    target=$(compgen -G "$DYN/$fam/$2.*" | head -1) && show "$target"
+    ;;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

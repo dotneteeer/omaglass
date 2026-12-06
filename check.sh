@@ -1,5 +1,5 @@
 #!/bin/bash
-# Health check of the firewatch setup, for after every Omarchy update (see UPDATE.md).
+# Health check of the Omaglass setup, for after every Omarchy update (see UPDATE.md).
 #
 #   check.sh                    check this machine
 #   check.sh --against <pkg>... pre-flight, before updating: what the new omarchy and
@@ -13,7 +13,7 @@ bad()  { printf '\033[31mFAIL\033[0m %s\n' "$*"; fails=$((fails + 1)); }
 note() { printf '\033[33m -- \033[0m %s\n' "$*"; }
 want() { local v; v=$(sed -n "s/^$1 //p" "$HERE/extra/versions" 2>/dev/null); echo "${v:-?}"; }
 
-manifest_paths() { sed -nE "s/^(${1:-look|apps|keep})[[:space:]]+//p" "$HERE/manifest"; }
+manifest_paths() { sed -nE "s/^(${1:-ui|theme|apps|machine})[[:space:]]+//p" "$HERE/manifest"; }
 
 if [[ ${1:-} == --against ]]; then
   shift
@@ -21,11 +21,11 @@ if [[ ${1:-} == --against ]]; then
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
   for pkg; do bsdtar -xf "$pkg" -C "$tmp" usr/share/omarchy || { echo "cannot unpack $pkg" >&2; exit 2; }; done
   new=$tmp/usr/share/omarchy
-  echo "Pre-flight: ${*##*/} against firewatch made on Omarchy $(want omarchy)"
+  echo "Pre-flight: ${*##*/} against Omaglass made on Omarchy $(want omarchy)"
   echo; echo "Shell clones:"
   "$HERE/clones.sh" status "$new/shell/plugins"
-  echo; echo "New migrations that touch firewatch paths:"
-  cur=${FIREWATCH_CURRENT:-/usr/share/omarchy} done_dir=${FIREWATCH_DONE:-~/.local/state/omarchy/migrations}
+  echo; echo "New migrations that touch Omaglass paths:"
+  cur=${OMAGLASS_CURRENT:-/usr/share/omarchy} done_dir=${OMAGLASS_DONE:-~/.local/state/omarchy/migrations}
   hit=0
   shopt -s nullglob
   for m in "$new"/migrations/*.sh; do
@@ -39,8 +39,8 @@ if [[ ${1:-} == --against ]]; then
     [[ -n $r ]] && { echo "  ${m##*/}: removes packages: $r"; hit=1; }
   done
   ((hit)) || echo "  none"
-  echo; echo "Stock config templates changed (firewatch replaces these):"
-  for f in $(manifest_paths look | grep '^\.config/'); do
+  echo; echo "Stock config templates changed (Omaglass replaces these):"
+  for f in $(manifest_paths ui | grep '^\.config/'); do
     s=${f#.config/}
     [[ -f $new/config/$s ]] && ! cmp -s "$new/config/$s" "$cur/config/$s" && echo "  $s"
   done
@@ -48,9 +48,9 @@ if [[ ${1:-} == --against ]]; then
   exit 0
 fi
 
-echo "Omarchy $(omarchy version) (firewatch made on $(want omarchy)), $(hyprctl version -j | jq -r .tag) (hyprglass built for $(want hyprland))"
-echo "mode: $(cat ~/.local/state/omarchy-firewatch/mode 2>/dev/null || echo on)"
-[[ $(cat ~/.local/state/omarchy-firewatch/mode 2>/dev/null) == off ]] && { note "firewatch is off: nothing to check"; exit 0; }
+echo "Omarchy $(omarchy version) (Omaglass made on $(want omarchy)), $(hyprctl version -j | jq -r .tag) (hyprglass built for $(want hyprland))"
+echo "mode: $(cat ~/.local/state/omaglass/mode 2>/dev/null || echo on)"
+[[ $(cat ~/.local/state/omaglass/mode 2>/dev/null) == off ]] && { note "Omaglass is off: nothing to check"; exit 0; }
 
 # Hyprland
 errs=$(hyprctl configerrors)

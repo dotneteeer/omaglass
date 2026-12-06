@@ -1,25 +1,36 @@
 #!/bin/bash
-# Turn a stock Omarchy 4 into this setup: Firewatch / Firewatch Night themes plus the
-# macOS-inspired look (glass rim, Liquid Glass shell, springs, SF fonts, MacTahoe icons,
-# macOS cursor, Ocean sounds, cloned shell widgets, screenshot thumbnail, Spotlight-style file
-# search, auto light/dark at sunrise/sunset), the app fixes (JetBrains) and the extras
-# (Punto Switcher, Omarchy Calculator, Gmail PWA, printing helper, Loupe as image viewer).
+# Turn a stock Omarchy 4 into Omaglass, in layers (see ./manifest):
+#   ui       the macOS-inspired look and behaviour (glass rim, Liquid Glass shell, springs, SF fonts,
+#            MacTahoe icons, macOS cursor, Ocean sounds, cloned shell widgets, screenshot thumbnail,
+#            Spotlight-style file search, auto light/dark at sunrise/sunset)
+#   theme    Omaglass / Omaglass Night (+ Firewatch); wallpapers downloaded by wallpapers.sh
+#   apps     this machine's apps and their fixes (Punto Switcher, Omarchy Calculator, Gmail PWA,
+#            JetBrains, Nautilus, printing helper, default apps)
+#   machine  monitor, input, UI memory protection, A4 paper, weather location
 #
-# Usage: ./install.sh [--theme firewatch|firewatch-night] [--no-root] [--no-glass] [--no-punto]
-#   --no-root   skip sudo steps (slurp wrapper, UI memory protection, Chrome policy dir, A4 locale)
+# Usage: ./install.sh [--theme NAME|none] [--no-apps] [--no-machine] [--extra-wallpapers]
+#                     [--no-root] [--no-glass] [--no-punto]
+#   --theme NAME        theme to apply (default omaglass; none = keep the current one)
+#   --no-apps           only Omaglass and the themes: skip the apps layer (for another person's PC)
+#   --no-machine        skip this computer's monitor/input/memory/paper/location settings
+#   --extra-wallpapers  also the extra wallpaper families (≈25 more)
+#   --no-root   skip sudo steps (slurp wrapper; with apps/machine: Chrome policy dir, memory protection, A4)
 #   --no-glass  don't build the hyprglass plugin (shell keeps plain blur)
 #   --no-punto  skip Punto Switcher (its install needs sudo once: uinput rule + input group)
-# Safe to re-run. Everything it overwrites is saved to ~/.local/state/omarchy-firewatch/backup-*.tgz first.
-# Afterwards `firewatch off` / `firewatch on` switch between stock Omarchy and this setup (see README).
+# Safe to re-run. Everything it overwrites is saved to ~/.local/state/omaglass/backup-*.tgz first.
+# Afterwards `omaglass off` / `omaglass on` switch between stock Omarchy and Omaglass (see README).
 set -euo pipefail
 
 HERE=$(dirname "$(readlink -f "$0")")
 SRC=$HERE/files  # mirrors $HOME
 EXTRA=$HERE/extra
-THEME=firewatch ROOT=1 GLASS=1 PUNTO=1
+THEME=omaglass ROOT=1 GLASS=1 PUNTO=1 APPS=1 MACHINE=1 EXTRA_WP=
 while (($#)); do
   case $1 in
     --theme) THEME=$2; shift ;;
+    --no-apps) APPS=0 ;;
+    --no-machine) MACHINE=0 ;;
+    --extra-wallpapers) EXTRA_WP=--extra ;;
     --no-root) ROOT=0 ;;
     --no-glass) GLASS=0 ;;
     --no-punto) PUNTO=0 ;;
@@ -39,13 +50,19 @@ ver=$(omarchy version 2>/dev/null || echo 0)
 [[ ${ver%%.*} -ge 4 ]] || { echo "Needs Omarchy 4.x (Lua Hyprland config); found $ver." >&2; exit 1; }
 made=$(sed -n 's/^omarchy //p' "$EXTRA/versions" 2>/dev/null)
 [[ ${ver%%-*} == "${made%%-*}" ]] || warn "Made on Omarchy $made, this is $ver: shell clones may need ./clones.sh merge (see UPDATE.md)."
-[[ -d $SRC/.config/omarchy/themes/$THEME ]] || { echo "Unknown theme: $THEME" >&2; exit 1; }
+[[ $THEME == none || -d $SRC/.config/omarchy/themes/$THEME || -d ~/.config/omarchy/themes/$THEME || -d ${OMARCHY_PATH:-/usr/share/omarchy}/themes/$THEME ]] ||
+  { echo "Unknown theme: $THEME" >&2; exit 1; }
+((APPS)) || PUNTO=0
+
+# The layers to install, as paths in files/ (globs from ./manifest).
+layers=ui\|theme; ((APPS)) && layers+=\|apps; ((MACHINE)) && layers+=\|machine
+mapfile -t paths < <(cd "$SRC" && sed -nE "s/^($layers)[[:space:]]+//p" "$HERE/manifest" | while read -r p; do compgen -G "$p" || true; done)
 
 # ---------------------------------------------------------------- backup
 step "Backing up files that will be replaced"
-B=~/.local/state/omarchy-firewatch
+B=~/.local/state/omaglass
 mkdir -p "$B"
-mapfile -t existing < <(cd "$SRC" && find . -type f -o -type l | sed 's|^\./||' | while read -r f; do [[ -e ~/$f || -L ~/$f ]] && echo "$f"; done)
+mapfile -t existing < <(cd "$SRC" && find "${paths[@]}" -type f -o -type l | while read -r f; do [[ -e ~/$f || -L ~/$f ]] && echo "$f"; done)
 existing+=(.config/omarchy/shell.toml .config/gtk-3.0/gtk.css .config/gtk-4.0/omarchy-tokens.css .config/mimeapps.list .config/uwsm/env)
 (cd ~ && tar czf "$B/backup-$(date +%Y%m%d-%H%M%S).tgz" --ignore-failed-read "${existing[@]}" 2>/dev/null) || true
 gsettings list-recursively org.gnome.desktop.interface > "$B/gsettings-$(date +%Y%m%d-%H%M%S).txt" || true
@@ -55,36 +72,49 @@ echo "saved to $B"
 step "Packages"
 # poppler: PDF previews in the menu (polish-bin/menu-preview)
 # swayidle: closes the screensaver on any input (polish-bin/screensaver-wake)
-# Default apps (set under "Default apps"): loupe images, papers PDF + print preview (gtk settings.ini,
-# print-file), gnome-text-editor text, file-roller archives, google-chrome browser, VS Code code files.
-# Nautilus + sushi (Space preview) instead of 4.6's Folio; GTK file chooser with the fast-preview shim.
-omarchy-pkg-drop folio omaview 2>/dev/null || true
-omarchy-pkg-add nautilus nautilus-python sushi showtime decibels celluloid amberol
-omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle loupe papers gnome-text-editor file-roller inotify-tools
-# Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
-omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
+# inotify-tools: "Downloaded" notifications; imagemagick: wallpapers.sh; 7zip: SF fonts from Apple's dmg
+omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle inotify-tools imagemagick
 # MacTahoe icons (themes' icons.theme), macOS cursor
-omarchy-pkg-aur-add mactahoe-icon-theme-git apple_cursor google-chrome visual-studio-code-bin
+omarchy-pkg-aur-add mactahoe-icon-theme-git apple_cursor
+if ((APPS)); then
+  # Default apps (set under "Default apps"): loupe images, papers PDF + print preview (gtk settings.ini,
+  # print-file), gnome-text-editor text, file-roller archives, google-chrome browser, VS Code code files.
+  # Nautilus + sushi (Space preview) instead of 4.6's Folio; GTK file chooser with the fast-preview shim.
+  omarchy-pkg-drop folio omaview 2>/dev/null || true
+  omarchy-pkg-add nautilus nautilus-python sushi showtime decibels celluloid amberol
+  omarchy-pkg-add loupe papers gnome-text-editor file-roller
+  # Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
+  omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
+  omarchy-pkg-aur-add google-chrome visual-studio-code-bin
+fi
 
 # ---------------------------------------------------------------- files
 step "Config files"
 # Whole directories that are ours alone: replace, so stale files from older copies don't linger.
 for d in $(cd "$SRC" && ls -d .config/omarchy/plugins/user.*) \
-         .config/omarchy/themes/firewatch .config/omarchy/themes/firewatch-night \
+         $(cd "$SRC" && ls -d .config/omarchy/themes/*) \
          .config/omarchy/polish-bin .local/share/icons/polish-tiles; do
   rm -rf "${HOME:?}/$d"
 done
-(cd "$SRC" && tar cf - .) | (cd ~ && tar xf - --no-same-owner)
-chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/{agent-bypass,omarchy-popover-dismiss,print-file} \
-  ~/.local/share/nautilus-python/extensions/*.py
-# `firewatch off|on|status` on PATH; this install is the "on" state.
-ln -sfn "$HERE/firewatch" ~/.local/bin/firewatch
-mkdir -p ~/.local/state/omarchy-firewatch && echo on > ~/.local/state/omarchy-firewatch/mode
+(cd "$SRC" && tar cf - "${paths[@]}") | (cd ~ && tar xf - --no-same-owner)
+chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/omarchy-popover-dismiss
+# Without the apps layer, hyprland.lua's require of apps.lua finds nothing: give it an empty file.
+[[ -f ~/.config/hypr/apps.lua ]] || echo "-- Your apps' window rules and keybindings go here." > ~/.config/hypr/apps.lua
+# `omaglass off|on|status` on PATH; this install is the "on" state.
+ln -sfn "$HERE/omaglass" ~/.local/bin/omaglass
+mkdir -p ~/.local/state/omaglass && echo on > ~/.local/state/omaglass/mode
 
-# File chooser previews from the thumbnail cache, Space -> sushi (portal-gtk LD_PRELOAD drop-in).
-FP=~/.local/lib/portal-fastpreview
-gcc -shared -fPIC -O2 -o "$FP/fastpreview.so" "$FP/fastpreview.c" $(pkg-config --cflags --libs gtk+-3.0) -ldl ||
-  { warn "fast-preview shim did not build: file chooser keeps stock previews"; rm -f ~/.config/systemd/user/xdg-desktop-portal-gtk.service.d/fastpreview.conf; }
+if ((APPS)); then
+  chmod +x ~/.local/bin/{agent-bypass,print-file,omaview} ~/.local/share/nautilus-python/extensions/*.py
+  # File chooser previews from the thumbnail cache, Space -> sushi (portal-gtk LD_PRELOAD drop-in).
+  FP=~/.local/lib/portal-fastpreview
+  gcc -shared -fPIC -O2 -o "$FP/fastpreview.so" "$FP/fastpreview.c" $(pkg-config --cflags --libs gtk+-3.0) -ldl ||
+    { warn "fast-preview shim did not build: file chooser keeps stock previews"; rm -f ~/.config/systemd/user/xdg-desktop-portal-gtk.service.d/fastpreview.conf; }
+fi
+
+# ---------------------------------------------------------------- wallpapers
+step "Wallpapers"
+"$HERE/wallpapers.sh" $EXTRA_WP || warn "some wallpapers did not download: re-run $HERE/wallpapers.sh"
 
 # ---------------------------------------------------------------- fonts
 step "SF fonts"
@@ -140,19 +170,22 @@ if ((ROOT)); then
   # Screenshot selection: blue fill, no square outline (wraps /usr/bin/slurp).
   sudo install -Dm755 "$EXTRA/slurp" /usr/local/bin/slurp
   # Chrome follows the theme color (omarchy-theme-set-browser writes color.json here).
-  sudo install -d -m755 /etc/opt/chrome/policies/managed
-  # Keep Hyprland/quickshell in RAM under memory pressure: memory.low must be set on every parent.
-  for u in user.slice "user-$UID.slice" "user@$UID.service"; do sudo systemctl set-property "$u" MemoryLow=4G; done
-  # A4 paper: en_GB locale for LC_PAPER/LC_MEASUREMENT (uwsm env below) + libpaper default.
-  if ! locale -a | grep -ix en_GB.utf8 >/dev/null; then
-    sudo sed -i 's/^#\s*en_GB.UTF-8 UTF-8/en_GB.UTF-8 UTF-8/' /etc/locale.gen && sudo locale-gen >/dev/null
+  ((APPS)) && sudo install -d -m755 /etc/opt/chrome/policies/managed
+  if ((MACHINE)); then
+    # Keep Hyprland/quickshell in RAM under memory pressure: memory.low must be set on every parent.
+    for u in user.slice "user-$UID.slice" "user@$UID.service"; do sudo systemctl set-property "$u" MemoryLow=4G; done
+    # A4 paper: en_GB locale for LC_PAPER/LC_MEASUREMENT (uwsm env below) + libpaper default.
+    if ! locale -a | grep -ix en_GB.utf8 >/dev/null; then
+      sudo sed -i 's/^#\s*en_GB.UTF-8 UTF-8/en_GB.UTF-8 UTF-8/' /etc/locale.gen && sudo locale-gen >/dev/null
+    fi
+    echo a4 | sudo tee /etc/papersize >/dev/null
   fi
-  echo a4 | sudo tee /etc/papersize >/dev/null
 fi
 
 # ---------------------------------------------------------------- Omarchy Calculator
-step "Omarchy Calculator"
-if [[ -x $EXTRA/calculator/src/install.sh ]]; then
+((APPS)) && step "Omarchy Calculator"
+if ((!APPS)); then :
+elif [[ -x $EXTRA/calculator/src/install.sh ]]; then
   # Build in a scratch copy so the bundle stays clean; installs to ~/.local (no sudo).
   build=$(mktemp -d)
   cp -r "$EXTRA/calculator/src/." "$build"
@@ -165,7 +198,7 @@ fi
 # ---------------------------------------------------------------- Rider
 # XWayland toolkit (native Wayland broke dialogs/focus on Hyprland) and the OpenGL pipeline
 # (smooth at high refresh rates). Rider's popup rules live in hyprland.lua.
-if [[ -s $EXTRA/rider.vmoptions ]]; then
+if ((APPS)) && [[ -s $EXTRA/rider.vmoptions ]]; then
   step "Rider vmoptions"
   shopt -s nullglob
   dirs=(~/.config/JetBrains/Rider*/)
@@ -205,7 +238,7 @@ fi
 
 # ---------------------------------------------------------------- user services, apps
 step "User services and app settings"
-update-desktop-database ~/.local/share/applications 2>/dev/null || true
+((APPS)) && { update-desktop-database ~/.local/share/applications 2>/dev/null || true; }
 systemctl --user daemon-reload
 # Appearance: Auto — light/dark theme pair at sunrise/sunset (location from the weather widget).
 systemctl --user enable --now auto-appearance.timer >/dev/null 2>&1 || true
@@ -224,11 +257,12 @@ if [[ -d ~/.config/Claude ]]; then
   fi
 fi
 
-# Weather location (also drives auto-appearance); keep one the widget already has.
+# Weather location (also drives auto-appearance; without one it asks geo.omarchy.org); keep one the widget already has.
 W=~/.local/state/omarchy/settings/weather.json
-[[ -f $W || ! -f $EXTRA/weather.json ]] || install -Dm644 "$EXTRA/weather.json" "$W"
+((MACHINE)) && [[ ! -f $W && -f $EXTRA/weather.json ]] && install -Dm644 "$EXTRA/weather.json" "$W"
 
 # ---------------------------------------------------------------- default apps
+if ((APPS)); then
 step "Default apps"
 mimes_of() { sed -n 's/^MimeType=//p' "/usr/share/applications/$1" | tr ';' ' '; }
 # Loupe opens every image type (hyprland.lua keeps it opaque).
@@ -250,9 +284,10 @@ xdg-mime default org.gnome.Decibels.desktop $(media org.gnome.Decibels.desktop a
 # Chrome is the browser; links still go through omarchy-browser.desktop (hyprland-mimeapps.list) to focus it.
 xdg-settings set default-web-browser google-chrome.desktop 2>/dev/null || true
 xdg-mime default google-chrome.desktop text/html application/xhtml+xml x-scheme-handler/about x-scheme-handler/unknown x-scheme-handler/mailto
+fi
 
 # A4 and millimetres in print dialogs (read by uwsm at login; LANG stays as is).
-locale -a | grep -ix en_GB.utf8 >/dev/null && for v in LC_PAPER LC_MEASUREMENT; do
+((MACHINE)) && locale -a | grep -ix en_GB.utf8 >/dev/null && for v in LC_PAPER LC_MEASUREMENT; do
   grep -qs "^export $v=" ~/.config/uwsm/env || { mkdir -p ~/.config/uwsm; echo "export $v=en_GB.UTF-8" >> ~/.config/uwsm/env; }
 done
 
@@ -271,6 +306,7 @@ omarchy icons set original >/dev/null 2>&1 || true
 hyprctl setcursor macOS 24 >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------- apply
+[[ $THEME == none ]] && THEME=$(cat ~/.local/state/omarchy/current/theme.name)
 step "Applying theme $THEME"
 # Runs the theme-set hooks: shell glass tokens, GTK/Qt colors, fonts, icons, Claude colors.
 omarchy theme set "$THEME"
@@ -281,5 +317,6 @@ if [[ -n ${errs//[[:space:]]/} ]]; then warn "Hyprland config errors:"; echo "$e
 
 step "Done"
 echo "Log out and back in once so the cursor, fonts and env (FREETYPE_PROPERTIES) reach every app."
-echo "Switch themes: omarchy theme set firewatch | firewatch-night"
-echo "Dark Gmail/Maps/Translate: chrome://extensions → Developer mode → Load unpacked → ~/.local/share/omarchy-google-dark"
+echo "Themes: omarchy theme set omaglass | omaglass-night | firewatch | firewatch-night (or any Omarchy theme)"
+echo "Wallpapers: omarchy background (families keep their picture across light/dark)"
+if ((APPS)); then echo "Dark Gmail/Maps/Translate: chrome://extensions → Developer mode → Load unpacked → ~/.local/share/omarchy-google-dark"; fi

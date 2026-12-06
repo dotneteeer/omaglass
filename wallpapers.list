@@ -1,0 +1,45 @@
+# Omaglass wallpapers: downloaded by wallpapers.sh, never stored in the repo (Apple's and artists' copyrights).
+# <set> <family> <light-theme url> <dark-theme url>
+# <set> <family> dynamic <dawn url> <day url> <dusk url> <night url>   (frame follows the sun)
+# set: main = installed by default, extra = install.sh --extra-wallpapers.
+# The family name is the file name in both themes: switching light <-> dark keeps the family.
+main  01-tahoe            https://media.512pixels.net/downloads/macos-wallpapers-6k/26-Tahoe-Light-6K.png https://media.512pixels.net/downloads/macos-wallpapers-6k/26-Tahoe-Dark-6K.png
+main  02-golden-gate      dynamic https://9to5mac.com/wp-content/uploads/sites/6/2026/08/golden-gate-4.png https://9to5mac.com/wp-content/uploads/sites/6/2026/08/golden-gate-6.png https://9to5mac.com/wp-content/uploads/sites/6/2026/08/golden-gate-9.png https://9to5mac.com/wp-content/uploads/sites/6/2026/08/golden-gate-1.png
+main  03-silk             https://media.512pixels.net/downloads/macos-wallpapers-6k/27-Golden-Gate.png https://media.512pixels.net/downloads/macos-wallpapers-6k/27-Golden-Gate-Dark.png
+main  04-sequoia          https://media.512pixels.net/downloads/macos-wallpapers-6k/15-Sequoia-Light-6K.jpg https://media.512pixels.net/downloads/macos-wallpapers-6k/15-Sequoia-Dark-6K.jpg
+main  05-sonoma           https://media.512pixels.net/downloads/macos-wallpapers-6k/14-Sonoma-Light.jpg https://media.512pixels.net/downloads/macos-wallpapers-6k/14-Sonoma-Dark.jpg
+main  06-ventura          https://media.512pixels.net/downloads/macos-wallpapers-6k/13-Ventura-Light.jpg https://media.512pixels.net/downloads/macos-wallpapers-6k/13-Ventura-Dark.jpg
+main  07-monterey         https://media.512pixels.net/downloads/macos-wallpapers-6k/12-Monterey-Light.jpg https://media.512pixels.net/downloads/macos-wallpapers-6k/12-Monterey-Dark.jpg
+main  08-big-sur          https://media.512pixels.net/downloads/macos-wallpapers-6k/11-Big-Sur-Color-Day-6k.jpg https://media.512pixels.net/downloads/macos-wallpapers-6k/11-Big-Sur-Color-Night-6k.jpg
+main  09-liquid-silk      https://w.wallhaven.cc/full/7j/wallhaven-7jwp69.jpg https://w.wallhaven.cc/full/5y/wallhaven-5yr153.png
+main  10-glass-spheres    https://w.wallhaven.cc/full/qr/wallhaven-qrl7lr.jpg https://w.wallhaven.cc/full/w5/wallhaven-w5mzmx.jpg
+main  11-glass-ribbon     https://w.wallhaven.cc/full/39/wallhaven-39k77v.jpg https://w.wallhaven.cc/full/7j/wallhaven-7j2wl9.jpg
+main  12-paper-waves      https://w.wallhaven.cc/full/3z/wallhaven-3z2j2d.jpg https://w.wallhaven.cc/full/qr/wallhaven-qrpygl.jpg
+main  13-dunes            https://w.wallhaven.cc/full/5g/wallhaven-5gj6y1.png https://w.wallhaven.cc/full/ex/wallhaven-exrqrr.jpg
+main  14-sands            https://w.wallhaven.cc/full/5g/wallhaven-5gkk65.jpg https://w.wallhaven.cc/full/kx/wallhaven-kxoqdm.jpg
+main  15-fabric           https://w.wallhaven.cc/full/jx/wallhaven-jxj3om.jpg https://w.wallhaven.cc/full/vg/wallhaven-vgdp25.jpg
+main  16-tahoe-beach      dynamic https://media.512pixels.net/downloads/macos-wallpapers-6k/26-Tahoe-Beach-Dawn.png https://media.512pixels.net/downloads/macos-wallpapers-6k/26-Tahoe-Beach-Day.png https://media.512pixels.net/downloads/macos-wallpapers-6k/26-Tahoe-Beach-Dusk.png https://media.512pixels.net/downloads/macos-wallpapers-6k/26-Tahoe-Beach-Night.png
+extra 17-mojave           https://media.512pixels.net/downloads/macos-wallpapers-6k/10-14-Day-6k.jpg https://media.512pixels.net/downloads/macos-wallpapers-6k/10-14-Night-6k.jpg
+extra 18-ventura-alt      https://w.wallhaven.cc/full/x8/wallhaven-x8m61v.png https://w.wallhaven.cc/full/p9/wallhaven-p9dzq3.jpg
+extra 19-imac-lines       https://w.wallhaven.cc/full/g7/wallhaven-g7w6v3.jpg https://w.wallhaven.cc/full/8o/wallhaven-8ogv6k.jpg
+extra 20-waves            https://w.wallhaven.cc/full/9o/wallhaven-9o57yk.png https://w.wallhaven.cc/full/3z/wallhaven-3z91ey.jpg
+extra 21-blue-waves       https://w.wallhaven.cc/full/d6/wallhaven-d6je3g.jpg https://w.wallhaven.cc/full/rr/wallhaven-rr9og7.png
+extra 22-glass-ink        https://w.wallhaven.cc/full/4x/wallhaven-4xxdro.jpg https://w.wallhaven.cc/full/83/wallhaven-83lq62.jpg
+extra 23-glass-spiral     https://w.wallhaven.cc/full/og/wallhaven-ogwg5l.png https://w.wallhaven.cc/full/gw/wallhaven-gw2r2e.jpg
+extra 24-glass-prism      https://w.wallhaven.cc/full/rd/wallhaven-rdw5vj.png https://w.wallhaven.cc/full/96/wallhaven-96vz5x.jpg
+extra 25-glass-crystal    https://w.wallhaven.cc/full/3k/wallhaven-3k6o8d.jpg https://w.wallhaven.cc/full/ly/wallhaven-lygeoq.png
+extra 26-flows            https://w.wallhaven.cc/full/je/wallhaven-jev2vp.jpg https://w.wallhaven.cc/full/m3/wallhaven-m328xy.jpg
+extra 27-light-lines      https://w.wallhaven.cc/full/3z/wallhaven-3zgyxy.png https://w.wallhaven.cc/full/zm/wallhaven-zm9zwo.png
+extra 28-macbook          https://w.wallhaven.cc/full/7p/wallhaven-7pd9l3.jpg https://w.wallhaven.cc/full/p9/wallhaven-p9zmr9.png
+extra 29-macbook-pro      https://w.wallhaven.cc/full/vq/wallhaven-vqxvd3.jpg https://w.wallhaven.cc/full/z8/wallhaven-z8p73o.jpg
+extra 30-rays             https://w.wallhaven.cc/full/g7/wallhaven-g72lm7.png https://w.wallhaven.cc/full/4x/wallhaven-4xz98z.jpg
+extra 31-sunset-water     https://w.wallhaven.cc/full/r2/wallhaven-r27qy1.jpg https://w.wallhaven.cc/full/zm/wallhaven-zm9zlv.jpg
+extra 32-sunset-dunes     https://w.wallhaven.cc/full/96/wallhaven-967kwd.jpg https://w.wallhaven.cc/full/9d/wallhaven-9dr8mw.jpg
+extra 33-fog              https://w.wallhaven.cc/full/85/wallhaven-85z1o1.jpg https://w.wallhaven.cc/full/9m/wallhaven-9mqvz1.png
+extra 34-desert           https://w.wallhaven.cc/full/q6/wallhaven-q638o5.jpg https://w.wallhaven.cc/full/d6/wallhaven-d62lxg.png
+extra 35-pastel           https://w.wallhaven.cc/full/xl/wallhaven-xlqx8z.png https://w.wallhaven.cc/full/xe/wallhaven-xe7jjd.png
+extra 36-pastel-hills     https://w.wallhaven.cc/full/j3/wallhaven-j3l5om.png https://w.wallhaven.cc/full/w5/wallhaven-w58vvr.jpg
+extra 37-big-sur-hills    https://w.wallhaven.cc/full/6d/wallhaven-6d2277.png https://w.wallhaven.cc/full/m9/wallhaven-m9l5v9.jpg
+extra 38-horizon          https://w.wallhaven.cc/full/96/wallhaven-96lm9k.jpg https://w.wallhaven.cc/full/9d/wallhaven-9d98z1.png
+extra 39-graphite         https://w.wallhaven.cc/full/l8/wallhaven-l868xy.jpg https://w.wallhaven.cc/full/1k/wallhaven-1kqvwg.jpg
+extra 40-violet-dunes     https://w.wallhaven.cc/full/j3/wallhaven-j38xqy.jpg https://w.wallhaven.cc/full/l3/wallhaven-l3q8vy.jpg

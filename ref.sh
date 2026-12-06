@@ -25,4 +25,4 @@ for p in omarchy.clock omarchy.audio omarchy.network omarchy.bluetooth; do
   ipc "$p" open; shot "${p#omarchy.}"; ipc "$p" close; sleep 0.4
 done
 omarchy-shell -q shell summon omarchy.osd '{"icon":"󰕾","message":"","value":"40","progressText":"40%","max":"100","duration":""}'; shot osd 0.5
-notify-send -a firewatch-ref "Reference" "Notification toast"; shot toast 0.8
+notify-send -a omaglass-ref "Reference" "Notification toast"; shot toast 0.8

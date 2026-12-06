@@ -1,19 +1,19 @@
 #!/bin/bash
-# Switch between the firewatch setup and stock Omarchy, and back, without losing anything.
+# Switch Omaglass (the UI layer) off to stock Omarchy, and back, without losing anything.
 #
-#   firewatch off [theme]   stock Omarchy look and behaviour (theme: Omarchy's default unless given)
-#   firewatch on            back to exactly the state `off` saved
-#   firewatch status
+#   omaglass off [theme]   stock Omarchy look and behaviour; the theme stays (or switch to [theme])
+#   omaglass on            back to exactly the state `off` saved, with the theme you are on now
+#   omaglass status
 #
-# `off` saves every "look" path of ./manifest plus the GNOME settings, theme and icon set into
-# ~/.local/state/omarchy-firewatch/stash-<time>.tgz, then puts Omarchy's stock file in place of each
-# one (or removes it). "apps" and "keep" paths stay: app keybindings live in ~/.config/hypr/apps.lua,
-# which the stock bindings.lua gets a require for. `on` unpacks the newest stash.
-# Root bits (the /usr/local/bin/slurp wrapper) need --root: `firewatch off --root`, `firewatch on --root`.
+# `off` saves every "ui" path of ./manifest plus the GNOME settings and icon set into
+# ~/.local/state/omaglass/stash-<time>.tgz, then puts Omarchy's stock file in place of each one
+# (or removes it). Themes, apps and machine paths stay: app rules and keybindings live in
+# ~/.config/hypr/apps.lua, which the stock hyprland.lua gets a require for. `on` unpacks the newest stash.
+# Root bits (the /usr/local/bin/slurp wrapper) need --root: `omaglass off --root`, `omaglass on --root`.
 set -euo pipefail
 
 HERE=$(dirname "$(readlink -f "$0")")
-STATE=~/.local/state/omarchy-firewatch
+STATE=~/.local/state/omaglass
 MODE_FILE=$STATE/mode
 OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
 STOCK=$OMARCHY_PATH/config
@@ -24,8 +24,8 @@ DCONF_KEYS=/org/gnome/desktop/
 say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31m!!\033[0m %s\n' "$*" >&2; exit 1; }
 
-look_paths() {  # existing look paths, globs expanded, relative to $HOME
-  (cd ~ && sed -nE 's/^look[[:space:]]+//p' "$HERE/manifest" | while read -r p; do compgen -G "$p" || true; done)
+ui_paths() {  # existing ui paths, globs expanded, relative to $HOME
+  (cd ~ && sed -nE 's/^ui[[:space:]]+//p' "$HERE/manifest" | while read -r p; do compgen -G "$p" || true; done)
 }
 mode() { cat "$MODE_FILE" 2>/dev/null || echo on; }
 latest_stash() { ls -1t "$STATE"/stash-*.tgz 2>/dev/null | head -1; }
@@ -40,14 +40,14 @@ reload_desktop() {
 
 slurp_wrapper() {  # $1 = off|on
   local w=/usr/local/bin/slurp
-  if [[ $1 == off && -e $w ]]; then sudo mv "$w" "$w.firewatch"
-  elif [[ $1 == on && -e $w.firewatch ]]; then sudo mv "$w.firewatch" "$w"; fi
+  if [[ $1 == off && -e $w ]]; then sudo mv "$w" "$w.omaglass"
+  elif [[ $1 == on && -e $w.omaglass ]]; then sudo mv "$w.omaglass" "$w"; fi
 }
 
 cmd_off() {
   local root=0 theme=""
   for a in "$@"; do [[ $a == --root ]] && root=1 || theme=$a; done
-  [[ $(mode) == on ]] || die "Already off (stash: $(latest_stash)). Run: firewatch on"
+  [[ $(mode) == on ]] || die "Already off (stash: $(latest_stash)). Run: omaglass on"
   mkdir -p "$STATE"
   local ts stash
   ts=$(date +%Y%m%d-%H%M%S)
@@ -55,18 +55,17 @@ cmd_off() {
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
 
-  say "Saving the firewatch state to $stash"
-  mapfile -t paths < <(look_paths)
+  say "Saving Omaglass to $stash"
+  mapfile -t paths < <(ui_paths)
   dconf dump "$DCONF_KEYS" > "$tmp/dconf.ini"
-  cat ~/.local/state/omarchy/current/theme.name > "$tmp/theme.name"
   omarchy-icons-current --id > "$tmp/icons.name"
   printf '%s\n' "${paths[@]}" > "$tmp/paths.txt"
   (cd ~ && tar czf "$tmp/home.tgz" "${paths[@]}")
-  tar czf "$stash" -C "$tmp" dconf.ini theme.name icons.name paths.txt home.tgz
+  tar czf "$stash" -C "$tmp" dconf.ini icons.name paths.txt home.tgz
 
-  say "Stopping firewatch services"
+  say "Stopping Omaglass services"
   systemctl --user disable --now "${UNITS[@]}" >/dev/null 2>&1 || true
-  # auto-appearance schedules its next run as transient timers; they would switch to a firewatch theme.
+  # auto-appearance schedules its next run as transient timers; they would switch the theme.
   systemctl --user stop "auto-appearance-at-*.timer" >/dev/null 2>&1 || true
   pkill -f "$HOME/.local/bin/omarchy-popover-dismiss" || true
   [[ -e $GLASS ]] && hyprctl plugin unload "$GLASS" >/dev/null 2>&1 || true
@@ -77,15 +76,14 @@ cmd_off() {
     case $p in
       .config/gtk-4.0/gtk.css)  # keep Omarchy's own glass block, drop our token import
         sed -i '/^@import url("omarchy-tokens.css");$/d; /^label { caret-color: transparent; }$/d' ~/"$p" ;;
-      .config/omarchy/themes/*) ;;  # removed after the theme switch
       *)
         rm -rf "${HOME:?}/$p"
         local s=$STOCK/${p#.config/}
         [[ $p == .config/* && -e $s ]] && cp -a "$s" ~/"$p" ;;
     esac
   done
-  # Stock bindings + the app keybindings that live on in apps.lua.
-  [[ -f ~/.config/hypr/apps.lua ]] && printf '\n-- firewatch off: app keybindings\nrequire("hypr.apps")\n' >> ~/.config/hypr/bindings.lua
+  # Stock hyprland.lua + the app rules and keybindings that live on in apps.lua.
+  [[ -f ~/.config/hypr/apps.lua ]] && printf '\n-- omaglass off: app rules and keybindings\nrequire("hypr.apps")\n' >> ~/.config/hypr/hyprland.lua
   systemctl --user daemon-reload
 
   say "Stock GNOME settings"
@@ -96,15 +94,17 @@ cmd_off() {
   hyprctl setcursor Adwaita 24 >/dev/null 2>&1 || true
   omarchy icons set papercraft >/dev/null 2>&1 || true
 
-  theme=${theme:-$(omarchy-theme-default)}
+  # Re-applying the theme regenerates its app configs without Omaglass's hooks.
+  # Re-applying the same theme would move to its next wallpaper: keep the one on screen.
+  local same=0; [[ -z $theme ]] && same=1
+  theme=${theme:-$(cat ~/.local/state/omarchy/current/theme.name)}
   say "Theme: $theme"
-  OMARCHY_THEME_WAIT=1 omarchy theme set "$theme" >/dev/null
-  for p in "${paths[@]}"; do [[ $p == .config/omarchy/themes/* ]] && rm -rf "${HOME:?}/$p"; done
+  OMARCHY_THEME_SKIP_BACKGROUND=$same OMARCHY_THEME_WAIT=1 omarchy theme set "$theme" >/dev/null
 
   ((root)) && slurp_wrapper off
   echo off > "$MODE_FILE"
   reload_desktop
-  say "Stock Omarchy. Back with: firewatch on$( ((root)) && echo ' --root')"
+  say "Stock Omarchy. Back with: omaglass on$( ((root)) && echo ' --root')"
   ((root)) || echo "(the slurp selection wrapper stays; add --root to swap it too)"
 }
 
@@ -122,7 +122,7 @@ cmd_on() {
   say "Restoring $(basename "$stash")"
   # The stock files that took their place go first, so nothing of stock is left mixed in.
   while read -r p; do rm -rf "${HOME:?}/$p"; done < "$tmp/paths.txt"
-  # Our bindings.lua has its own require of apps.lua; the stock one got it appended.
+  # Our hyprland.lua has its own require of apps.lua; the stock one got it appended.
   tar xzf "$tmp/home.tgz" -C ~
   dconf load "$DCONF_KEYS" < "$tmp/dconf.ini"
   systemctl --user daemon-reload
@@ -132,20 +132,20 @@ cmd_on() {
   omarchy icons set "$(cat "$tmp/icons.name")" >/dev/null 2>&1 || true
   [[ -e $GLASS ]] && hyprctl plugin load "$GLASS" >/dev/null 2>&1 || true
 
-  local theme; theme=$(cat "$tmp/theme.name")
+  local theme; theme=$(cat ~/.local/state/omarchy/current/theme.name)
   say "Theme: $theme"
-  OMARCHY_THEME_WAIT=1 omarchy theme set "$theme" >/dev/null
+  OMARCHY_THEME_SKIP_BACKGROUND=1 OMARCHY_THEME_WAIT=1 omarchy theme set "$theme" >/dev/null
   ((root)) && slurp_wrapper on
   echo on > "$MODE_FILE"
   reload_desktop
-  say "Firewatch is back."
+  say "Omaglass is back."
 }
 
 cmd_status() {
   local built; built=$(sed -n 's/^omarchy //p' "$HERE/extra/versions" 2>/dev/null)
   echo "mode:      $(mode)"
   echo "stash:     $(latest_stash || true)"
-  echo "omarchy:   $(omarchy version 2>/dev/null)   (firewatch made on ${built:-?})"
+  echo "omarchy:   $(omarchy version 2>/dev/null)   (Omaglass made on ${built:-?})"
   echo "hyprglass: $(hyprctl plugin list 2>/dev/null | grep -q hyprglass && echo loaded || echo not loaded)"
 }
 

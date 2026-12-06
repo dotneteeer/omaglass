@@ -1,39 +1,46 @@
-# Paths (relative to $HOME, bash globs) that make up this setup, one per line, with a class:
-#   look  the firewatch look and behaviour: `firewatch off` puts Omarchy's stock file in its place
-#         (when $OMARCHY_PATH/config has one) or removes it; `firewatch on` brings it back
-#   apps  app fixes and personal tools: kept in both modes
-#   keep  machine/personal settings that are not part of the look: kept in both modes
+# Paths (relative to $HOME, bash globs) that make up this setup, one per line, with a layer:
+#   ui       Omaglass itself: the look and behaviour. `omaglass off` puts Omarchy's stock file in its
+#            place (when $OMARCHY_PATH/config has one) or removes it; `omaglass on` brings it back
+#   theme    themes (palette + icons; wallpapers are downloaded by wallpapers.sh): kept in both modes
+#   apps     apps on this machine, their fixes, settings and keybindings: kept in both modes,
+#            install.sh --no-apps skips them
+#   machine  this computer and its owner (monitor, input, memory protection): kept in both modes,
+#            install.sh --no-machine skips them
 # collect.sh snapshots every line into files/; install.sh copies files/ back.
 
-look .config/hypr/hyprland.lua
-look .config/hypr/autostart.lua
-look .config/hypr/bindings.lua
-look .config/hypr/looknfeel.lua
-look .config/hypr/liquidglass.lua
-look .config/hypr/x11-undecorated.sh
-look .config/omarchy/shell.json
-look .config/omarchy/plugins
-look .config/omarchy/hooks/theme-set.d/claude-desktop.sh
-look .config/omarchy/hooks/theme-set.d/glass-tokens.sh
-look .config/omarchy/hooks/theme-set.d/gtk-tokens.sh
-look .config/omarchy/hooks/theme-set.d/light-density.sh
-look .config/omarchy/hooks/theme-set.d/tahoe-look.sh
-look .config/omarchy/polish-bin
-look .config/omarchy/sf-icons
-look .config/omarchy/themes/firewatch
-look .config/omarchy/themes/firewatch-night
-look .config/fontconfig/conf.d
-look .config/gtk-4.0/gtk.css
-look .config/qtengine/config.json
-look .config/systemd/user/auto-appearance.service
-look .config/systemd/user/auto-appearance.timer
-look .config/systemd/user/download-notify.service
-look .local/bin/omarchy-popover-dismiss
-look .icons/default/index.theme
-look .local/share/fonts/omarchy-sf-icons.ttf
-look .local/share/icons/claude-clean.png
-look .local/share/icons/polish-tiles
-look .local/share/icons/MacTahoe-*
+ui .config/hypr/hyprland.lua
+ui .config/hypr/autostart.lua
+ui .config/hypr/bindings.lua
+ui .config/hypr/looknfeel.lua
+ui .config/hypr/liquidglass.lua
+ui .config/hypr/x11-undecorated.sh
+ui .config/omarchy/shell.json
+ui .config/omarchy/plugins
+ui .config/omarchy/hooks/theme-set.d/claude-desktop.sh
+ui .config/omarchy/hooks/theme-set.d/glass-tokens.sh
+ui .config/omarchy/hooks/theme-set.d/gtk-tokens.sh
+ui .config/omarchy/hooks/theme-set.d/light-density.sh
+ui .config/omarchy/hooks/theme-set.d/tahoe-look.sh
+ui .config/omarchy/hooks/theme-set.d/wallpaper-family.sh
+ui .config/omarchy/polish-bin
+ui .config/omarchy/sf-icons
+ui .config/fontconfig/conf.d
+ui .config/gtk-4.0/gtk.css
+ui .config/qtengine/config.json
+ui .config/systemd/user/auto-appearance.service
+ui .config/systemd/user/auto-appearance.timer
+ui .config/systemd/user/download-notify.service
+ui .local/bin/omarchy-popover-dismiss
+ui .icons/default/index.theme
+ui .local/share/fonts/omarchy-sf-icons.ttf
+ui .local/share/icons/claude-clean.png
+ui .local/share/icons/polish-tiles
+ui .local/share/icons/MacTahoe-*
+
+theme .config/omarchy/themes/omaglass
+theme .config/omarchy/themes/omaglass-night
+theme .config/omarchy/themes/firewatch
+theme .config/omarchy/themes/firewatch-night
 
 apps .config/hypr/apps.lua
 apps .config/gtk-3.0/settings.ini
@@ -54,6 +61,6 @@ apps .local/bin/omaview
 apps .local/lib/agent-bypass
 apps .local/share/omarchy-google-dark
 
-keep .config/hypr/input.lua
-keep .config/hypr/monitors.lua
-keep .config/systemd/user/session.slice.d/50-ui-priority.conf
+machine .config/hypr/input.lua
+machine .config/hypr/monitors.lua
+machine .config/systemd/user/session.slice.d/50-ui-priority.conf
