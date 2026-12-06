@@ -109,6 +109,16 @@ PanelWindow {
   property int dragIndex: -1
   property int dropIndex: -1
   property real dragOffset: 0
+  // user: a pinned app pulled off the dock, as on macOS: it follows the pointer on a layer of
+  // its own (no glass around it), says "Remove", and goes in a puff when let go.
+  property bool dragOff: false
+  property string dragOffKey: ""
+  onDragOffChanged: if (dragOff) { removePuff.stop(); ghost.puff = 0 }
+  property string dragOffIcon: ""
+  property point dragOffPoint: Qt.point(0, 0)
+  // The dock window's corner on its screen, for the full-screen ghost layer.
+  readonly property point screenOrigin: Qt.point(position === "right" ? (screen ? screen.width - width : 0) : 0,
+    position === "bottom" ? (screen ? screen.height - height : 0) : 0)
   readonly property bool dragging: dragIndex >= 0
   // Off while a drop resets the slots: they snap to where the reorder puts
   // them rather than sliding back from where they stepped aside. Set before
@@ -719,6 +729,66 @@ PanelWindow {
     }
   }
 
+  // user: the app pulled off the dock, and its puff once let go.
+  PanelWindow {
+    screen: window.screen
+    visible: window.dragOff || removePuff.running
+    color: "transparent"
+    anchors { top: true; bottom: true; left: true; right: true }
+    exclusionMode: ExclusionMode.Ignore
+    mask: Region {}
+    WlrLayershell.namespace: "omarchy-dock-drag"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    Item {
+      id: ghost
+      readonly property real size: window.iconSize * 1.15
+      width: size
+      height: size
+      x: window.dragOffPoint.x - size / 2
+      y: window.dragOffPoint.y - size / 2
+      property real puff: 0
+      scale: 1 + puff * 0.5
+      opacity: 1 - puff
+
+      AppIcon {
+        anchors.fill: parent
+        source: window.dragOffIcon
+      }
+
+      Rectangle {
+        visible: window.dragOff
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.top
+        anchors.bottomMargin: 8
+        width: removeText.implicitWidth + 20
+        height: removeText.implicitHeight + 8
+        radius: height / 2
+        color: Qt.rgba(0, 0, 0, 0.55)
+
+        Text {
+          id: removeText
+          anchors.centerIn: parent
+          text: "Remove"
+          color: "#ffffff"
+          font.family: Style.font.family
+          font.pixelSize: Style.font.body
+        }
+      }
+    }
+
+    NumberAnimation {
+      id: removePuff
+      target: ghost
+      property: "puff"
+      from: 0
+      to: 1
+      duration: Style.duration(200)
+      easing.type: Easing.OutCubic
+    }
+  }
+
   component AppSlot: Slot {
     id: appSlot
 
@@ -776,7 +846,8 @@ PanelWindow {
       // A press that wanders is a drag in the making, not a click.
       if (Math.hypot(point.x - appSlot.pressPoint.x, point.y - appSlot.pressPoint.y) > Style.space(4)) appSlot.dragged = true
       if (!window.dragging) {
-        if (Math.abs(delta) < Style.space(6)) return
+        // user: a pull straight off the dock starts a drag too (to remove the app).
+        if (Math.hypot(point.x - appSlot.pressPoint.x, point.y - appSlot.pressPoint.y) < Style.space(6)) return
         window.closeMenu()
         // The landing slot first: with the dragged slot set and no landing
         // slot yet, every slot before it would count as in between and step
@@ -785,12 +856,34 @@ PanelWindow {
         window.dragIndex = appSlot.index
       }
       if (!appSlot.lifted) return
+      // user: how far the pointer has left the dock, away from the screen edge.
+      var away = window.position === "bottom" ? appSlot.pressPoint.y - point.y
+        : window.position === "top" ? point.y - appSlot.pressPoint.y
+        : window.position === "left" ? point.x - appSlot.pressPoint.x
+        : appSlot.pressPoint.x - point.x
+      window.dragOff = !!appSlot.modelData && appSlot.modelData.pinned && away > window.slotSize
+      if (window.dragOff) {
+        window.dragOffKey = appSlot.key
+        window.dragOffIcon = window.dock.iconFor(appSlot.modelData)
+        var at = body.mapToItem(window.contentItem, point.x, point.y)
+        window.dragOffPoint = Qt.point(at.x + window.screenOrigin.x, at.y + window.screenOrigin.y)
+        return
+      }
       window.dragOffset = delta
       window.dropIndex = DockModel.dropIndex(appSlot.index, delta, window.slotSize, appRepeater.count)
     }
 
     mouse.onReleased: function(event) {
       if (!appSlot.lifted) return
+      if (window.dragOff) {
+        var key = window.dragOffKey
+        appSlot.dragged = true
+        window.dragOff = false
+        window.endDrag()
+        removePuff.restart()
+        window.dock.setPinned(key, false)
+        return
+      }
       window.dropPoint = appSlot.mapToItem(body, event.x, event.y)
       var from = window.dragIndex
       var to = window.dropIndex
@@ -799,7 +892,7 @@ PanelWindow {
       window.dock.moveItem(from, to)
     }
 
-    mouse.onCanceled: if (appSlot.lifted) window.endDrag()
+    mouse.onCanceled: if (appSlot.lifted) { window.dragOff = false; window.endDrag() }
 
     mouse.onClicked: function(event) {
       // A drag ends in a release over the app, which is not a click on it.
@@ -829,6 +922,7 @@ PanelWindow {
       }
       // user: no magnification (macOS default); the icon darkens while pressed.
       scale: appSlot.lifted ? 1.15 : 1
+      opacity: appSlot.lifted && window.dragOff ? 0 : 1
       layer.enabled: appSlot.pressed && !appSlot.lifted
       layer.effect: MultiEffect { brightness: -0.35 }
       transformOrigin: window.popOrigin
@@ -872,33 +966,6 @@ PanelWindow {
       y: window.vertical ? 0 : window.topInset + window.iconInset + (window.iconSize - length) / 2
     }
 
-    // user: the app's name over a hovered icon, as macOS shows it.
-    Rectangle {
-      id: nameTip
-      readonly property real cx: window.leftInset + window.iconInset + window.iconSize / 2
-      readonly property real cy: window.topInset + window.iconInset + window.iconSize / 2
-      readonly property real off: window.iconSize / 2 + Style.spacing.md + 4
-      opacity: appSlot.hovered && !window.menuOpen && !window.dragging && nameText.text !== "" ? 1 : 0
-      visible: opacity > 0
-      Behavior on opacity { NumberAnimation { duration: Style.duration(90) } }
-      width: nameText.implicitWidth + 20
-      height: nameText.implicitHeight + 10
-      radius: height / 2
-      color: Commons.Color.tooltip.background
-      border.width: 1
-      border.color: Commons.Color.tooltip.border
-      x: window.position === "left" ? cx + off : window.position === "right" ? cx - off - width : cx - width / 2
-      y: window.position === "top" ? cy + off : window.position === "bottom" ? cy - off - height : cy - height / 2
-
-      Text {
-        id: nameText
-        anchors.centerIn: parent
-        text: appSlot.entry ? appSlot.entry.name : ""
-        color: Commons.Color.tooltip.text
-        font.family: Style.font.family
-        font.pixelSize: Style.font.body
-      }
-    }
   }
 
   // A theme switch redraws Omarchy's app icons. The icon on screen stays until
