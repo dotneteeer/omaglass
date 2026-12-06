@@ -1225,6 +1225,17 @@ Item {
       return
     }
 
+    // user: claude.ai web notifications open Claude Desktop. Chrome still gets
+    // the click: the claude-to-desktop extension hands the chat to Desktop
+    // (~/.local/share/claude-to-desktop); then Desktop is raised over Chrome.
+    if (row && /(^|\.)claude\.ai$/.test(Markup.hostname(row.source))) {
+      invokeSenderAction(key, "default")
+      if (!claudeDesktopWindow()) Util.execArgv(["gtk-launch", "com.anthropic.Claude"])
+      claudeFocusTimer.restart()
+      closeToast(key, "activated", instant)
+      return
+    }
+
     var handled = invokeSenderAction(key, "default")
     if (!handled && row) {
       // Source first, link last: a Slack message quoting a link is still a
@@ -1243,6 +1254,12 @@ Item {
   //
   // Copying the code Detect.js found in a card.
   Process { id: clipProc; running: false }
+
+  // user: see activate() — raise Claude Desktop after Chrome focused itself.
+  function claudeDesktopWindow() {
+    return mostRecent(openWindows().filter(function(w) { return w.wmClass === "com.anthropic.Claude" }))
+  }
+  Timer { id: claudeFocusTimer; interval: 1200; onTriggered: service.focusWindow(service.claudeDesktopWindow()) }
 
   function runClip(args) {
     clipProc.running = false

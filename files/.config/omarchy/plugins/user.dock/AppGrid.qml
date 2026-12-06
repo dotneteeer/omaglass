@@ -301,21 +301,17 @@ Item {
         onClicked: root.menuEntry = null
       }
 
-      ConfirmDialog {
+      // user: a macOS alert instead of Ui/ConfirmDialog (see MacAlert.qml).
+      MacAlert {
         id: uninstallConfirm
 
         anchors.fill: parent
         opened: !!root.uninstallEntry
         z: 10
         message: Commons.I18n.t("common.uninstallConfirm").arg(root.uninstallEntry && root.appLibrary ? root.appLibrary.entryName(root.uninstallEntry) : "")
+        iconSource: root.uninstallEntry && root.dock ? root.dock.appIconSource(root.uninstallEntry.icon) : ""
         confirmText: Commons.I18n.t("common.uninstall")
-        background: Commons.Color.menu.background
-        foreground: Commons.Color.menu.text
-        scrim: Commons.Color.menu.scrim
-        selectedBackground: Commons.Color.menu.selectedBackground
-        selectedText: Commons.Color.menu.selectedText
         fontFamily: Style.font.menuFamily
-        cornerRadius: Style.cornerRadius
         onCanceled: root.cancelUninstall()
         onConfirmed: root.confirmUninstall()
       }

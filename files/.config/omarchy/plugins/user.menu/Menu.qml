@@ -7,6 +7,7 @@ import QtQuick.Effects
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "../user.dock" as DockUi
 import "MenuModel.js" as MenuModel
 import "file:/usr/share/omarchy/shell/services" as ShellServices
 
@@ -1125,7 +1126,7 @@ Item {
     if (!root.cursorActive || root.selectedIndex < 0 || root.selectedIndex >= displayModel.count) return
     var row = displayModel.get(root.selectedIndex)
     if (!row || row.kind !== "app") return
-    root.deleteTarget = { appId: row.appId, label: row.label }
+    root.deleteTarget = { appId: row.appId, label: row.label, icon: row.appIcon }
     deleteConfirm.selectedIndex = 1
     root.deleteConfirmOpen = true
   }
@@ -1989,21 +1990,16 @@ Item {
           }
         }
 
-        ConfirmDialog {
+        // user: a macOS alert instead of Ui/ConfirmDialog (user.dock/MacAlert.qml).
+        DockUi.MacAlert {
           id: deleteConfirm
-
           anchors.fill: parent
           opened: root.deleteConfirmOpen
           z: 10
           message: Commons.I18n.t("common.uninstallConfirm").arg((root.deleteTarget && root.deleteTarget.label) || "")
+          iconSource: root.deleteTarget && root.deleteTarget.icon && root.appLibrary ? root.appIconSource(root.deleteTarget.icon) : ""
           confirmText: Commons.I18n.t("common.uninstall")
-          background: root.background
-          foreground: root.foreground
-          scrim: root.scrim
-          selectedBackground: root.selectedBackground
-          selectedText: root.selectedText
           fontFamily: root.fontFamily
-          cornerRadius: root.cornerRadius
           onCanceled: root.cancelDelete()
           onConfirmed: root.confirmDelete()
         }
