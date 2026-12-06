@@ -59,6 +59,9 @@ hl.config({
       color_inactive = shadow_inactive,
     },
     -- Window blur comes from Omarchy's Glassy mode (omarchy hyprland window transparency glassy).
+    -- The workspace behind an open scratchpad (Super+S) is blurred, as the glassy windows
+    -- used to show it; windows are opaque now. Costs GPU only while the scratchpad is up.
+    blur = { special = true },
   },
   -- During an animated resize Hyprland stretched the edge pixels of the old frame over the
   -- gap (text in Files turned into a barcode). Leave the gap plain.
