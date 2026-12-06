@@ -1,0 +1,26 @@
+#!/bin/bash
+# Text color for the clear bar (user.bar), as macOS does it: one of the two theme colors over the
+# bare wallpaper, never Omarchy's "mist" (a whitish band behind the bar over busy or mid-tone strips).
+# Same arguments as omarchy-bar-text-color: position bar_size text_color contrast_color [--spans …].
+r=$(omarchy-bar-text-color "$@")
+[[ $r == mist ]] || { echo "$r"; exit; }
+
+pos=$1 size=$2 fg=$3 bg=$4
+case $pos in top) g=north ;; bottom) g=south ;; *) echo "$fg"; exit ;; esac
+img=$(readlink -f ~/.local/state/omarchy/current/background)
+# Luminance along the strip under the bar; the theme color whose worst 10% reads best wins
+# (like omarchy-bar-text-color's own choice, without the band).
+lums=$(magick "$img[0]" -scale 1920x1080^ -gravity center -extent 1920x1080 -gravity $g -crop "1920x${size}+0+0" +repage \
+  -scale 240x1! -colorspace gray -depth 8 -compress none pgm:- 2>/dev/null) ||
+  { echo "$fg"; exit; }
+awk -v fg="$fg" -v bg="$bg" '
+  function lin(c) { c = strtonum("0x" c) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ^ 2.4 }
+  function lum(h) { return 0.2126 * lin(substr(h, 2, 2)) + 0.7152 * lin(substr(h, 4, 2)) + 0.0722 * lin(substr(h, 6, 2)) }
+  function cr(a, b) { return a > b ? (a + 0.05) / (b + 0.05) : (b + 0.05) / (a + 0.05) }
+  { sub(/#.*/, ""); for (i = 1; i <= NF; i++) t[++k] = $i }
+  END {
+    n = t[2] * t[3]; max = t[4]; lf = lum(fg); lb = lum(bg)
+    for (i = 1; i <= n; i++) { c = t[4 + i] / max; l = c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ^ 2.4; f[i] = cr(lf, l); b[i] = cr(lb, l) }
+    asort(f); asort(b); p = int(n * 0.1) + 1
+    print (f[p] >= b[p] ? fg : bg)
+  }' <<< "$lums"

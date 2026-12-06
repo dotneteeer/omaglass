@@ -1,7 +1,8 @@
 # Build "Omarchy SF Icons": Nerd Font codepoints used by the Omarchy shell, drawn with
 # SF Symbols from SF-Pro.ttf. fontconfig puts it behind SF Pro Text for quickshell only,
 # so shell widgets show SF Symbols without cloning them.
-# Run: <python with fonttools> build.py   (output: ~/.local/share/fonts/omarchy-sf-icons.ttf)
+# Run: uv run --with fonttools==4.55.0 --with skia-pathops python build.py   (output: ~/.local/share/fonts/omarchy-sf-icons.ttf)
+# (fonttools 4.56+ writes cubic glyf flags the subset cannot keep: "Cubic flags require the extended GLYF table")
 import os
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
@@ -24,6 +25,20 @@ MAP = {
     0xF092E: 0x648,  # wifi off -> wifi.slash
     0xF0200: 0x886,  # ethernet -> point.3.filled.connected
     0xF0379: 0x8B9, 0xF037A: 0x8B9,  # monitor(s) -> display
+    # Weather (Weather Icons codepoints of the weather widget/panel, Model.js iconForCode):
+    # the thin outline set read as smudges in the bar; filled SF weather symbols instead.
+    0xE30D: 0x1AE,  # day sunny -> sun.max.fill
+    0xE32B: 0x1C1,  # night clear -> moon.stars.fill
+    0xE302: 0x1D5,  # day cloudy -> cloud.sun.fill
+    0xE32E: 0x1DB,  # night cloudy -> cloud.moon.fill
+    0xE33D: 0x1C3,  # cloudy / default -> cloud.fill
+    0xE313: 0x1CB, 0xE346: 0x1CB,  # fog -> cloud.fog.fill
+    0xE308: 0x1D7,  # day showers -> cloud.sun.rain.fill
+    0xE333: 0x1DD,  # night showers -> cloud.moon.rain.fill
+    0xE30A: 0x1CF, 0xE327: 0x1CF, 0xE31A: 0x1CF,  # snow -> cloud.snow.fill
+    0xE3AD: 0x1D1,  # sleet -> cloud.sleet.fill
+    0xE31D: 0x1E1,  # thunderstorm -> cloud.bolt.rain.fill
+    0xE318: 0x1C7,  # rain -> cloud.rain.fill
 }
 
 font = TTFont(SRC)

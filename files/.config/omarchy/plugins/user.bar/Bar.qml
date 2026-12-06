@@ -1635,8 +1635,9 @@ Item {
     sampledKey = sampleKey()
     sampledSpans = widgetSpans()
     sampledAnswer = ""
+    // user: Omaglass picks a theme color instead of the mist band (polish-bin/bar-text-color).
     transparentForegroundProc.command = [
-      "omarchy-bar-text-color",
+      Quickshell.env("HOME") + "/.config/omarchy/polish-bin/bar-text-color",
       root.position,
       String(root.barSize),
       colorHex(root.themeForeground),
