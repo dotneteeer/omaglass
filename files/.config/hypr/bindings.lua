@@ -82,6 +82,13 @@ local function move_window_to(ws)
     end
     if lift then drop(lift) end
     local cur = hl.get_active_workspace()
+    -- user: out of an open scratchpad: moved by address, Hyprland also hides the scratchpad,
+    -- so the window is seen landing in its new place (moved as the active window, the
+    -- scratchpad stayed up over it and the window faded out of sight).
+    if w and w.workspace and w.workspace.special then
+      hl.dispatch(hl.dsp.window.move({ workspace = ws, window = "address:" .. w.address }))
+      return
+    end
     if not w or w.pinned or not w.workspace or type(w.workspace.id) ~= "number" or w.workspace.id < 0
       or (cur and tostring(cur.id) == ws) then
       hl.dispatch(hl.dsp.window.move({ workspace = ws }))
