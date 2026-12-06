@@ -939,6 +939,9 @@ BarWidget {
     id: trayIconRoot
     required property var icon
     property string itemId: ""
+    // user: on the bar strip follow barForeground (theme + wallpaper text colour) like
+    // every other bar icon; popups keep the theme foreground.
+    property color tint: root.foreground
     readonly property string glyph: root.iconGlyph(itemId)
     readonly property bool tinted: glyph === "" && root.iconIsSymbolic(icon)
 
@@ -950,7 +953,7 @@ BarWidget {
       text: trayIconRoot.glyph
       fontFamily: root.fontFamily
       fontSize: Style.bar.iconFont
-      color: root.foreground
+      color: trayIconRoot.tint
     }
 
     Image {
@@ -970,7 +973,7 @@ BarWidget {
     Rectangle {
       id: trayIconFill
       anchors.fill: parent
-      color: root.foreground
+      color: trayIconRoot.tint
       visible: false
       layer.enabled: true
     }
@@ -1018,6 +1021,7 @@ BarWidget {
       height: Style.bar.iconSize
       icon: trayItemRoot.modelData.icon
       itemId: String(trayItemRoot.modelData.id || "")
+      tint: root.bar ? root.bar.barForeground : root.foreground
     }
 
     MouseArea {
