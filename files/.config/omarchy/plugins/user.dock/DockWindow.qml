@@ -38,7 +38,9 @@ PanelWindow {
     var toplevels = Hyprland.toplevels.values
     for (var i = 0; i < toplevels.length; i++) {
       var toplevel = toplevels[i]
-      if (!toplevel.workspace || toplevel.workspace.id !== workspaceId) continue
+      // user: an open scratchpad covers the workspace: its windows decide (see specialName).
+      if (!toplevel.workspace) continue
+      if (specialName !== "" ? toplevel.workspace.name !== specialName : toplevel.workspace.id !== workspaceId) continue
       var ipc = toplevel.lastIpcObject
       mode = Math.max(mode, ipc && ipc.fullscreen ? ipc.fullscreen : 0)
     }
