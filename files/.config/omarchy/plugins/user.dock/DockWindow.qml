@@ -48,9 +48,11 @@ PanelWindow {
   // Whether a fullscreen window is over the dock, worked out afresh: asked in
   // the middle of a switch of workspace, the properties above may not have
   // caught up with it yet.
+  // user: a fullscreen window no longer covers the dock: it waits tucked over it, as on macOS.
   function covered() {
-    return currentFullscreenMode() >= 2
+    return false
   }
+  readonly property bool fullscreen: fullscreenMode >= 2
   readonly property bool floating: !!dock && dock.isFloating(workspaceId)
   // Whether the workspace has a window on it. One minimized to the dock waits
   // on a workspace of its own, so it does not count.
@@ -65,14 +67,14 @@ PanelWindow {
   // the wallpaper of an empty one.
   readonly property bool glassy: !!dock && (dock.background === "glassy" || (dock.background === "auto" && occupied))
   readonly property bool present: !!dock && dock.visibility !== "off" && (floating || !!workspace)
-  readonly property bool shown: present && fullscreenMode < 2
+  readonly property bool shown: present
   // A hidden dock waits off screen until the pointer reaches its edge, and
   // stays while the pointer, a menu, or a drag still needs it. As it comes, the
   // dock stays out on an empty workspace, where it is the way to start
   // something, and hides once the workspace has a window. It can also be set to
   // stay out always or to hide always. A maximized window hides it either way,
   // so it can still be called up.
-  readonly property bool autohide: !!dock && (dock.visibility === "hidden" || fullscreenMode === 1 || (dock.visibility === "first-app" && occupied))
+  readonly property bool autohide: !!dock && (dock.visibility === "hidden" || fullscreenMode >= 1 || (dock.visibility === "first-app" && occupied))
   property bool revealed: false
   readonly property bool menuOpen: menuItem !== null || settingsMenu
   readonly property bool tucked: autohide && !(revealed || menuOpen || dragging || movingDock || holdOpen || insertIndex >= 0)
@@ -332,7 +334,8 @@ PanelWindow {
 
   color: "transparent"
   WlrLayershell.namespace: "omarchy-dock"
-  WlrLayershell.layer: WlrLayer.Top
+  // user: over a fullscreen window the dock needs the overlay layer, or Hyprland draws it beneath.
+  WlrLayershell.layer: window.fullscreen ? WlrLayer.Overlay : WlrLayer.Top
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
   // Kept clear of the bar's reserved edge, without reserving one of its own:
   // floating windows go where they are put.
@@ -358,6 +361,12 @@ PanelWindow {
   }
 
   onAutohideChanged: window.revealed = false
+
+  Timer {
+    id: fullscreenReveal
+    interval: 250
+    onTriggered: if (edgeHover.hovered) window.revealed = true
+  }
 
   Timer {
     id: hideTimer
@@ -388,8 +397,14 @@ PanelWindow {
     HoverHandler {
       id: edgeHover
       onHoveredChanged: {
-        if (hovered) window.revealed = true
-        else hideTimer.restart()
+        // user: over a fullscreen window the pointer has to rest at the edge a moment, as on macOS.
+        if (hovered) {
+          if (window.fullscreen && window.tucked) fullscreenReveal.restart()
+          else window.revealed = true
+        } else {
+          fullscreenReveal.stop()
+          hideTimer.restart()
+        }
       }
     }
   }

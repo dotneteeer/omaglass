@@ -105,7 +105,10 @@ Item {
   // Style.easeOut matches). The fill and the text both follow it, with the
   // bar's and every label's own color fades held off meanwhile: stacked, those
   // chase each other and leave text trailing well behind the icons.
-  property real consoleBlend: consoleShown ? 1 : 0
+  // user: macOS full screen: the menu bar slides down over a fullscreen window while the
+  // pointer is at the top edge (BarPanel's peek strip), on the theme background.
+  property bool fullscreenPeek: false
+  property real consoleBlend: consoleShown || fullscreenPeek ? 1 : 0
   Behavior on consoleBlend {
     NumberAnimation {
       id: consoleBlendAnimation
@@ -2127,7 +2130,36 @@ Item {
     color: "transparent"
     surfaceFormat.opaque: false
     WlrLayershell.namespace: "omarchy-bar"
-    WlrLayershell.layer: WlrLayer.Top
+    // user: over a fullscreen window the bar sits in the overlay layer, slid off the edge until it
+    // peeks (see fullscreenPeek). Lifted only at peek time, Hyprland kept it faded out.
+    WlrLayershell.layer: underFullscreen ? WlrLayer.Overlay : WlrLayer.Top
+    readonly property bool peeking: underFullscreen && root.fullscreenPeek
+    property real peekShown: peeking ? 1 : 0
+    Behavior on peekShown { NumberAnimation { duration: Style.duration(barWindow.peeking ? 180 : 156); easing.type: Easing.OutCubic } }
+    onUnderFullscreenChanged: if (!underFullscreen) root.fullscreenPeek = false
+
+    // A strip along the top edge over the fullscreen window: resting the pointer there brings the bar.
+    PanelWindow {
+      screen: barWindow.screen
+      visible: barWindow.underFullscreen && !root.fullscreenPeek && root.position === "top"
+      anchors { top: true; left: true; right: true }
+      implicitHeight: 2
+      exclusionMode: ExclusionMode.Ignore
+      color: "transparent"
+      WlrLayershell.namespace: "omarchy-bar-peek"
+      WlrLayershell.layer: WlrLayer.Overlay
+      HoverHandler { onHoveredChanged: hovered ? peekDwell.restart() : peekDwell.stop() }
+      Timer { id: peekDwell; interval: 250; onTriggered: root.fullscreenPeek = true }
+    }
+    Timer {
+      id: peekLeave
+      interval: 400
+      onTriggered: if (!peekHover.hovered && !root.activePopout) root.fullscreenPeek = false
+    }
+    Connections {
+      target: root
+      function onActivePopoutChanged() { if (!root.activePopout && barWindow.peeking) peekLeave.restart() }
+    }
 
     // Only drop input while fullscreen covers the screen. A special workspace
     // exposes the bar above the normal workspace beneath it.
@@ -2155,7 +2187,7 @@ Item {
     // above whenever a window on any other workspace leaves fullscreen, or
     // the layer remaps. The invisible strip would then take the clicks meant
     // for the top of the fullscreen window.
-    mask: underFullscreen && !dragActive ? noInputRegion : null
+    mask: underFullscreen && !dragActive && !peeking ? noInputRegion : null
 
     Region {
       id: noInputRegion
@@ -2165,6 +2197,12 @@ Item {
     Item {
       id: barStrip
       opacity: barWindow.settle === "" && !barWindow.resizeDue ? 1 : 0
+      // user: slides in from the top edge while peeking over a fullscreen window.
+      transform: Translate { y: barWindow.underFullscreen ? -(1 - barWindow.peekShown) * barWindow.height : 0 }
+      HoverHandler {
+        id: peekHover
+        onHoveredChanged: if (barWindow.peeking) { if (hovered) peekLeave.stop(); else peekLeave.restart() }
+      }
 
       x: root.position === "right" ? parent.width - barWindow.thickness : 0
       y: root.position === "bottom" ? parent.height - barWindow.thickness : 0
