@@ -3253,19 +3253,25 @@ Item {
     // dot should be along the bar, so it tracks what the module paints
     // instead of a fraction of whatever slot it happens to fill.
     readonly property real panelIndicatorExtent: {
-      var mark = panelIndicatorItem
-      if (mark) return Math.max(Style.space(10), Math.round((root.vertical ? mark.height : mark.width) * 0.55))
+      var mark = panelIndicatorMark
+      if (mark) return Math.round(root.vertical ? mark.height : mark.width)
       var key = root.vertical ? "openPanelIndicatorHeight" : "openPanelIndicatorWidth"
       var hint = activeItem && key in activeItem ? activeItem[key] : undefined
-      if (hint !== undefined && hint !== null && hint > 0) return Math.round(hint)
-      return Math.max(Style.space(10), Math.round((root.vertical ? slot.widgetHeight : slot.widgetWidth) * 0.55))
+      if (hint !== undefined && hint !== null && hint > 0) return Math.round(hint + Style.space(16))
+      return Math.round(root.vertical ? slot.widgetHeight : slot.widgetWidth)
     }
     // A module holding several things a panel can open from (the tray's
     // icons) names the one whose panel is open, and the mark sits under it
     // rather than under the middle of the module.
     readonly property Item panelIndicatorItem: activeItem && "openPanelIndicatorItem" in activeItem ? activeItem.openPanelIndicatorItem : null
+    // user: the pill keeps its last item while it fades out, so closing a
+    // tray menu doesn't snap it across the whole tray first.
+    property Item lastIndicatorItem: null
+    onPanelIndicatorItemChanged: if (panelIndicatorItem) lastIndicatorItem = panelIndicatorItem
+    onPanelOpenChanged: if (panelOpen && !panelIndicatorItem) lastIndicatorItem = null
+    readonly property Item panelIndicatorMark: panelIndicatorItem || lastIndicatorItem
     readonly property real panelIndicatorCenter: {
-      var mark = panelIndicatorItem
+      var mark = panelIndicatorMark
       if (!mark) return (root.vertical ? widgetArea.height : widgetArea.width) / 2
       // A menu opened while the drawer is still sliding open moves with it;
       // mapToItem alone would not re-run as the item moves.
@@ -3390,29 +3396,24 @@ Item {
         z: 40
       }
 
+      // user: macOS marks the menu-bar item whose menu is open with a
+      // translucent capsule behind it, in the bar's own text colour, so it
+      // reads on any wallpaper (the accent stripe vanished on blue skies).
       Rectangle {
         id: openPanelIndicator
 
-        readonly property int inset: Style.space(2)
+        readonly property int inset: Style.space(5)
 
         visible: opacity > 0
-        opacity: slot.panelOpen && !slot.dragSource ? 0.9 : 0
-        color: Commons.Color.accent
+        opacity: slot.panelOpen && !slot.dragSource ? 1 : 0
+        color: Util.alpha(root.barForeground, 0.2)
         radius: Math.min(width, height) / 2
-        width: root.vertical ? Style.space(2) : slot.panelIndicatorExtent
-        height: root.vertical ? slot.panelIndicatorExtent : Style.space(2)
-        // The mark sits on the module's inner edge — the one facing the
-        // desktop — so it underlines a top bar, overlines a bottom one, and
-        // points inward from a left or right one. It reads as pointing at the
-        // panel that opens on that side.
-        // Snap toward the start of the slot, matching native glyph rendering.
-        x: root.vertical
-          ? (root.position === "left" ? parent.width - width - inset : inset)
-          : Math.floor(slot.panelIndicatorCenter - width / 2)
-        y: root.vertical
-          ? Math.floor(slot.panelIndicatorCenter - height / 2)
-          : (root.position === "top" ? parent.height - height - inset : inset)
-        z: 50
+        width: root.vertical ? parent.width - 2 * inset : slot.panelIndicatorExtent
+        height: root.vertical ? slot.panelIndicatorExtent : parent.height - 2 * inset
+        x: root.vertical ? inset : Math.round(slot.panelIndicatorCenter - width / 2)
+        y: root.vertical ? Math.round(slot.panelIndicatorCenter - height / 2) : inset
+        // Behind the widget, so its glyphs stay crisp.
+        z: -1
 
         Behavior on opacity {
           NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic }
