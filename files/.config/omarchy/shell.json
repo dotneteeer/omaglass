@@ -4,16 +4,8 @@
     "id": "user.bar",
     "layout": {
       "center": [],
-      "centerBegin": [
-        {
-          "id": "omarchy.indicators"
-        }
-      ],
-      "centerEnd": [
-        {
-          "id": "omarchy.system-update"
-        }
-      ],
+      "centerBegin": [],
+      "centerEnd": [],
       "left": [
         {
           "id": "user.menu"
@@ -26,6 +18,12 @@
         }
       ],
       "right": [
+        {
+          "id": "omarchy.indicators"
+        },
+        {
+          "id": "omarchy.system-update"
+        },
         {
           "id": "user.tray"
         },
