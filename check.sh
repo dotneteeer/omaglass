@@ -101,7 +101,7 @@ done
 
 # Files: what the update (or anything else) changed since the last collect.sh
 changed=$(cd ~ && manifest_paths | while read -r p; do compgen -G "$p"; done | while read -r p; do
-  diff -rq --exclude=.aether-managed --exclude='*.bak*' --exclude=__pycache__ ~/"$p" "$HERE/files/$p" >/dev/null 2>&1 || echo "$p"; done)
+  diff -rq --no-dereference --exclude=.aether-managed --exclude='*.bak*' --exclude=__pycache__ ~/"$p" "$HERE/files/$p" >/dev/null 2>&1 || echo "$p"; done)
 [[ -z $changed ]] && ok "live files match the repo" || note "differ from the repo (update overwrote them, or not collected yet):"$'\n'"$(sed 's/^/      /' <<<"$changed")"
 
 echo; ((fails)) && echo "$fails check(s) failed" || echo "all green"

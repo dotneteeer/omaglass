@@ -43,12 +43,16 @@ map() {  # clone-relative path <TAB> stock-relative path
   done
 }
 
+# The stock file as Omarchy ships it: stock-ui/apply patches some stock files in place and keeps
+# the original beside them as <file>.omaglass-stock; compare and merge against that one.
+pristine() { [[ -f $1.omaglass-stock ]] && echo "$1.omaglass-stock" || echo "$1"; }
+
 # New stock files inside a whole-plugin clone's source that the clone doesn't have yet.
 missing() {
   local n f
   for n in "${WHOLE[@]}"; do
     [[ -d $P/user.$n && -d $R/$n ]] || continue
-    (cd "$R/$n" && find . -type f | sed 's|^\./||') | while read -r f; do
+    (cd "$R/$n" && find . -type f ! -name '*.omaglass-stock' | sed 's|^\./||') | while read -r f; do
       [[ -e $P/user.$n/$f ]] || grep -qxF "$f" "$BASES/user.$n.stock-files" 2>/dev/null || echo "user.$n/$f"; done
   done
 }
@@ -63,6 +67,7 @@ case $cmd in
       base=$BASES/$c new=$R/$s live=$P/$c
       [[ -f $base ]] || continue  # ours only (no stock counterpart)
       if [[ ! -f $new ]]; then echo "GONE      $c  (stock $s removed: check what replaced it)"; changed=1; continue; fi
+      new=$(pristine "$new")
       cmp -s "$base" "$new" && continue
       changed=1
       if [[ $cmd == status ]]; then echo "UPSTREAM  $c  (+$(diff "$base" "$new" | grep -c '^[<>]') lines)"; continue; fi
@@ -79,10 +84,10 @@ case $cmd in
   rebase)
     rm -rf "$BASES"; mkdir -p "$BASES"
     while IFS=$'\t' read -r c s; do
-      [[ -f $R/$s ]] && install -Dm644 "$R/$s" "$BASES/$c"
+      [[ -f $R/$s ]] && install -Dm644 "$(pristine "$R/$s")" "$BASES/$c"
     done < <(map)
     for n in "${WHOLE[@]}"; do  # what stock had, so later only really new files are reported
-      [[ -d $P/user.$n && -d $R/$n ]] && (cd "$R/$n" && find . -type f | sed 's|^\./||' | sort) > "$BASES/user.$n.stock-files"
+      [[ -d $P/user.$n && -d $R/$n ]] && (cd "$R/$n" && find . -type f ! -name '*.omaglass-stock' | sed 's|^\./||' | sort) > "$BASES/user.$n.stock-files"
     done
     omarchy version 2>/dev/null > "$BASES/VERSION"
     echo "bases/ := stock of Omarchy $(cat "$BASES/VERSION") ($(find "$BASES" -type f ! -name "*.stock-files" ! -name VERSION | wc -l) files)"
