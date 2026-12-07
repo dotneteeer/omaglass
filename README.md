@@ -98,7 +98,7 @@ Every installed path belongs to one layer, listed in `manifest`:
 | Layer | What it is | Installed |
 |---|---|---|
 | **Omaglass** (`ui`) | window glass rim, Liquid Glass in the shell, spring animations, SF Pro, MacTahoe icons, macOS cursor, Ocean sounds, the `user.*` shell plugins (bar, menu, dock, notifications, OSD…), screenshot preview, file search in the menu, automatic light/dark | always; `omaglass off` removes only this layer |
-| **Themes** (`theme`) | Omaglass / Omaglass Night (default), Firewatch / Firewatch Night; wallpapers come from `wallpapers.sh` | always |
+| **Themes** (`theme`) | Omaglass / Omaglass Night (default); wallpapers come from `wallpapers.sh` | always |
 | **Apps** (`apps`) | the author's apps: Punto Switcher, Omarchy Calculator (F4), Gmail (F3), Claude, Nautilus, JetBrains rules, printing, default apps; their window rules and keybindings live in `~/.config/hypr/apps.lua` | skip with `--no-apps` |
 | **Machine** (`machine`) | monitor, input, UI memory protection, A4 paper, weather city | skip with `--no-machine` |
 
@@ -133,7 +133,6 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
 
 ### Themes
 - **Omaglass / Omaglass Night:** macOS system colors (gray window / near-black, system blue accent), MacTahoe icons.
-- **Firewatch / Firewatch Night:** palettes hand-tuned to the Firewatch wallpapers.
 
 ### Apps (`--no-apps` skips)
 - **Packages:** `nautilus nautilus-python sushi showtime decibels celluloid amberol loupe papers gnome-text-editor file-roller`;
@@ -184,7 +183,7 @@ Built on [Omarchy](https://github.com/basecamp/omarchy) (MIT): the shell plugins
 are modified copies of Omarchy's own. Glass by [hyprglass](https://github.com/hyprnux/hyprglass), icons by
 [MacTahoe](https://github.com/vinceliuice/MacTahoe-icon-theme), cursor by
 [apple_cursor](https://github.com/ful1e5/apple_cursor). SF fonts and macOS wallpapers are Apple's and are downloaded,
-not redistributed; the other wallpapers (Firewatch's included) belong to their authors on wallhaven and are downloaded too.
+not redistributed; the other wallpapers belong to their authors on wallhaven.
 
 ## License
 

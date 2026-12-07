@@ -12,7 +12,7 @@ mapfile -t paths < <(sed -nE 's/^(ui|theme|apps|machine)[[:space:]]+//p' "$HERE/
 [[ ${1:-} == --with-fonts ]] && paths+=(.local/share/fonts/apple)
 
 # Aether's marker would let Aether regenerate (overwrite) the hand-tuned colors.
-# Theme pictures are downloaded by wallpapers.sh (theme lines in wallpapers.list), not stored.
+# Theme pictures are downloaded by wallpapers.sh, not stored.
 tar cf - --exclude='.config/omarchy/themes/*/backgrounds/*' --exclude=.aether-managed --exclude='*.bak*' --exclude=__pycache__ "${paths[@]}" | tar xf - -C "$OUT"
 cp /usr/local/bin/slurp "$EXTRA/slurp"
 # Weather widget location; auto-appearance needs it for sunrise/sunset.

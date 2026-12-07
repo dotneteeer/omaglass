@@ -39,8 +39,6 @@ ui .local/share/icons/MacTahoe-*
 
 theme .config/omarchy/themes/omaglass
 theme .config/omarchy/themes/omaglass-night
-theme .config/omarchy/themes/firewatch
-theme .config/omarchy/themes/firewatch-night
 
 apps .config/hypr/apps.lua
 apps .config/gtk-3.0/settings.ini

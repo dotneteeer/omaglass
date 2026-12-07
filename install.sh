@@ -3,7 +3,7 @@
 #   ui       the macOS-inspired look and behaviour (glass rim, Liquid Glass shell, springs, SF fonts,
 #            MacTahoe icons, macOS cursor, Ocean sounds, cloned shell widgets, screenshot thumbnail,
 #            Spotlight-style file search, auto light/dark at sunrise/sunset)
-#   theme    Omaglass / Omaglass Night (+ Firewatch); wallpapers downloaded by wallpapers.sh
+#   theme    Omaglass / Omaglass Night; wallpapers downloaded by wallpapers.sh
 #   apps     this machine's apps and their fixes (Punto Switcher, Omarchy Calculator, Gmail PWA,
 #            JetBrains, Nautilus, printing helper, default apps)
 #   machine  monitor, input, UI memory protection, A4 paper, weather location
@@ -307,6 +307,6 @@ if [[ -n ${errs//[[:space:]]/} ]]; then warn "Hyprland config errors:"; echo "$e
 
 step "Done"
 echo "Log out and back in once so the cursor, fonts and env (FREETYPE_PROPERTIES) reach every app."
-echo "Themes: omarchy theme set omaglass | omaglass-night | firewatch | firewatch-night (or any Omarchy theme)"
+echo "Themes: omarchy theme set omaglass | omaglass-night (or any Omarchy theme)"
 echo "Wallpapers: omarchy background (families keep their picture across light/dark)"
 if ((APPS)); then echo "Dark Gmail/Maps/Translate: chrome://extensions → Developer mode → Load unpacked → ~/.local/share/omarchy-google-dark"; fi

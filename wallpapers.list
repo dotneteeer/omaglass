@@ -4,9 +4,6 @@
 # set: main = installed by default, extra = install.sh --extra-wallpapers.
 # Fixes: url#denoise (grainy source), url#lift / url#dim (calmer strip under the bar), see wallpapers.sh.
 # The family name is the file name in both themes: switching light <-> dark keeps the family.
-# theme <theme> <url>: a picture of that theme's own (Firewatch), always installed.
-theme firewatch          https://w.wallhaven.cc/full/4d/wallhaven-4d38m0.jpg
-theme firewatch-night    https://w.wallhaven.cc/full/x1/wallhaven-x1kpl3.jpg
 main  01-tahoe            https://media.512pixels.net/downloads/macos-wallpapers-6k/26-Tahoe-Light-6K.png https://media.512pixels.net/downloads/macos-wallpapers-6k/26-Tahoe-Dark-6K.png
 main  02-golden-gate      dynamic https://9to5mac.com/wp-content/uploads/sites/6/2026/08/golden-gate-4.png https://9to5mac.com/wp-content/uploads/sites/6/2026/08/golden-gate-6.png https://9to5mac.com/wp-content/uploads/sites/6/2026/08/golden-gate-9.png https://9to5mac.com/wp-content/uploads/sites/6/2026/08/golden-gate-1.png
 main  03-silk             https://media.512pixels.net/downloads/macos-wallpapers-6k/27-Golden-Gate.png https://media.512pixels.net/downloads/macos-wallpapers-6k/27-Golden-Gate-Dark.png
