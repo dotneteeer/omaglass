@@ -91,7 +91,7 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
   font, the default cursor.
 - **Stock-shell macOS patch (sudo):** `stock-ui/` restyles Omarchy's own panels (root-owned files): macOS help-tag
   tooltips, blue switches with a white knob, capsule sliders, an accent circle on the current device instead of a grey
-  row, sentence-case headings ("Output", not "OUTPUT"), the calendar's red "today" circle and ‹ • › header, and segmented
+  row, sentence-case headings ("Output", not "OUTPUT"), grey secondary text in light themes too, notches under sliders, the calendar's red "today" circle and ‹ • › header, and segmented
   controls (DNS, scale, resolution, refresh rate). A pacman hook re-applies it after each `omarchy` update; a part that
   no longer fits a new version is skipped and left stock. Undo: `sudo stock-ui/install-root.sh remove`.
 - **OSD position:** `omaglass osd top-right` puts volume/brightness under the menu bar as in macOS; `omaglass osd bottom`
