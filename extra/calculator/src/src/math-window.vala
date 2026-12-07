@@ -172,6 +172,32 @@ public class MathWindow : Adw.ApplicationWindow
             add_css_class ("devel");
         }
         _display.grab_focus ();
+
+        /* While the window settles at startup, Adw.BreakpointBin replays GTK's initial
+         * focus move after its breakpoint transition, which pushes focus from the input
+         * to the next button. Until the user presses a key or clicks, keep the input focused. */
+        var startup_focus = true;
+        var first_input = new Gtk.EventControllerLegacy ();
+        first_input.propagation_phase = Gtk.PropagationPhase.CAPTURE;
+        first_input.event.connect ((event) => {
+            var type = event.get_event_type ();
+            if (type == Gdk.EventType.KEY_PRESS || type == Gdk.EventType.BUTTON_PRESS || type == Gdk.EventType.TOUCH_BEGIN)
+                startup_focus = false;
+            return false;
+        });
+        ((Gtk.Widget) this).add_controller (first_input);
+        notify["focus-widget"].connect (() => {
+            if (startup_focus && !(focus_widget is Gtk.TextView || focus_widget is Gtk.Editable))
+                Idle.add (() => { focus_input (); return Source.REMOVE; });
+        });
+    }
+
+    private void focus_input ()
+    {
+        if (_buttons.mode == ButtonMode.CONVERSION)
+            converter.grab_focus ();
+        else
+            _display.grab_focus ();
     }
 
     private void clear_cb ()
@@ -191,13 +217,7 @@ public class MathWindow : Adw.ApplicationWindow
         ((SimpleAction) lookup_action ("copy")).set_enabled (!conversion);
         ((SimpleAction) lookup_action ("clear")).set_enabled (!conversion);
 
-        Idle.add (() => {
-            if (conversion)
-                converter.grab_focus ();
-            else
-                _display.grab_focus ();
-            return Source.REMOVE;
-        });
+        Idle.add (() => { focus_input (); return Source.REMOVE; });
     }
 
     private void update_keypad ()
