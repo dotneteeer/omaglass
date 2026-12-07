@@ -8,7 +8,7 @@ import qs.Commons as Commons
 // ~4px corners, hairline, soft shadow), below the hovered control and kept
 // inside its card, so hyprglass's contour mask never merges it into the
 // card's outline and bends the rim. Same properties as the stock file.
-// Installed over the stock one by extra/stock-tooltips/apply (pacman hook).
+// Installed over the stock one by stock-ui/apply (pacman hook).
 ToolTip {
   id: root
 

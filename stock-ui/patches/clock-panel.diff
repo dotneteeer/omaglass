@@ -1,0 +1,237 @@
+--- a/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:14:26.865821482 +0300
++++ b/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:14:26.899452350 +0300
+@@ -294,63 +294,55 @@
+           width: Math.max(calendarScroll.width, gridColumn.width)
+           spacing: Style.space(8)
+ 
+-          // ---- Hero: today, centered. Once the view has stepped back
+-          //      it is also the way home — clicking the date you are
+-          //      looking for beats hunting for a reset button.
++          // ---- Omaglass: macOS calendar header — the month being viewed on the
++          //      left, ‹ • › on the right (the dot goes back to today).
+           Item {
+             width: parent.width
+-            height: heroRow.height
++            height: Math.max(heroDate.implicitHeight, prevMonth.implicitHeight)
++
++            Text {
++              id: heroDate
++              textFormat: Text.PlainText
++              anchors.left: parent.left
++              anchors.leftMargin: Style.space(6)
++              anchors.verticalCenter: parent.verticalCenter
++              text: root.monthYearLabel
++              color: root.contentForeground
++              font.family: root.contentFontFamily
++              font.pixelSize: Style.font.title
++              font.bold: true
++            }
+ 
+             Row {
+-              id: heroRow
+-              anchors.horizontalCenter: parent.horizontalCenter
+-              spacing: Style.space(22)
++              anchors.right: parent.right
++              anchors.verticalCenter: parent.verticalCenter
++              spacing: 0
+ 
+-              Text {
+-                // Baseline-aligned, not center-aligned: "July 26" carries a
+-                // descender, so centering the two boxes leaves the icon
+-                // sitting visibly low against the digits.
+-                anchors.baseline: heroDate.baseline
+-                text: "󰃭"
+-                color: heroMouse.containsMouse
+-                  ? Style.hoverStateColor(root.contentForeground, Commons.Color.accent)
+-                  : root.contentForeground
+-                font.family: root.contentFontFamily
+-                // Decorative, and deliberately outside the Style.font.*
+-                // scale. Sized so the glyph reads at the cap height of the
+-                // date beside it rather than towering over it.
+-                font.pixelSize: 48
++              PanelActionButton {
++                id: prevMonth
++                // Previous points back along the reading direction.
++                iconText: Commons.I18n.rightToLeft ? "󰅂" : "󰅁"
++                tooltipText: Commons.I18n.t("clock.previousMonth")
++                foreground: root.contentForeground
++                fontFamily: root.contentFontFamily
++                onClicked: root.moveMonth(-1)
+               }
+ 
+-              Text {
+-                id: heroDate
+-                textFormat: Text.PlainText
+-                anchors.verticalCenter: parent.verticalCenter
+-                text: root.today.toLocaleDateString(root.labelLocale, Commons.I18n.t("clock.dayMonthFormat"))
+-                color: heroMouse.containsMouse
+-                  ? Style.hoverStateColor(root.contentForeground, Commons.Color.accent)
+-                  : root.contentForeground
+-                font.family: root.contentFontFamily
+-                font.pixelSize: 52
+-                font.bold: true
++              PanelActionButton {
++                iconText: "●"
++                tooltipText: Commons.I18n.t("clock.backToToday")
++                foreground: root.contentForeground
++                fontFamily: root.contentFontFamily
++                opacity: root.viewingCurrentMonth ? 0.35 : 1
++                onClicked: root.goToToday()
+               }
+-            }
+ 
+-            MouseArea {
+-              id: heroMouse
+-              x: heroRow.x
+-              y: heroRow.y
+-              width: heroRow.width
+-              height: heroRow.height
+-              enabled: !root.viewingCurrentMonth
+-              hoverEnabled: enabled
+-              cursorShape: Qt.PointingHandCursor
+-              onClicked: root.goToToday()
+-
+-              PanelToolTip {
+-                visible: heroMouse.containsMouse
+-                text: Commons.I18n.t("clock.backToToday")
++              PanelActionButton {
++                iconText: Commons.I18n.rightToLeft ? "󰅁" : "󰅂"
++                tooltipText: Commons.I18n.t("clock.nextMonth")
++                foreground: root.contentForeground
+                 fontFamily: root.contentFontFamily
++                onClicked: root.moveMonth(1)
+               }
+             }
+           }
+@@ -468,7 +460,7 @@
+                   width: Math.round(parent.width * root.yearDone)
+                   height: parent.height
+                   radius: parent.radius
+-                  color: Style.selectedStateColor(root.contentForeground, Commons.Color.accent)
++                  color: Commons.Color.accent // Omaglass: macOS progress bars fill in the accent
+ 
+                   Behavior on width { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
+                 }
+@@ -527,7 +519,7 @@
+                   width: Math.round(parent.width * root.lifeDone)
+                   height: parent.height
+                   radius: parent.radius
+-                  color: Style.selectedStateColor(root.contentForeground, Commons.Color.accent)
++                  color: Commons.Color.accent // Omaglass: macOS progress bars fill in the accent
+ 
+                   Behavior on width { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
+                 }
+@@ -601,7 +593,7 @@
+                     font.family: root.contentFontFamily
+                     font.pixelSize: Style.font.caption
+                     font.letterSpacing: 0
+-                    font.bold: true
++                    font.bold: false
+                   }
+ 
+                   MouseArea {
+@@ -639,7 +631,7 @@
+                     font.family: root.contentFontFamily
+                     font.pixelSize: Style.font.caption
+                     font.letterSpacing: 0
+-                    font.bold: true
++                    font.bold: false
+                   }
+                 }
+               }
+@@ -676,18 +668,23 @@
+ 
+                       width: root.cellWidth
+                       height: root.cellHeight
+-                      radius: Style.cornerRadius
+-                      // Today is outlined, not filled: a lit-up block shouts
+-                      // over a grid this quiet.
+                       color: "transparent"
+-                      border.width: modelData.today ? Style.spacing.hairline : 0
+-                      border.color: Style.normalBorderFor(root.contentForeground, Commons.Color.accent)
++
++                      // Omaglass: macOS marks today with a filled red circle.
++                      Rectangle {
++                        visible: modelData.today
++                        anchors.centerIn: parent
++                        width: Math.min(parent.width, parent.height) - Style.space(4)
++                        height: width
++                        radius: width / 2
++                        color: Commons.Color.urgent
++                      }
+ 
+                       Text {
+                         textFormat: Text.PlainText
+                         anchors.centerIn: parent
+                         text: Commons.I18n.formatNumber(modelData.day)
+-                        color: modelData.inMonth
++                        color: modelData.today ? "#ffffff" : modelData.inMonth
+                           ? (modelData.weekend ? Qt.darker(root.contentForeground, 1.45) : root.contentForeground)
+                           : Qt.darker(root.contentForeground, 2.2)
+                         font.family: root.contentFontFamily
+@@ -715,65 +712,6 @@
+               opacity: 0.1
+             }
+           }
+-
+-          // ---- Month stepping, spanning the grid it drives. The chevrons
+-          //      sit on the grid's outer bounds, the same edges the year
+-          //      rail above uses, so the row reads as the panel's other
+-          //      full-width rail instead of a cluster floating in space.
+-          //      The label is centered and fixed-width, so it holds still
+-          //      from "MAY" to "SEPTEMBER".
+-          Item {
+-            width: parent.width
+-            height: monthNav.height
+-
+-            Item {
+-              id: monthNav
+-              anchors.horizontalCenter: parent.horizontalCenter
+-              width: gridColumn.width
+-              height: monthLabel.implicitHeight + Style.space(10)
+-
+-              Text {
+-                id: monthLabel
+-                textFormat: Text.PlainText
+-                anchors.horizontalCenter: parent.horizontalCenter
+-                anchors.verticalCenter: parent.verticalCenter
+-                // Fixed width so the chevrons hold still between a
+-                // "MAY 2026" and a "SEPTEMBER 2026".
+-                width: Style.space(130)
+-                horizontalAlignment: Text.AlignHCenter
+-                text: root.monthYearLabel
+-                color: Qt.darker(root.contentForeground, 1.4)
+-                font.family: root.contentFontFamily
+-                font.pixelSize: Style.font.body
+-                font.letterSpacing: 0
+-              }
+-
+-              PanelActionButton {
+-                // Pulled out by the button's own padding so the glyph, not
+-                // its hit box, lines up with the "2026" on the year rail.
+-                anchors.left: parent.left
+-                anchors.leftMargin: -Style.space(8)
+-                anchors.verticalCenter: parent.verticalCenter
+-                // Previous points back along the reading direction.
+-                iconText: Commons.I18n.rightToLeft ? "󰅂" : "󰅁"
+-                tooltipText: Commons.I18n.t("clock.previousMonth")
+-                foreground: root.contentForeground
+-                fontFamily: root.contentFontFamily
+-                onClicked: root.moveMonth(-1)
+-              }
+-
+-              PanelActionButton {
+-                anchors.right: parent.right
+-                anchors.rightMargin: -Style.space(8)
+-                anchors.verticalCenter: parent.verticalCenter
+-                iconText: Commons.I18n.rightToLeft ? "󰅁" : "󰅂"
+-                tooltipText: Commons.I18n.t("clock.nextMonth")
+-                foreground: root.contentForeground
+-                fontFamily: root.contentFontFamily
+-                onClicked: root.moveMonth(1)
+-              }
+-            }
+-          }
+         }
+       }
+     }

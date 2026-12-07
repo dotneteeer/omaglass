@@ -1,0 +1,26 @@
+--- a/shell/plugins/panels/bluetooth/Panel.qml	2026-12-07 15:14:26.866935647 +0300
++++ b/shell/plugins/panels/bluetooth/Panel.qml	2026-12-07 15:14:26.891304227 +0300
+@@ -985,11 +985,22 @@
+         id: deviceIcon
+         textFormat: Text.PlainText
+         text: row.isConnected ? "󰂱" : "󰂯"
+-        color: row.statusColor
++        color: row.isConnected ? "#ffffff" : row.statusColor
+         font.family: root.bar.fontFamily
+         font.pixelSize: Style.font.heading
+         anchors.left: parent.left
+         anchors.verticalCenter: parent.verticalCenter
++        width: Style.space(22)
++        horizontalAlignment: Text.AlignHCenter
++        // Omaglass: macOS marks the current device by an accent circle under its icon.
++        Rectangle {
++          z: -1
++          anchors.centerIn: parent
++          width: Style.space(26)
++          height: width
++          radius: width / 2
++          color: row.isConnected ? Commons.Color.accent : Util.alpha(root.bar.foreground, 0.1)
++        }
+       }
+ 
+       Column {

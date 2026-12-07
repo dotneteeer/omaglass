@@ -89,9 +89,13 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
   `fontconfig/conf.d`, `gtk-4.0/gtk.css`, `qtengine/config.json`, user units (auto-appearance: the light/dark pair
   by sunrise and sunset for the weather city or geo.omarchy.org; download-notify), icon tiles, the `Omarchy SF Icons`
   font, the default cursor.
-- **Stock-shell tooltips (sudo):** `stock-tooltips/` puts a macOS help tag over Omarchy's `Ui/PanelToolTip.qml` and
-  routes `Ui/Button.qml` through it; a pacman hook re-applies it after each `omarchy` update.
-  Undo: `sudo stock-tooltips/install-root.sh remove`.
+- **Stock-shell macOS patch (sudo):** `stock-ui/` restyles Omarchy's own panels (root-owned files): macOS help-tag
+  tooltips, blue switches with a white knob, capsule sliders, an accent circle on the current device instead of a grey
+  row, sentence-case headings ("Output", not "OUTPUT"), the calendar's red "today" circle and ‹ • › header, and segmented
+  controls (DNS, scale, resolution, refresh rate). A pacman hook re-applies it after each `omarchy` update; a part that
+  no longer fits a new version is skipped and left stock. Undo: `sudo stock-ui/install-root.sh remove`.
+- **OSD position:** `omaglass osd top-right` puts volume/brightness under the menu bar as in macOS; `omaglass osd bottom`
+  (default) centres it above the dock.
 - **Fonts:** SF Pro / SF Mono, bundled (`collect.sh --with-fonts`) or downloaded from apple.com into `~/.local/share/fonts/apple`.
 - **GNOME settings:** `macOS` cursor, hinting off with grayscale antialiasing, `ocean` sound theme, the GTK close button
   (`button-layout 'appmenu:close'`, which 4.6 hides), the `original` app icon set (MacTahoe). GTK theme, UI fonts and

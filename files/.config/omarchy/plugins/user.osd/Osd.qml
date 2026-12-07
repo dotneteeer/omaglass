@@ -33,6 +33,26 @@ Item {
   readonly property bool symbol: OsdModel.isSymbol(root.icon)
   readonly property bool lightTheme: Color.background.hslLightness > 0.5
 
+  // Where the HUD sits: "bottom" (default, centred above the dock) or "top-right"
+  // (macOS Sonoma and later, under the menu bar). Set by `omaglass osd <where>`,
+  // kept as "position" on the user.osd entry in shell.json.
+  property string position: "bottom"
+  FileView {
+    path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/omarchy/shell.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      var where = "bottom"
+      try {
+        var plugins = JSON.parse(text()).plugins || []
+        for (var i = 0; i < plugins.length; i++)
+          if (plugins[i] && plugins[i].id === "user.osd" && plugins[i].position) where = String(plugins[i].position)
+      } catch (e) {}
+      root.position = where
+    }
+  }
+
   readonly property int iconWidth: Math.ceil(widestIconMetrics.advanceWidth)
   readonly property int valueWidth: Math.ceil(valueMetrics.advanceWidth)
   readonly property int messageWidth: Math.min(Math.ceil(messageMetrics.advanceWidth), root.maxMessageWidth)
@@ -135,9 +155,9 @@ Item {
       id: hud
       width: card.borderLeft + root.padX + root.contentWidth + root.padX + card.borderRight
       height: root.cardHeight
-      anchors.horizontalCenter: parent.horizontalCenter
-      anchors.bottom: parent.bottom
-      anchors.bottomMargin: Style.space(72)
+      x: root.position === "top-right" ? parent.width - width - Style.space(10) : Math.round((parent.width - width) / 2)
+      y: root.position === "top-right" ? Style.space(40) : parent.height - height - Style.space(72)
+      transformOrigin: root.position === "top-right" ? Item.TopRight : Item.Center
       // The glass card stays whole while the contents fade (hyprglass drops the glass as soon as
       // the card's alpha falls under its mask threshold); card and glass then leave together.
       scale: root.opened ? 1 : 0.96

@@ -1,0 +1,28 @@
+--- a/shell/Ui/ToggleSwitch.qml	2026-12-07 15:14:26.825914002 +0300
++++ b/shell/Ui/ToggleSwitch.qml	2026-12-07 15:14:26.875319734 +0300
+@@ -89,10 +89,9 @@
+     height: root.trackHeight
+     anchors.centerIn: parent
+     radius: root.rounded ? height / 2 : 0
+-    color: root.checked
+-      ? Style.selectedFillFor(root.foreground, root.accent)
+-      : Style.normalFillFor(root.foreground, root.accent)
+-    borderSpec: Border.controlSpec(root.checked ? "selected" : "normal", root.foreground, root.accent)
++    // Omaglass: macOS switch — accent track when on, a faint grey one when off, no outline.
++    color: root.checked ? root.accent : Util.alpha(root.foreground, 0.14)
++    borderSpec: Border.none()
+ 
+     Behavior on color { ColorAnimation { duration: Style.duration(120) } }
+ 
+@@ -102,7 +101,10 @@
+       radius: root.rounded ? height / 2 : 0
+       x: root.checked !== root.mirrored ? track.width - width - root.knobInset : root.knobInset
+       y: root.knobInset
+-      color: root.checked ? Style.selectedStateColor(root.foreground, root.accent) : Qt.darker(root.foreground, 1.25)
++      // Omaglass: the knob is always white, lifted by a hairline.
++      color: "#ffffff"
++      border.width: 0.5
++      border.color: Util.alpha("#000000", 0.12)
+ 
+       Behavior on x { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+       Behavior on color { ColorAnimation { duration: Style.duration(120) } }

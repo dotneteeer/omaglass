@@ -1,0 +1,87 @@
+--- a/shell/plugins/panels/audio/Panel.qml	2026-12-07 15:14:26.867300318 +0300
++++ b/shell/plugins/panels/audio/Panel.qml	2026-12-07 15:14:26.887274477 +0300
+@@ -1031,16 +1031,17 @@
+                 // ends where the track does rather than under the knob's overhang.
+                 Rectangle {
+                   visible: root.inputLevelShown
+-                  x: inputSlider.knobSize / 2
+-                  width: parent.width - inputSlider.knobSize
++                  width: parent.width
+                   height: Math.max(Style.space(5), Style.spacing.xs)
++                  radius: height / 2
++                  clip: true
+                   color: Util.alpha(root.bar.foreground, 0.18)
+                   opacity: root.inputMuted ? 0.35 : 1.0
+ 
+                   Rectangle {
+                     height: parent.height
+                     width: parent.width * Math.max(0, Math.min(1, inputPeakMonitor.peak))
+-                    color: root.bar.foreground
++                    color: Util.alpha(root.bar.foreground, 0.45)
+                     Behavior on width { NumberAnimation { duration: Style.duration(70) } }
+                   }
+                 }
+@@ -1133,12 +1134,21 @@
+       Text {
+         textFormat: Text.PlainText
+         text: root.sinkGlyph(sinkRow.node)
+-        color: root.bar.foreground
++        color: sinkRow.isActive ? "#ffffff" : root.bar.foreground
+         font.family: root.bar.fontFamily
+         font.pixelSize: Style.font.title
+         width: Style.space(22)
+         horizontalAlignment: Text.AlignHCenter
+         anchors.verticalCenter: parent.verticalCenter
++        // Omaglass: macOS marks the current device by an accent circle under its icon.
++        Rectangle {
++          z: -1
++          anchors.centerIn: parent
++          width: Style.space(26)
++          height: width
++          radius: width / 2
++          color: sinkRow.isActive ? Commons.Color.accent : Util.alpha(root.bar.foreground, 0.1)
++        }
+       }
+ 
+       Text {
+@@ -1147,7 +1157,7 @@
+         color: root.bar.foreground
+         font.family: root.bar.fontFamily
+         font.pixelSize: Style.font.body
+-        font.bold: sinkRow.isActive
++        font.bold: false
+         elide: Text.ElideRight
+         width: parent.width - Style.space(22) - Style.space(8)
+         anchors.verticalCenter: parent.verticalCenter
+@@ -1194,12 +1204,21 @@
+       Text {
+         textFormat: Text.PlainText
+         text: root.sourceGlyph(sourceRow.node)
+-        color: root.bar.foreground
++        color: sourceRow.isActive ? "#ffffff" : root.bar.foreground
+         font.family: root.bar.fontFamily
+         font.pixelSize: Style.font.title
+         width: Style.space(22)
+         horizontalAlignment: Text.AlignHCenter
+         anchors.verticalCenter: parent.verticalCenter
++        // Omaglass: macOS marks the current device by an accent circle under its icon.
++        Rectangle {
++          z: -1
++          anchors.centerIn: parent
++          width: Style.space(26)
++          height: width
++          radius: width / 2
++          color: sourceRow.isActive ? Commons.Color.accent : Util.alpha(root.bar.foreground, 0.1)
++        }
+       }
+ 
+       Text {
+@@ -1208,7 +1227,7 @@
+         color: root.bar.foreground
+         font.family: root.bar.fontFamily
+         font.pixelSize: Style.font.body
+-        font.bold: sourceRow.isActive
++        font.bold: false
+         elide: Text.ElideRight
+         width: parent.width - Style.space(22) - Style.space(8)
+         anchors.verticalCenter: parent.verticalCenter

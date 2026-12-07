@@ -11,9 +11,6 @@
       ],
       "centerEnd": [
         {
-          "id": "user.weather"
-        },
-        {
           "id": "omarchy.system-update"
         }
       ],
@@ -116,6 +113,7 @@
       "Google Sheets",
       "Google Slides",
       "Google Maps",
+      "Yandex Weather",
       "Strava",
       "MyFin Converter",
       "Time4VPS Status",

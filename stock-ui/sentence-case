@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+# Omaglass: macOS writes panel section titles in sentence case ("Output"), Omarchy in
+# spaced capitals ("OUTPUT"). Rewrites the shell's all-caps strings and drops the
+# .toUpperCase() and letter spacing panels add on top. Idempotent. Args: OMARCHY_PATH.
+import json, pathlib, re, sys
+
+root = pathlib.Path(sys.argv[1])
+KEEP = {"DNS": "DNS", "WI-FI": "Wi-Fi", "IP": "IP", "CPU": "CPU", "GPU": "GPU", "USB": "USB", "VPN": "VPN", "OF": "of"}
+
+def sentence(v):
+    letters = [c for c in v if c.isalpha()]
+    if len(letters) < 2 or any(c.islower() for c in letters):
+        return v
+    words = [KEEP.get(w, w.lower()) for w in v.split(" ")]
+    out = " ".join(words)
+    i = next((k for k, c in enumerate(out) if c.isalpha()), None)
+    return out if i is None or out[i:i + 2] == "Wi" else out[:i] + out[i].upper() + out[i + 1:]
+
+for f in (root / "default/i18n").glob("*/shell.json"):
+    # Line by line, so the file keeps its exact layout and escapes.
+    s = f.read_text()
+    t = re.sub(r'^(\s*"[^"]+": )"((?:[^"\\]|\\.)*)"', lambda m: m[1] + json.dumps(sentence(json.loads('"' + m[2] + '"')), ensure_ascii=False), s, flags=re.M)
+    if t != s:
+        json.loads(t)
+        f.write_text(t)
+
+shell = root / "shell"
+for f in [shell / "Ui/PanelHero.qml", shell / "Ui/SpeedTestOverlay.qml", *shell.glob("plugins/panels/*/Panel.qml")]:
+    if not f.exists():
+        continue
+    s = f.read_text()
+    t = s.replace(".toUpperCase()", "")
+    t = re.sub(r"font\.letterSpacing: [1-9][0-9.]*\n", "font.letterSpacing: 0\n", t)
+    if t != s:
+        f.write_text(t)

@@ -5,6 +5,6 @@ Type = Package
 Target = omarchy
 
 [Action]
-Description = Omaglass: macOS tooltips in the Omarchy shell
+Description = Omaglass: macOS look in the Omarchy shell
 When = PostTransaction
-Exec = /usr/local/share/omaglass/stock-tooltips/apply
+Exec = /usr/local/share/omaglass/stock-ui/apply

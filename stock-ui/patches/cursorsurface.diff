@@ -1,0 +1,22 @@
+--- a/shell/Ui/CursorSurface.qml	2026-12-07 15:14:26.830914098 +0300
++++ b/shell/Ui/CursorSurface.qml	2026-12-07 15:14:26.883189408 +0300
+@@ -27,14 +27,14 @@
+ 
+   radius: Style.cornerRadius
+ 
+-  color: hasCursor ? fill : (current ? currentFill : "transparent")
++  // Omaglass: macOS marks the current row by its icon (an accent circle), not by
++  // a filled row, so `current` alone paints nothing; the cursor/hover still does.
++  color: hasCursor ? fill : "transparent"
+   borderSpec: root.hasCursor
+     ? Border.controlSpec("hover-cursor", root.foreground, root.accent)
+-    : (root.current
+-      ? Border.controlSpec("selected", root.foreground, root.accent)
+-      : (root.bordered
++    : (root.bordered
+         ? Border.controlSpec("normal", root.foreground, root.accent)
+-        : Border.none()))
++        : Border.none())
+ 
+   Behavior on color {
+     ColorAnimation { duration: Style.duration(60) }

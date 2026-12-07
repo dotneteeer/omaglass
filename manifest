@@ -48,6 +48,9 @@ apps .config/gtk-4.0/settings.ini
 apps .config/systemd/user/app-claude@autostart.service.d/wait-tray.conf
 apps .local/share/applications/Gmail.desktop
 apps .local/share/icons/hicolor/256x256/apps/gmail.png
+apps .local/share/applications/Yandex Weather.desktop
+apps .local/share/icons/hicolor/256x256/apps/yandex-weather.png
+apps .local/share/icons/hicolor/512x512/apps/yandex-weather.png
 apps .local/share/nautilus-python/extensions/open_claude.py
 apps .local/share/nautilus-python/extensions/open_terminal.py
 apps .local/share/nautilus-python/extensions/open_vscode.py

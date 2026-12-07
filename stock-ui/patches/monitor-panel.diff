@@ -1,0 +1,140 @@
+--- a/shell/plugins/panels/monitor/Panel.qml	2026-12-07 15:14:26.865505949 +0300
++++ b/shell/plugins/panels/monitor/Panel.qml	2026-12-07 15:14:26.903451713 +0300
+@@ -1169,11 +1169,21 @@
+               fontFamily: root.bar.fontFamily
+             }
+ 
++            // Omaglass: a macOS segmented control — one shared track, the current
++            // option a raised white segment.
++            Rectangle {
++              width: parent.width
++              height: scaleGrid.height + Style.space(4)
++              radius: height / 2
++              color: Util.alpha(root.bar.foreground, 0.08)
++
+             Grid {
+               id: scaleGrid
+-              width: parent.width
++              x: Style.space(2)
++              y: Style.space(2)
++              width: parent.width - Style.space(4)
+               columns: Math.max(1, root.current ? root.current.scales.length : 1)
+-              spacing: Style.spacing.xs
++              spacing: 0
+ 
+               readonly property real cellWidth: (width - spacing * (columns - 1)) / columns
+ 
+@@ -1190,6 +1200,7 @@
+                 }
+               }
+             }
++            }
+           }
+ 
+           // ---------- Resolution ----------
+@@ -1232,11 +1243,21 @@
+               }
+             }
+ 
++            // Omaglass: a macOS segmented control — one shared track, the current
++            // option a raised white segment.
++            Rectangle {
++              width: parent.width
++              height: resolutionGrid.height + Style.space(4)
++              radius: height / 2
++              color: Util.alpha(root.bar.foreground, 0.08)
++
+             Grid {
+               id: resolutionGrid
+-              width: parent.width
++              x: Style.space(2)
++              y: Style.space(2)
++              width: parent.width - Style.space(4)
+               columns: Math.max(1, root.current ? root.current.resolutions.length : 1)
+-              spacing: Style.spacing.xs
++              spacing: 0
+ 
+               readonly property real cellWidth: (width - spacing * (columns - 1)) / columns
+ 
+@@ -1253,6 +1274,7 @@
+                 }
+               }
+             }
++            }
+           }
+ 
+           // ---------- Refresh rate ----------
+@@ -1294,11 +1316,21 @@
+               }
+             }
+ 
++            // Omaglass: a macOS segmented control — one shared track, the current
++            // option a raised white segment.
++            Rectangle {
++              width: parent.width
++              height: refreshGrid.height + Style.space(4)
++              radius: height / 2
++              color: Util.alpha(root.bar.foreground, 0.08)
++
+             Grid {
+               id: refreshGrid
+-              width: parent.width
++              x: Style.space(2)
++              y: Style.space(2)
++              width: parent.width - Style.space(4)
+               columns: Math.max(1, root.current ? root.current.refreshes.length : 1)
+-              spacing: Style.spacing.xs
++              spacing: 0
+ 
+               readonly property real cellWidth: (width - spacing * (columns - 1)) / columns
+ 
+@@ -1315,6 +1347,7 @@
+                 }
+               }
+             }
++            }
+           }
+ 
+           // ---------- Layout ----------
+@@ -1472,9 +1505,11 @@
+     fontFamily: root.bar.fontFamily
+     horizontalPadding: Style.spacing.sm
+     verticalPadding: Style.spacing.controlPaddingY
+-    bordered: true
++    bordered: false
+ 
+-    active: root.current !== null && root.current.scaleIndex === scaleIndex
++    readonly property bool isCurrent: root.current !== null && root.current.scaleIndex === scaleIndex
++    background: isCurrent ? (Commons.Color.background.hslLightness < 0.5 ? Util.alpha("#ffffff", 0.22) : "#ffffff") : "transparent"
++    radius: height / 2
+     hasCursor: root.cursorActive && root.focusSection === "scale" && root.selectedIndex === scaleIndex
+     onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(pill)
+ 
+@@ -1493,9 +1528,11 @@
+     fontFamily: root.bar.fontFamily
+     horizontalPadding: Style.spacing.sm
+     verticalPadding: Style.spacing.controlPaddingY
+-    bordered: true
++    bordered: false
+ 
+-    active: root.current !== null && root.current.current === resolution
++    readonly property bool isCurrent: root.current !== null && root.current.current === resolution
++    background: isCurrent ? (Commons.Color.background.hslLightness < 0.5 ? Util.alpha("#ffffff", 0.22) : "#ffffff") : "transparent"
++    radius: height / 2
+     hasCursor: root.cursorActive && root.focusSection === "resolution" && root.selectedIndex === resolutionIndex
+     onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(resolutionPill)
+ 
+@@ -1515,9 +1552,11 @@
+     fontFamily: root.bar.fontFamily
+     horizontalPadding: Style.spacing.sm
+     verticalPadding: Style.spacing.controlPaddingY
+-    bordered: true
++    bordered: false
+ 
+-    active: root.current !== null && Math.round(root.current.refreshRate) === Number(option.label)
++    readonly property bool isCurrent: root.current !== null && Math.round(root.current.refreshRate) === Number(option.label)
++    background: isCurrent ? (Commons.Color.background.hslLightness < 0.5 ? Util.alpha("#ffffff", 0.22) : "#ffffff") : "transparent"
++    radius: height / 2
+     hasCursor: root.cursorActive && root.focusSection === "refresh" && root.selectedIndex === refreshIndex
+     onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(refreshPill)
+ 

@@ -1,0 +1,79 @@
+#!/bin/bash
+# Omaglass: macOS look in Omarchy's stock shell (root-owned files). Run as root; the pacman
+# hook (omaglass-stock-ui.hook) re-runs it after every omarchy package update.
+#   - tooltips: PanelToolTip.qml replaced, Button.qml's own tooltip routed through it
+#   - patches/*.diff: switch, slider, current-row mark, calendar, segmented controls
+#   - sentence-case: "Output" instead of "OUTPUT" in panels (all languages)
+#   apply          patch (idempotent; a part that no longer fits an updated file is skipped)
+#   apply restore  put back the stock files it changed, unless an update replaced them since
+set -euo pipefail
+ROOT=${OMARCHY_PATH:-/usr/share/omarchy}
+SRC=${OMAGLASS_STOCK_UI:-/usr/local/share/omaglass/stock-ui}
+STATE=$SRC/state   # "<sha256 of the patched file>  <path>" per changed file
+UI=$ROOT/shell/Ui
+
+# Every file any step may touch.
+targets() {
+  printf '%s\n' "$UI/PanelToolTip.qml" "$UI/Button.qml" "$UI/PanelHero.qml" "$UI/SpeedTestOverlay.qml" \
+    "$ROOT"/shell/plugins/panels/*/Panel.qml "$ROOT"/default/i18n/*/shell.json
+  sed -n 's|^+++ b/\([^	]*\).*|\1|p' "$SRC"/patches/*.diff | sed "s|^|$ROOT/|"
+}
+patched() { [[ -f $STATE ]] && grep -qxF "$(sha256sum "$1" | cut -d' ' -f1)  $1" "$STATE"; }
+
+if [[ ${1:-} == restore ]]; then
+  [[ -f $STATE ]] || exit 0
+  while read -r sum f; do
+    [[ -f $f.omaglass-stock ]] || continue
+    if [[ $(sha256sum "$f" | cut -d' ' -f1) == "$sum" ]]; then mv "$f.omaglass-stock" "$f"; else rm -f "$f.omaglass-stock"; fi
+  done <"$STATE"
+  rm -f "$STATE"
+  exit 0
+fi
+
+# A file not as we left it is stock (fresh from a package update): it becomes the restore copy.
+mapfile -t FILES < <(targets | sort -u)
+for f in "${FILES[@]}"; do
+  [[ -f $f ]] || continue
+  patched "$f" || cp -p "$f" "$f.omaglass-stock"
+done
+
+# Tooltips.
+install -m644 "$SRC/PanelToolTip.qml" "$UI/PanelToolTip.qml"
+python3 - "$UI/Button.qml" <<'PY'
+import re, sys
+p = sys.argv[1]; s = open(p).read()
+if "Omaglass" in s: sys.exit(0)
+m = re.search(r"\n  ToolTip \{\n    visible: root\.tooltipText !== \"\" && mouseArea\.containsMouse\n.*?\n  \}\n", s, re.S)
+if not m:
+    print("omaglass: Button.qml tooltip block not found; left stock", file=sys.stderr); sys.exit(0)
+s = s[:m.start()] + '''
+  // Omaglass: the shared macOS help tag instead of a square box above the button.
+  PanelToolTip {
+    visible: root.tooltipText !== "" && mouseArea.containsMouse
+    text: root.tooltipText
+    panelBackground: root.tooltipBackground
+    panelForeground: root.tooltipForeground
+    panelBorder: root.tooltipBorder
+    fontFamily: root.fontFamily
+  }
+''' + s[m.end():]
+open(p, "w").write(s)
+PY
+
+# Sentence case first: the diffs are made against sentence-cased files.
+python3 "$SRC/sentence-case" "$ROOT"
+for d in "$SRC"/patches/*.diff; do
+  if patch -s -f -N -p1 -d "$ROOT" --dry-run -r - --no-backup-if-mismatch <"$d" >/dev/null 2>&1; then
+    patch -s -f -N -p1 -d "$ROOT" -r - --no-backup-if-mismatch <"$d" >/dev/null
+  elif ! patch -s -f -R -p1 -d "$ROOT" --dry-run -r - <"$d" >/dev/null 2>&1; then
+    echo "omaglass: $(basename "$d") no longer fits this Omarchy version; left stock" >&2
+  fi
+done
+
+# Remember what we changed; drop restore copies of files left as they were.
+: >"$STATE.new"
+for f in "${FILES[@]}"; do
+  [[ -f $f.omaglass-stock ]] || continue
+  if cmp -s "$f" "$f.omaglass-stock"; then rm -f "$f.omaglass-stock"; else sha256sum "$f" >>"$STATE.new"; fi
+done
+mv "$STATE.new" "$STATE"

@@ -5,12 +5,13 @@
 #   omaglass on            back to exactly the state `off` saved, with the theme you are on now
 #   omaglass status
 #   omaglass accent [color|list]   macOS accent color (also Super+Space → Appearance → Accent Color)
+#   omaglass osd [bottom|top-right]   where volume/brightness pop up (default bottom; top-right as macOS)
 #
 # `off` saves every "ui" path of ./manifest plus the GNOME settings and icon set into
 # ~/.local/state/omaglass/stash-<time>.tgz, then puts Omarchy's stock file in place of each one
 # (or removes it). Themes, apps and machine paths stay: app rules and keybindings live in
 # ~/.config/hypr/apps.lua, which the stock hyprland.lua gets a require for. `on` unpacks the newest stash.
-# Root bits (the /usr/local/bin/slurp wrapper, stock-shell tooltip patch) need --root: `omaglass off --root`, `omaglass on --root`.
+# Root bits (the /usr/local/bin/slurp wrapper, stock-shell macOS patch) need --root: `omaglass off --root`, `omaglass on --root`.
 set -euo pipefail
 
 HERE=$(dirname "$(readlink -f "$0")")
@@ -102,7 +103,7 @@ cmd_off() {
   say "Theme: $theme"
   OMARCHY_THEME_SKIP_BACKGROUND=$same OMARCHY_THEME_WAIT=1 omarchy theme set "$theme" >/dev/null
 
-  ((root)) && slurp_wrapper off && sudo "$HERE/stock-tooltips/install-root.sh" remove
+  ((root)) && slurp_wrapper off && sudo "$HERE/stock-ui/install-root.sh" remove
   echo off > "$MODE_FILE"
   reload_desktop
   say "Stock Omarchy. Back with: omaglass on$( ((root)) && echo ' --root')"
@@ -136,7 +137,7 @@ cmd_on() {
   local theme; theme=$(cat ~/.local/state/omarchy/current/theme.name)
   say "Theme: $theme"
   OMARCHY_THEME_SKIP_BACKGROUND=1 OMARCHY_THEME_WAIT=1 omarchy theme set "$theme" >/dev/null
-  ((root)) && slurp_wrapper on && sudo "$HERE/stock-tooltips/install-root.sh"
+  ((root)) && slurp_wrapper on && sudo "$HERE/stock-ui/install-root.sh"
   echo on > "$MODE_FILE"
   reload_desktop
   say "Omaglass is back."
@@ -150,10 +151,22 @@ cmd_status() {
   echo "hyprglass: $(hyprctl plugin list 2>/dev/null | grep -q hyprglass && echo loaded || echo not loaded)"
 }
 
+cmd_osd() {  # kept on the user.osd entry of shell.json, which the OSD watches
+  local cfg=~/.config/omarchy/shell.json tmp
+  if [[ $# -eq 0 ]]; then
+    jq -r '[.plugins[]? | select(.id == "user.osd") | .position // empty][0] // "bottom"' "$cfg"; return
+  fi
+  [[ $1 == bottom || $1 == top-right ]] || die "omaglass osd bottom|top-right"
+  tmp=$(mktemp "$cfg.XXXX")
+  jq --arg p "$1" '.plugins |= map(if .id == "user.osd" then (if $p == "bottom" then del(.position) else .position = $p end) else . end)' "$cfg" >"$tmp" && mv "$tmp" "$cfg"
+  say "OSD: $1"
+}
+
 case ${1:-status} in
   off) shift; cmd_off "$@" ;;
   on) shift; cmd_on "$@" ;;
   status) cmd_status ;;
   accent) shift; exec ~/.config/omarchy/polish-bin/accent "$@" ;;
-  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  osd) shift; cmd_osd "$@" ;;
+  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

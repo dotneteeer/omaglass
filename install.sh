@@ -170,7 +170,7 @@ if ((ROOT)); then
   # Screenshot selection: blue fill, no square outline (wraps /usr/bin/slurp).
   sudo install -Dm755 "$EXTRA/slurp" /usr/local/bin/slurp
   # macOS tooltips in Omarchy's stock panels (patched over the stock files; a pacman hook re-applies).
-  sudo "$HERE/stock-tooltips/install-root.sh"
+  sudo "$HERE/stock-ui/install-root.sh"
   # Chrome follows the theme color (omarchy-theme-set-browser writes color.json here).
   ((APPS)) && sudo install -d -m755 /etc/opt/chrome/policies/managed
   if ((MACHINE)); then

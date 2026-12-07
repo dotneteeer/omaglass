@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Yandex Weather
+Comment=Yandex Weather
+Exec=omarchy-launch-webapp "https://yandex.by/pogoda/"
+StartupWMClass=chrome-yandex.by__pogoda_-Default
+Terminal=false
+Type=Application
+Icon=yandex-weather
+StartupNotify=true
