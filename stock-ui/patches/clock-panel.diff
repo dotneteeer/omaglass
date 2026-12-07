@@ -1,5 +1,5 @@
---- a/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:31:12.595258230 +0300
-+++ b/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:31:12.626979905 +0300
+--- a/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:39:42.816590727 +0300
++++ b/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:39:42.851035936 +0300
 @@ -88,11 +88,12 @@
    readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
    readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family

@@ -1,5 +1,5 @@
---- a/shell/Ui/ToggleSwitch.qml	2026-12-07 15:31:12.556516237 +0300
-+++ b/shell/Ui/ToggleSwitch.qml	2026-12-07 15:31:12.604818862 +0300
+--- a/shell/Ui/ToggleSwitch.qml	2026-12-07 15:39:42.777933108 +0300
++++ b/shell/Ui/ToggleSwitch.qml	2026-12-07 15:39:42.828856059 +0300
 @@ -89,10 +89,9 @@
      height: root.trackHeight
      anchors.centerIn: parent

@@ -1,5 +1,5 @@
---- a/shell/plugins/panels/monitor/Panel.qml	2026-12-07 15:31:12.594908083 +0300
-+++ b/shell/plugins/panels/monitor/Panel.qml	2026-12-07 15:31:12.630726177 +0300
+--- a/shell/plugins/panels/monitor/Panel.qml	2026-12-07 15:39:42.816275972 +0300
++++ b/shell/plugins/panels/monitor/Panel.qml	2026-12-07 15:39:42.854959601 +0300
 @@ -1169,11 +1169,21 @@
                fontFamily: root.bar.fontFamily
              }

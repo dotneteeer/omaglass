@@ -1,0 +1,15 @@
+--- a/shell/plugins/bar/widgets/Indicators.qml	2026-12-07 15:39:42.775933075 +0300
++++ b/shell/plugins/bar/widgets/Indicators.qml	2026-12-07 15:39:42.825140226 +0300
+@@ -19,7 +19,11 @@
+   readonly property bool alwaysShowIndicators: setting("alwaysShow", false) === true
+   // The tray's drawer already hides them until hovered, and an empty widget
+   // there would leave no room to hover for a second reveal.
+-  readonly property bool revealInactiveIndicators: alwaysShowIndicators || inTraySection || hoverRevealHeld
++  // Omaglass: no reveal on hover. As in the macOS menu bar only active indicators
++  // show; in the right group the revealed icons pushed the tray chevron out from
++  // under the pointer, which hid them again, in a loop. The toggles stay in
++  // Super+Space → Toggle.
++  readonly property bool revealInactiveIndicators: alwaysShowIndicators || inTraySection
+   // The active block sits against the widget's fixed edge, and everything that
+   // grows the widget (revealed inactive icons, newly active ones) goes on its
+   // far side, so the icons already showing keep their click targets. A
