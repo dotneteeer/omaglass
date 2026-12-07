@@ -2,8 +2,8 @@
 Version=1.0
 Name=Yandex Weather
 Comment=Yandex Weather
-Exec=omarchy-launch-webapp "https://yandex.by/pogoda/"
-StartupWMClass=chrome-yandex.by__pogoda_-Default
+Exec=omarchy-launch-webapp "https://yandex.by/pogoda/ru/minsk?lat=53.904812&lon=27.611667"
+StartupWMClass=chrome-yandex.by__pogoda_ru_minsk-Default
 Terminal=false
 Type=Application
 Icon=yandex-weather

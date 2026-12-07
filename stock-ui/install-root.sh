@@ -13,6 +13,8 @@ if [[ -d $OLD ]]; then
   "$OLD/apply" restore || true
   rm -f /etc/pacman.d/hooks/omaglass-stock-tooltips.hook; rm -rf "$OLD"
 fi
+# An update of the patch itself: the new diffs are made against stock, so first put stock back.
+[[ -x $DST/apply ]] && OMAGLASS_STOCK_UI=$DST "$DST/apply" restore
 install -d "$DST/patches" /etc/pacman.d/hooks
 install -m644 "$HERE/PanelToolTip.qml" "$DST/"
 install -m755 "$HERE/apply" "$HERE/sentence-case" "$DST/"

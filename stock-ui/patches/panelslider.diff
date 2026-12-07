@@ -1,6 +1,6 @@
---- a/shell/Ui/PanelSlider.qml	2026-12-07 15:14:26.828914060 +0300
-+++ b/shell/Ui/PanelSlider.qml	2026-12-07 15:14:26.879311506 +0300
-@@ -11,12 +11,14 @@
+--- a/shell/Ui/PanelSlider.qml	2026-12-07 15:31:12.558516270 +0300
++++ b/shell/Ui/PanelSlider.qml	2026-12-07 15:31:12.608508297 +0300
+@@ -11,13 +11,18 @@
    property real maximum: 1
    property real step: 0.05
    property bool integer: false
@@ -18,9 +18,13 @@
 +  property real trackHeight: Math.max(16, Math.round(Style.spacing.controlHeight * 0.7))
 +  property real knobSize: trackHeight
    property real liveValue: value
++  // Omaglass: a live level (0..1) shown inside the track, as macOS shows the input level
++  // in the input slider; < 0 hides it.
++  property real level: -1
  
    // macOS-style notches. When > 1, that many evenly-spaced tick marks are cut
-@@ -44,8 +46,9 @@
+   // into the track (drawn in the panel background color, so only the part
+@@ -44,8 +49,9 @@
    // In a mirrored (right-to-left) layout the anchored fill already starts at
    // the right; the knob, ticks, and pointer are placed by x, so they flip here.
    readonly property bool mirrored: LayoutMirroring.enabled
@@ -31,7 +35,7 @@
    }
  
    Rectangle {
-@@ -53,8 +56,6 @@
+@@ -53,26 +59,44 @@
      anchors.verticalCenter: parent.verticalCenter
      anchors.left: parent.left
      anchors.right: parent.right
@@ -40,7 +44,23 @@
      height: root.trackHeight
      radius: height / 2
      color: root.trackColor
-@@ -67,7 +68,7 @@
+   }
+ 
+   Rectangle {
++    visible: root.level >= 0
++    anchors.verticalCenter: track.verticalCenter
++    anchors.left: track.left
++    height: track.height
++    radius: track.radius
++    width: track.width * Math.max(0, Math.min(1, root.level))
++    color: Util.alpha(root.fillColor, 0.4)
++    Behavior on width { NumberAnimation { duration: Style.duration(70) } }
++  }
++
++  Rectangle {
+     id: fill
+     anchors.verticalCenter: track.verticalCenter
+     anchors.left: track.left
      height: track.height
      radius: track.radius
      color: root.fillColor
@@ -49,7 +69,21 @@
  
      Behavior on width {
        enabled: !root.dragging
-@@ -94,19 +95,14 @@
+       NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
+     }
++
++    Rectangle {
++      visible: root.level >= 0
++      height: parent.height
++      radius: parent.radius
++      width: Math.min(parent.width, track.width * Math.max(0, Math.min(1, root.level)))
++      color: Util.alpha("#ffffff", 0.35)
++      Behavior on width { NumberAnimation { duration: Style.duration(70) } }
++    }
+   }
+ 
+   Repeater {
+@@ -94,19 +118,14 @@
      height: root.knobSize
      radius: root.knobSize / 2
      color: root.knobColor
@@ -70,7 +104,7 @@
    }
  
    MouseArea {
-@@ -118,7 +114,7 @@
+@@ -118,7 +137,7 @@
  
      function valueFromX(x) {
        if (track.width <= 0) return root.minimum

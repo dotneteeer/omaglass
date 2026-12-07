@@ -79,7 +79,15 @@ hl.env("HYPRCURSOR_THEME", "macOS")
 hl.env("FREETYPE_PROPERTIES", "cff:no-stem-darkening=0 autofitter:no-stem-darkening=0")
 
 -- Blur behind shell layers (bar, menus, notifications).
-hl.layer_rule({ match = { namespace = "^omarchy-(bar|clipboard|emojis|keyboard-panel|polkit|reminders|image-selector|dock-apps|network-qr)$" }, blur = true, blur_popups = true, ignore_alpha = 0.01 })
+hl.layer_rule({ match = { namespace = "^omarchy-(clipboard|emojis|keyboard-panel|polkit|reminders|image-selector|dock-apps|network-qr)$" }, blur = true, blur_popups = true, ignore_alpha = 0.01 })
+-- The bar only when glassy. A clear bar is bare text: blur under each glyph's edge pixels drew a
+-- light halo round dark letters, and under a fading open-panel pill a white patch that stayed
+-- opaque until the pill was gone. The flag is Omarchy's own, as in hypr/liquidglass.lua.
+local glassy_bar = io.open((os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/omarchy/toggles/hypr/bar-glassy.lua")
+if glassy_bar then
+  glassy_bar:close()
+  hl.layer_rule({ match = { namespace = "^omarchy-bar$" }, blur = true, blur_popups = true, ignore_alpha = 0.01 })
+end
 -- OSD, notifications and the menu draw their own soft shadow: blur only the glass (alpha ~0.6).
 hl.layer_rule({ match = { namespace = "^omarchy-(osd|notifications|menu)$" }, blur = true, blur_popups = true, ignore_alpha = 0.5 })
 

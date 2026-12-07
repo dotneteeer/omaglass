@@ -1,8 +1,37 @@
---- a/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:14:26.865821482 +0300
-+++ b/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:14:26.899452350 +0300
-@@ -294,63 +294,55 @@
+--- a/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:31:12.595258230 +0300
++++ b/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:31:12.626979905 +0300
+@@ -88,11 +88,12 @@
+   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
+   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
+ 
+-  readonly property int cellWidth: Style.space(52)
+-  readonly property int cellHeight: Style.space(34)
++  // Omaglass: compact cells, as the macOS calendar widget (was 52×34).
++  readonly property int cellWidth: Style.space(36)
++  readonly property int cellHeight: Style.space(30)
+   readonly property int cellSpacing: Style.space(2)
+-  readonly property int weekColumnWidth: Style.space(32)
+-  readonly property int gutterWidth: Style.space(14)
++  readonly property int weekColumnWidth: Style.space(24)
++  readonly property int gutterWidth: Style.space(8)
+ 
+   function open() {
+     refresh()
+@@ -251,7 +252,7 @@
+     // popup follows wherever the widget is placed.
+     centerOnBar: false
+     focusTarget: panel.loadedContent
+-    contentWidth: panel.fittedContentWidth(Style.space(560))
++    contentWidth: panel.fittedContentWidth(Style.space(330))
+     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight)
+ 
+     content: PanelKeyCatcher {
+@@ -292,65 +293,57 @@
+           // the screen allows, and a fixed seven-column grid would otherwise
+           // lose its last days off the edge instead of scrolling.
            width: Math.max(calendarScroll.width, gridColumn.width)
-           spacing: Style.space(8)
+-          spacing: Style.space(8)
++          spacing: Style.space(6)
  
 -          // ---- Hero: today, centered. Once the view has stepped back
 -          //      it is also the way home — clicking the date you are
@@ -103,7 +132,7 @@
                }
              }
            }
-@@ -468,7 +460,7 @@
+@@ -468,7 +461,7 @@
                    width: Math.round(parent.width * root.yearDone)
                    height: parent.height
                    radius: parent.radius
@@ -112,7 +141,7 @@
  
                    Behavior on width { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
                  }
-@@ -527,7 +519,7 @@
+@@ -527,7 +520,7 @@
                    width: Math.round(parent.width * root.lifeDone)
                    height: parent.height
                    radius: parent.radius
@@ -121,7 +150,16 @@
  
                    Behavior on width { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
                  }
-@@ -601,7 +593,7 @@
+@@ -571,7 +564,7 @@
+               id: gridColumn
+               // The meter above is a solid rule; the grid needs room to
+               // read as its own block rather than hanging off it.
+-              y: Style.space(18)
++              y: Style.space(8)
+               anchors.horizontalCenter: parent.horizontalCenter
+               spacing: Style.space(3)
+ 
+@@ -601,7 +594,7 @@
                      font.family: root.contentFontFamily
                      font.pixelSize: Style.font.caption
                      font.letterSpacing: 0
@@ -130,7 +168,7 @@
                    }
  
                    MouseArea {
-@@ -639,7 +631,7 @@
+@@ -639,7 +632,7 @@
                      font.family: root.contentFontFamily
                      font.pixelSize: Style.font.caption
                      font.letterSpacing: 0
@@ -139,7 +177,7 @@
                    }
                  }
                }
-@@ -676,18 +668,23 @@
+@@ -676,18 +669,23 @@
  
                        width: root.cellWidth
                        height: root.cellHeight
@@ -169,7 +207,7 @@
                            ? (modelData.weekend ? Qt.darker(root.contentForeground, 1.45) : root.contentForeground)
                            : Qt.darker(root.contentForeground, 2.2)
                          font.family: root.contentFontFamily
-@@ -715,65 +712,6 @@
+@@ -715,65 +713,6 @@
                opacity: 0.1
              }
            }
