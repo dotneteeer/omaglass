@@ -101,12 +101,18 @@ PanelWindow {
   readonly property bool contentShown: shown && !tucked
 
   readonly property int gap: Style.spacing.xs
-  // user: macOS-sized icons (36 stock).
-  readonly property int iconSize: Math.round(48 * Style.fontScale)
+  // user: macOS-sized icons (36 stock). As on macOS, a dock with more apps than
+  // the screen edge holds shrinks every icon until it fits, instead of running off.
+  readonly property int fullSlotSize: Math.round(48 * Style.fontScale) + Style.spacing.md * 2
+  readonly property int screenLength: screen ? (vertical ? screen.height : screen.width) : 0
+  readonly property int fitRoom: screenLength - fullSlotSize - gap * 2 - Style.gapsOut * 2
+  readonly property real fit: screenLength > 0 && slotCount > 0
+    ? Math.max(0.4, Math.min(1, fitRoom / (slotCount * fullSlotSize))) : 1
   // Each slot includes the gap at the screen edge. These offsets keep the
   // icons and shelf inset when the extra space comes before them.
-  readonly property int iconInset: Style.spacing.md
-  readonly property int slotSize: iconSize + iconInset * 2
+  readonly property int iconInset: Math.round(Style.spacing.md * fit)
+  readonly property int slotSize: Math.floor(fullSlotSize * fit)
+  readonly property int iconSize: slotSize - iconInset * 2
   readonly property int leftInset: position === "left" ? gap : 0
   readonly property int topInset: position === "top" ? gap : 0
   // An app that is starting pulses down to this.
