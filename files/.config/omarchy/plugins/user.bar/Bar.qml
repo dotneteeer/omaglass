@@ -2287,11 +2287,12 @@ Item {
       BorderSurface {
         id: tooltipBubble
         opacity: tooltipWindow.revealed ? 1 : 0
-        implicitWidth: tooltipLabel.implicitWidth + 20
-        implicitHeight: tooltipLabel.implicitHeight + 14
+        // user: macOS help tag: compact, small radius (not a capsule at the card radius).
+        implicitWidth: tooltipLabel.implicitWidth + 16
+        implicitHeight: tooltipLabel.implicitHeight + 8
         color: Commons.Color.tooltip.background
         borderSpec: Border.surfaceSpec("tooltip", "border", Commons.Color.tooltip.border, 1)
-        radius: Style.cornerRadius
+        radius: 6
 
         Text {
           id: tooltipLabel
@@ -2300,7 +2301,7 @@ Item {
           text: root.tooltipText
           color: Commons.Color.tooltip.text
           font.family: root.fontFamily
-          font.pixelSize: Style.font.body
+          font.pixelSize: Style.font.bodySmall
           horizontalAlignment: Text.AlignHCenter
           verticalAlignment: Text.AlignVCenter
         }

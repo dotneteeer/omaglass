@@ -56,6 +56,13 @@ else
   tint=$(mix "$bg" 0 15) alpha=0.62
   rim="#ffffff1f #ffffff0a #0000004d 90deg"
 fi
+# Tooltips as macOS help tags: an opaque box a step off the panels' tone with a hairline
+# border, so a tooltip over a white card no longer reads as white on white.
+if [[ $mode == light ]]; then
+  tip_bg=$(mix "$bg" 0 6) tip_border="#0000002e"
+else
+  tip_bg=$(mix "$bg" 255 14) tip_border="#ffffff29"
+fi
 # Liquid glass (hyprglass plugin, ~/.config/hypr/liquidglass.lua): the compositor draws tint, blur,
 # refraction and rim, so the cards only need a thin wash that keeps text readable.
 # Without the built plugin liquidglass.lua does nothing, so keep the plain glass alphas then.
@@ -116,10 +123,10 @@ border-alpha = 1.0
 border-width = 1
 
 [tooltip]
-# Omarchy 4.5 draws panel tooltips over the panel's own text: keep them near-opaque.
-background = "#$tint"
-background-alpha = 0.94
-border = "$rim"
+# macOS help tag: opaque, a step off the panel tone, hairline border (see tip_bg above).
+background = "#$tip_bg"
+background-alpha = 1.0
+border = "$tip_border"
 border-alpha = 1.0
 border-width = 1
 

@@ -3218,7 +3218,7 @@ Panel {
           onClicked: section.startRename()
         }
 
-        PanelToolTip {
+        HelpTag {
           visible: accountNameMouse.containsMouse && !!section.account && section.accountName !== ""
           text: section.accountName
         }
@@ -3277,7 +3277,7 @@ Panel {
 
         HoverHandler { id: planHover }
 
-        PanelToolTip {
+        HelpTag {
           visible: planHover.hovered && sectionPlan.visible && section.accountName !== ""
           text: section.accountName
         }
@@ -3689,7 +3689,7 @@ Panel {
 
         HoverHandler { id: dayHover }
 
-        PanelToolTip {
+        HelpTag {
           visible: spendDays.hoveredDay >= 0
           text: root.spendDayText(section.spend, section.provider ? section.provider.recentDays : [], spendDays.hoveredDay)
         }
@@ -3815,7 +3815,7 @@ Panel {
       onClicked: tile.clicked()
     }
 
-    PanelToolTip {
+    HelpTag {
       visible: tileMouse.containsMouse
       text: Commons.I18n.t("agents.startOnNew").arg(tile.title.toLowerCase())
     }
@@ -3901,7 +3901,7 @@ Panel {
       onClicked: link.clicked()
     }
 
-    PanelToolTip {
+    HelpTag {
       visible: link.tooltip !== "" && linkMouse.containsMouse
       text: link.tooltip
     }
@@ -3925,7 +3925,7 @@ Panel {
 
     HoverHandler { id: noteHover }
 
-    PanelToolTip {
+    HelpTag {
       visible: noteHover.hovered && noteMark.visible
       // Capped through implicitWidth, which the tooltip centers itself by.
       implicitWidth: Math.min(implicitContentWidth + leftPadding + rightPadding, Style.space(320))
@@ -3951,7 +3951,7 @@ Panel {
 
     HoverHandler { id: compactHover }
 
-    PanelToolTip {
+    HelpTag {
       visible: compactHover.hovered && !!compact.window
       text: {
         var lines = []
