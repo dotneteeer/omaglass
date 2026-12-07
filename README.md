@@ -135,7 +135,7 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
 - **Omaglass / Omaglass Night:** macOS system colors (gray window / near-black, system blue accent), MacTahoe icons.
 
 ### Apps (`--no-apps` skips)
-- **Packages:** `nautilus nautilus-python sushi showtime decibels celluloid amberol loupe papers gnome-text-editor file-roller`;
+- **Packages:** `nautilus nautilus-python sushi showtime amberol loupe papers gnome-text-editor file-roller`;
   for the calculator `base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc`;
   for Punto `wl-clipboard`; AUR `google-chrome visual-studio-code-bin`. Folio and Omaview are removed.
 - **Rules and keys** in `~/.config/hypr/apps.lua`: calculator (F4), Gmail (F3), Claude (Super+Shift+A), agent
@@ -153,7 +153,7 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
 - **Omarchy Calculator** (F4), built from `extra/calculator` into `~/.local`.
 - **Gmail PWA** (F3): a `.desktop` file (second account) and its icon.
 - **Default apps:** Loupe for images, Papers for PDF, Text Editor for text/markdown/logs, VS Code for code and unknown
-  files, File Roller for archives, Showtime for video, Decibels for music, Chrome as the browser.
+  files, File Roller for archives, Showtime for video, Amberol for music, Chrome as the browser.
 - **Rider:** `-Dawt.toolkit.name=XToolkit -Dsun.java2d.opengl=true` in every `~/.config/JetBrains/Rider*/rider64.vmoptions`.
 - **sudo:** `/etc/opt/chrome/policies/managed`.
 

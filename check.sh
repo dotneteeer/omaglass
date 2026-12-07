@@ -95,7 +95,7 @@ else note "app icon set $iconset (MacTahoe only with 'original')"; fi
 [[ $(g org.gnome.desktop.wm.preferences button-layout) == appmenu:close ]] && ok "GTK close button" || bad "button-layout is $(g org.gnome.desktop.wm.preferences button-layout)"
 [[ $(g org.gnome.desktop.sound theme-name) == ocean ]] && ok "sounds ocean" || bad "sound theme is $(g org.gnome.desktop.sound theme-name)"
 
-for m in inode/directory:org.gnome.Nautilus.desktop video/mp4:org.gnome.Showtime.desktop audio/mpeg:org.gnome.Decibels.desktop image/jpeg:org.gnome.Loupe.desktop application/pdf:org.gnome.Papers.desktop text/plain:org.gnome.TextEditor.desktop; do
+for m in inode/directory:org.gnome.Nautilus.desktop video/mp4:org.gnome.Showtime.desktop audio/mpeg:io.bassi.Amberol.desktop image/jpeg:org.gnome.Loupe.desktop application/pdf:org.gnome.Papers.desktop text/plain:org.gnome.TextEditor.desktop; do
   [[ $(xdg-mime query default "${m%%:*}") == "${m#*:}" ]] && ok "${m%%:*} → ${m#*:}" || bad "${m%%:*} opens with $(xdg-mime query default "${m%%:*}")"
 done
 
