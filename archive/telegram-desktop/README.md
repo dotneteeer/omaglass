@@ -1,18 +1,18 @@
-# Telegram Desktop — архив фиксов
+# Telegram Desktop: archived fixes
 
-Нативный Telegram Desktop удалён 2026-11-10; всё ниже снято с системы и из `install.sh`/`collect.sh`.
-Веб-приложение (`~/.local/share/applications/Telegram.desktop`, web.telegram.org) не затронуто.
+The native Telegram Desktop was removed 2026-11-10; everything below was taken off the system and out of `install.sh`/`collect.sh`.
+The web app (`~/.local/share/applications/Telegram.desktop`, web.telegram.org) is untouched.
 
-Вернуть при переустановке:
+To bring it back on a reinstall:
 
-| Файл | Куда |
+| File | Where |
 |---|---|
-| `org.telegram.desktop.desktop` | `~/.local/share/applications/` — `QT_QPA_PLATFORM=xcb` + `WEBKIT_DMABUF_RENDERER_FORCE_SHM=1` |
-| `org.telegram.desktop.service` | `~/.local/share/dbus-1/services/` — то же для D-Bus-активации (DBusActivatable игнорирует Exec из .desktop) |
-| `telegram-autostart-fix.{path,service}` | `~/.config/systemd/user/`, затем `systemctl --user enable --now telegram-autostart-fix.path` — правит Exec в автозапуске, который Telegram перезаписывает |
-| `hyprland-rules.lua` | вставить в `~/.config/hypr/hyprland.lua` перед правилом Loupe — меню/диалоги под XWayland без рамок/теней/анимаций, без кражи фокуса |
+| `org.telegram.desktop.desktop` | `~/.local/share/applications/`: `QT_QPA_PLATFORM=xcb` + `WEBKIT_DMABUF_RENDERER_FORCE_SHM=1` |
+| `org.telegram.desktop.service` | `~/.local/share/dbus-1/services/`: the same for D-Bus activation (DBusActivatable ignores Exec from the .desktop) |
+| `telegram-autostart-fix.{path,service}` | `~/.config/systemd/user/`, then `systemctl --user enable --now telegram-autostart-fix.path`: fixes Exec in the autostart entry, which Telegram overwrites |
+| `hyprland-rules.lua` | paste into `~/.config/hypr/hyprland.lua` before the Loupe rule: XWayland menus/dialogs without borders/shadows/animations, no focus stealing |
 
-`~/.config/hypr/looknfeel.lua`, в `app_family()` после строки jetbrains (окна под открытым меню не тускнеют):
+`~/.config/hypr/looknfeel.lua`, in `app_family()` after the jetbrains line (windows under an open menu don't dim):
 
 ```lua
   if class == "TelegramDesktop" or class == "Telegram" then return "telegram" end

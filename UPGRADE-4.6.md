@@ -1,55 +1,55 @@
-# Переход 4.5.0 → 4.6.0 (2026-12-05)
+# Upgrade 4.5.0 → 4.6.0 (2026-12-05)
 
-До: тег `pre-4.6` (репо), snapper #19 (корень). После починки: тег `post-4.6-fixed`.
-Hyprland 0.56 → 0.57.2, 208 новых миграций.
+Before: tag `pre-4.6` (repo), snapper #19 (root). After the fixes: tag `post-4.6-fixed`.
+Hyprland 0.56 → 0.57.2, 208 new migrations.
 
-## Что сломалось и почему
+## What broke and why
 
-| Что | Симптом | Причина | Исправление |
+| What | Symptom | Cause | Fix |
 |---|---|---|---|
-| `user.bar` | бар не реагирует, наши патчи пропали | клон ссылался на `ScreenMoveRemap`, которого в 4.6 нет → шелл откатился на `omarchy.bar` | 3-way merge клона на сток 4.6 |
-| `user.dock` | нет дока и app grid (Super+Alt+Space) | `DockWindow` в 4.6 переписан | merge; наш квадрат «все приложения» и `appIconSource` сохранены |
-| `user.menu` | Super+Space / Super+K не открываются, шелл 99% CPU | бесконечная рекурсия после изменений upstream; затем `opened` стал read-only | merge (14 конфликтов), `opened` → `isOpen` |
-| остальные клоны | предупреждения импорта | 4.6 перенёс типы (`DesktopEntries`, `IpcHandler`, tailscale) | импорты поправлены, `Link.js` в notifications |
-| hyprglass | нет стекла (Super+Space и др.) | собран под Hyprland 0.56 | тег v1.2.0 (поддерживает 0.57); наш патч stale-glass не нужен (исправлен upstream #98), оставлен только throttle контура |
-| иконки | Papercraft вместо MacTahoe в доке/меню, Adwaita в GTK/Qt | 4.6: наборы иконок приложений; `omarchy-theme-set-gnome/-qt` ставят Adwaita | `omarchy icons set original`; `gtk-tokens.sh` после них ставит иконки темы в gsettings и `qtengine` |
-| кнопка закрытия GTK | нет крестика в GTK-окнах | миграция 1795967957: `button-layout ':'` | вернули `'appmenu:close'` |
-| Nautilus | пропали «Open with Claude / VS Code / Print» | Nautilus, nautilus-python, sushi удалены (миграция 1794330979), теперь Folio | плагин Folio `~/.local/share/folio/plugins/firewatch` |
-| imv | `imv/config` не нужен | imv удалён, картинки и видео — Omaview | убран из снимка; картинки по-прежнему Loupe |
-| тосты | тост не выезжал справа (`ReferenceError: cardWidth`) | 4.6 заменил `cardWidth` на динамическую ширину; merge чистый, ошибка только в работе | `card.targetWidth`; поймал `check.sh` после `ref.sh` |
-| прозрачность Folio | Folio непрозрачный в светлой теме | правило было на `org.gnome.Nautilus` | правило `(org\.gnome\.Nautilus|folio)` |
+| `user.bar` | the bar doesn't respond, our patches are gone | the clone referred to `ScreenMoveRemap`, which 4.6 no longer has → the shell fell back to `omarchy.bar` | 3-way merge of the clone onto 4.6 stock |
+| `user.dock` | no dock and no app grid (Super+Alt+Space) | `DockWindow` rewritten in 4.6 | merge; our "all apps" square and `appIconSource` kept |
+| `user.menu` | Super+Space / Super+K don't open, the shell at 99% CPU | infinite recursion after upstream changes; then `opened` became read-only | merge (14 conflicts), `opened` → `isOpen` |
+| other clones | import warnings | 4.6 moved types (`DesktopEntries`, `IpcHandler`, tailscale) | imports fixed, `Link.js` in notifications |
+| hyprglass | no glass (Super+Space etc.) | built for Hyprland 0.56 | tag v1.2.0 (supports 0.57); our stale-glass patch not needed (fixed upstream #98), only the outline throttle kept |
+| icons | Papercraft instead of MacTahoe in the dock/menu, Adwaita in GTK/Qt | 4.6: app icon sets; `omarchy-theme-set-gnome/-qt` set Adwaita | `omarchy icons set original`; `gtk-tokens.sh` runs after them and sets the theme's icons in gsettings and `qtengine` |
+| GTK close button | no close button in GTK windows | migration 1795967957: `button-layout ':'` | put back `'appmenu:close'` |
+| Nautilus | "Open with Claude / VS Code / Print" gone | Nautilus, nautilus-python, sushi removed (migration 1794330979), Folio instead | Folio plugin `~/.local/share/folio/plugins/firewatch` |
+| imv | `imv/config` not needed | imv removed, images and video now Omaview | dropped from the snapshot; images still Loupe |
+| toasts | a toast didn't slide in from the right (`ReferenceError: cardWidth`) | 4.6 replaced `cardWidth` with a dynamic width; the merge was clean, the error only at runtime | `card.targetWidth`; caught by `check.sh` after `ref.sh` |
+| Folio transparency | Folio opaque in the light theme | the rule was on `org.gnome.Nautilus` | rule `(org\.gnome\.Nautilus|folio)` |
 
-Не наше: предупреждение `claude-light.svg` в agents — в стоке 4.6 этого файла тоже нет.
+Not ours: the `claude-light.svg` warning in agents; 4.6 stock lacks that file too.
 
-## Проверено вживую (реальный ввод + скриншоты, обе темы)
+## Checked live (real input + screenshots, both themes)
 
-Super+Space (поиск файлов с превью), Super+K, Super+Space поверх Super+K, Super+Alt+Space, все панели бара,
-двойной клик по виджету (не меняет фон бара), раскладка, меню трея, OSD, тосты, popover-dismiss, lift-carry
-(Super+Shift+цифра), Folio и его меню, диалог выбора файлов (Folio), F4 калькулятор, lock preview, смена темы
-firewatch ↔ firewatch-night (GTK, Qt, иконки), защита памяти UI под greetd, приложения по умолчанию.
-Эталон: `ref/4.6.0/` (`./ref.sh`). `./check.sh` — всё зелёное.
+Super+Space (file search with preview), Super+K, Super+Space over Super+K, Super+Alt+Space, every bar panel,
+a double click on a widget (doesn't change the bar background), keyboard layout, tray menu, OSD, toasts, popover-dismiss, lift-carry
+(Super+Shift+digit), Folio and its menu, the file chooser (Folio), F4 calculator, lock preview, switching themes
+firewatch ↔ firewatch-night (GTK, Qt, icons), UI memory protection under greetd, default apps.
+Reference: `ref/4.6.0/` (`./ref.sh`). `./check.sh`: all green.
 
-## Решения по новому в 4.6
+## Decisions on what's new in 4.6
 
-- **Файлы:** Nautilus (+ sushi, nautilus-python); Folio удалён, Super+Shift+F → Nautilus (`hypr/apps.lua`).
-  Диалог открытия файлов — GTK с быстрым превью (`portal-fastpreview`, теперь в firewatch).
-- **Видео:** Showtime (GNOME Video Player) для всех видеоформатов; Omaview удалён 12-06 (не понравился),
-  `~/.local/bin/omaview` — обёртка для кнопок «Открыть» в уведомлениях записи экрана и загрузок (→ xdg-open).
-  Celluloid установлен как альтернатива. mpv остаётся только как зависимость owe.
-  Музыка — Decibels (GNOME Audio Player), Amberol как альтернатива; плейлисты (m3u, pls) — cliamp. Картинки — Loupe.
-- **Иконки приложений:** Original (MacTahoe). Papercraft/Arcade пробовали — работают, тогда иконки темы Adwaita.
-- **Док:** `first-app` (виден на пустом воркспейсе), 21 закреплённое приложение по важности.
-- **Тосты** глушатся только при полноэкранном *видео* (наша логика); сток — при любом полноэкранном окне.
-- **Трей** — скорость 4.6 (200/135 мс). **Qt** через qtengine (наши иконки и шрифт SF).
-- **greetd** вместо SDDM (sddm удалён). Жесты тачпада, Super+L, заголовки окон, Chrome — как в стоке 4.6.
-- **Панель агентов** запускает Claude с `bypassPermissions` (`~/.local/lib/agent-bypass/claude`).
-- **Меню:** стрелка «назад» 4.6 в подменю стоит на месте лупы.
-- Уборка 12-05: старые бэкапы (1,3 ГБ), снимки snapper 10–18, `@home-pre-4.5`; оставлены #19 (до 4.6) и #20.
+- **Files:** Nautilus (+ sushi, nautilus-python); Folio removed, Super+Shift+F → Nautilus (`hypr/apps.lua`).
+  The open-file dialog is GTK with fast previews (`portal-fastpreview`, now in firewatch).
+- **Video:** Showtime (GNOME Video Player) for every video format; Omaview removed 12-06 (disliked),
+  `~/.local/bin/omaview` is a wrapper for the "Open" buttons in screen-recording and download notifications (→ xdg-open).
+  Celluloid installed as an alternative. mpv stays only as a dependency of owe.
+  Music: Decibels (GNOME Audio Player), Amberol as an alternative; playlists (m3u, pls): cliamp. Images: Loupe.
+- **App icons:** Original (MacTahoe). Papercraft/Arcade were tried and work; with them the theme's icons are Adwaita.
+- **Dock:** `first-app` (visible on an empty workspace), 21 pinned apps by importance.
+- **Toasts** are muted only during fullscreen *video* (our logic); stock mutes them for any fullscreen window.
+- **Tray**: 4.6 speed (200/135 ms). **Qt** through qtengine (our icons and the SF font).
+- **greetd** instead of SDDM (sddm removed). Touchpad gestures, Super+L, window titles, Chrome: as in 4.6 stock.
+- **The agents panel** starts Claude with `bypassPermissions` (`~/.local/lib/agent-bypass/claude`).
+- **Menu:** the 4.6 "back" arrow in submenus sits where the magnifier is.
+- Cleanup 12-05: old backups (1.3 GB), snapper snapshots 10–18, `@home-pre-4.5`; kept #19 (before 4.6) and #20.
 
-## Что добавилось в firewatch
+## What was added to firewatch
 
-- `manifest` — все пути с классами `look`/`apps`/`keep` (collect.sh, check.sh и firewatch читают его).
-- `firewatch off|on|status` — сток ↔ firewatch, проверено в fake HOME и живым циклом (файлы и dconf побайтно).
-- `~/.config/hypr/apps.lua` — app-сочетания вынесены из `bindings.lua`, чтобы жить и в стоке.
-- `clones.sh` + `bases/` — карта клонов, статус, 3-way merge, база для следующего обновления.
-- `check.sh` (+ `--against` для предполётной проверки), `ref.sh`, `UPDATE.md`.
+- `manifest`: every path with a class `look`/`apps`/`keep` (collect.sh, check.sh and firewatch read it).
+- `firewatch off|on|status`: stock ↔ firewatch, checked in a fake HOME and with a live cycle (files and dconf byte for byte).
+- `~/.config/hypr/apps.lua`: app bindings moved out of `bindings.lua`, so they also live in stock.
+- `clones.sh` + `bases/`: map of the clones, status, 3-way merge, the base for the next update.
+- `check.sh` (+ `--against` for the preflight check), `ref.sh`, `UPDATE.md`.
