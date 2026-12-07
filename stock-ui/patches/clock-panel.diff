@@ -1,5 +1,5 @@
---- a/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:53:10.811649714 +0300
-+++ b/shell/plugins/panels/clock/Panel.qml	2026-12-07 15:53:10.846977665 +0300
+--- a/shell/plugins/panels/clock/Panel.qml	2026-12-07 16:05:07.090211625 +0300
++++ b/shell/plugins/panels/clock/Panel.qml	2026-12-07 16:05:07.125460176 +0300
 @@ -88,11 +88,12 @@
    readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
    readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
@@ -204,8 +204,8 @@
                          text: Commons.I18n.formatNumber(modelData.day)
 -                        color: modelData.inMonth
 +                        color: modelData.today ? "#ffffff" : modelData.inMonth
-                           ? (modelData.weekend ? Qt.darker(root.contentForeground, 1.45) : root.contentForeground)
-                           : Qt.darker(root.contentForeground, 2.2)
+                           ? (modelData.weekend ? Qt.alpha(root.contentForeground, 0.55) : root.contentForeground)
+                           : Qt.alpha(root.contentForeground, 0.3)
                          font.family: root.contentFontFamily
 @@ -715,65 +713,6 @@
                opacity: 0.1
@@ -238,7 +238,7 @@
 -                width: Style.space(130)
 -                horizontalAlignment: Text.AlignHCenter
 -                text: root.monthYearLabel
--                color: Qt.darker(root.contentForeground, 1.4)
+-                color: Qt.alpha(root.contentForeground, 0.55)
 -                font.family: root.contentFontFamily
 -                font.pixelSize: Style.font.body
 -                font.letterSpacing: 0

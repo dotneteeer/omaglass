@@ -541,7 +541,7 @@ BarWidget {
         Text {
           text: Commons.I18n.t("tray.help")
           textFormat: Text.PlainText
-          color: Qt.darker(root.foreground, 1.4)
+          color: Qt.alpha(root.foreground, 0.55)
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
           wrapMode: Text.WordWrap
@@ -552,7 +552,7 @@ BarWidget {
           visible: root.allItems.length === 0
           text: Commons.I18n.t("tray.empty")
           textFormat: Text.PlainText
-          color: Qt.darker(root.foreground, 1.5)
+          color: Qt.alpha(root.foreground, 0.55)
           font.family: root.fontFamily
           font.pixelSize: Style.font.bodySmall
           font.italic: true

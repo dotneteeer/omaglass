@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+# Omaglass: secondary text as macOS draws it, by transparency. Stock dims labels with
+# Qt.darker(foreground, n): light text turns grey, but the light theme's near-black text
+# stays black, so captions, section titles and other-month days read like body text.
+# Qt.alpha gives the same grey on dark and the macOS grey on light. Every Qt.darker in the
+# shell takes a foreground. Levels as macOS label colours: n ≤ 1.3 → 0.85, ≤ 1.6
+# secondary → 0.55, above → tertiary 0.3. Idempotent.  usage: secondary-text OMARCHY_ROOT
+import re, sys, pathlib
+pat = re.compile(r"Qt\.darker\(\s*([^,()]+?)\s*,\s*([0-9.]+)\s*\)")
+def level(m):
+    n = float(m.group(2))
+    a = 0.85 if n <= 1.3 else 0.55 if n <= 1.6 else 0.3
+    return f"Qt.alpha({m.group(1)}, {a})"
+for p in pathlib.Path(sys.argv[1], "shell").rglob("*.qml"):
+    s = p.read_text()
+    t = pat.sub(level, s)
+    if t != s: p.write_text(t)

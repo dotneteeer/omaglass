@@ -1,5 +1,5 @@
---- a/shell/Ui/ToggleSwitch.qml	2026-12-07 15:53:10.773324468 +0300
-+++ b/shell/Ui/ToggleSwitch.qml	2026-12-07 15:53:10.823916422 +0300
+--- a/shell/Ui/ToggleSwitch.qml	2026-12-07 16:05:07.089262035 +0300
++++ b/shell/Ui/ToggleSwitch.qml	2026-12-07 16:05:07.102502615 +0300
 @@ -89,10 +89,9 @@
      height: root.trackHeight
      anchors.centerIn: parent
@@ -18,7 +18,7 @@
        radius: root.rounded ? height / 2 : 0
        x: root.checked !== root.mirrored ? track.width - width - root.knobInset : root.knobInset
        y: root.knobInset
--      color: root.checked ? Style.selectedStateColor(root.foreground, root.accent) : Qt.darker(root.foreground, 1.25)
+-      color: root.checked ? Style.selectedStateColor(root.foreground, root.accent) : Qt.alpha(root.foreground, 0.85)
 +      // Omaglass: the knob is always white, lifted by a hairline.
 +      color: "#ffffff"
 +      border.width: 0.5

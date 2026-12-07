@@ -73,8 +73,8 @@ Item {
   signal linkOpened()
 
   readonly property bool critical: row.urgency === 2
-  readonly property color dimColor: Qt.darker(Commons.Color.notifications.text, 1.4)
-  readonly property color bodyColor: Qt.darker(Commons.Color.notifications.text, 1.15)
+  readonly property color dimColor: Qt.alpha(Commons.Color.notifications.text, 0.55)
+  readonly property color bodyColor: Qt.alpha(Commons.Color.notifications.text, 0.85)
   readonly property color accentColor: critical ? Commons.Color.urgent
                                                : (row.urgency === 0 ? dimColor : Commons.Color.notifications.countdown)
   readonly property bool hasBody: String(row.body || "").length > 0
@@ -179,7 +179,8 @@ Item {
   // [minWidth, maxWidth]); body and button cards keep the standard column.
   // At rest, single-line toasts omit the right-side stamp/close slot so left
   // and right padding stay even, expanding smoothly on hover for the close mark.
-  readonly property bool dynamicWidth: !hasBody && allDeeds.length === 0
+  // user.notifications: every card full width, as macOS banners (stock fitted one-line toasts to their words).
+  readonly property bool dynamicWidth: false
   readonly property bool rightSideReserved: !dynamicWidth || hovered || ageText.length > 0
   readonly property real naturalWidth: Math.ceil(
     plate.contentLeftInset + plate.contentRightInset
@@ -342,7 +343,9 @@ Item {
         readonly property bool glyphed: !pictured && String(card.row.glyph || "").length > 0
         readonly property bool lettered: !pictured && !glyphed && !card.anonymous && !card.glyphLed
         // A one-line toast keeps its glyph at text size beside the line.
-        readonly property bool compact: glyphed && !card.hasBody
+        // user.notifications: always the full icon slot, as macOS (stock shrank a one-line
+        // toast's glyph to text size).
+        readonly property bool compact: false
         readonly property real slot: Style.space(40)
         // A picture (screenshot, cover art) keeps its shape: as wide as its aspect allows
         // (up to 16:9), at the slot's height, instead of a centre crop squeezed into a square.
@@ -395,7 +398,11 @@ Item {
             firstOf(want.entries, function(name) {
               var entry = DesktopEntries.heuristicLookup(name)
               return entry ? thumb.entryIcon(entry.icon) : ""
-            })]
+            }),
+            // user.notifications: macOS gives every banner an icon; a script's notification
+            // (notify-send, Omarchy actions) without one of its own gets the system one.
+            card.anonymous && !card.glyphLed && !String(card.row.glyph || "")
+              ? thumb.entryIcon("preferences-system-notifications") : ""]
           return found.filter(function(url, i) { return url && found.indexOf(url) === i })
         }
         readonly property string sourcesKey: sources.join("\n")
@@ -511,8 +518,9 @@ Item {
             font.family: "Liberation Sans"
             font.pixelSize: Style.font.title
             font.bold: true
+            // user.notifications: one line, cut with an ellipsis, as macOS (stock wrapped to 3).
             wrapMode: Text.Wrap
-            maximumLineCount: card.bodyOpen ? 8 : 3
+            maximumLineCount: card.bodyOpen ? 8 : 1
             elide: Text.ElideRight
           }
 
@@ -664,9 +672,9 @@ Item {
                 leftMargin: plate.borderLeft; rightMargin: plate.borderRight
                 bottomMargin: plate.borderBottom }
 
-      // user.notifications: the front card keeps its buttons while the deck opens under the pointer
-      // (stock hid and re-faded them on every hover in and out).
-      readonly property bool shown: card.allDeeds.length > 0 && (card.place.front || (card.expanded && card.hovered))
+      // user.notifications: as macOS, the buttons come with the pointer (or the keyboard) and
+      // go with it; a card at rest shows only its text.
+      readonly property bool shown: card.allDeeds.length > 0 && (card.hovered || card.selected)
       readonly property int columns: Math.max(1, Math.min(3, card.allDeeds.length))
       readonly property int rows: Math.ceil(card.allDeeds.length / columns)
       readonly property real rule: 1

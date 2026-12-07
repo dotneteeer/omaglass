@@ -1,5 +1,5 @@
---- a/shell/plugins/panels/bluetooth/Panel.qml	2026-12-07 15:53:10.812749439 +0300
-+++ b/shell/plugins/panels/bluetooth/Panel.qml	2026-12-07 15:53:10.839245050 +0300
+--- a/shell/plugins/panels/bluetooth/Panel.qml	2026-12-07 16:05:07.091217320 +0300
++++ b/shell/plugins/panels/bluetooth/Panel.qml	2026-12-07 16:05:07.117384569 +0300
 @@ -985,11 +985,22 @@
          id: deviceIcon
          textFormat: Text.PlainText

@@ -1,5 +1,5 @@
---- a/shell/plugins/bar/widgets/Indicators.qml	2026-12-07 15:53:10.771324432 +0300
-+++ b/shell/plugins/bar/widgets/Indicators.qml	2026-12-07 15:53:10.820037877 +0300
+--- a/shell/plugins/bar/widgets/Indicators.qml	2026-12-07 16:05:07.026893493 +0300
++++ b/shell/plugins/bar/widgets/Indicators.qml	2026-12-07 16:05:07.098684710 +0300
 @@ -19,7 +19,11 @@
    readonly property bool alwaysShowIndicators: setting("alwaysShow", false) === true
    // The tray's drawer already hides them until hovered, and an empty widget

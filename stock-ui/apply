@@ -4,6 +4,7 @@
 #   - tooltips: PanelToolTip.qml replaced, Button.qml's own tooltip routed through it
 #   - patches/*.diff: switch, slider, current-row mark, calendar, segmented controls
 #   - sentence-case: "Output" instead of "OUTPUT" in panels (all languages)
+#   - secondary-text: grey captions by transparency, so they are grey in light themes too
 #   apply          patch (idempotent; a part that no longer fits an updated file is skipped)
 #   apply restore  put back the stock files it changed, unless an update replaced them since
 set -euo pipefail
@@ -16,6 +17,9 @@ UI=$ROOT/shell/Ui
 targets() {
   printf '%s\n' "$UI/PanelToolTip.qml" "$UI/Button.qml" "$UI/PanelHero.qml" "$UI/SpeedTestOverlay.qml" \
     "$ROOT"/shell/plugins/panels/*/Panel.qml "$ROOT"/default/i18n/*/shell.json
+  grep -rlF --include='*.qml' 'Qt.darker(' "$ROOT/shell" || true
+  # Ours from an earlier run (secondary-text left no Qt.darker in them to find).
+  find "$ROOT/shell" -name '*.qml.omaglass-stock' | sed 's/\.omaglass-stock$//'
   sed -n 's|^+++ b/\([^	]*\).*|\1|p' "$SRC"/patches/*.diff | sed "s|^|$ROOT/|"
 }
 patched() { [[ -f $STATE ]] && grep -qxF "$(sha256sum "$1" | cut -d' ' -f1)  $1" "$STATE"; }
@@ -60,8 +64,9 @@ s = s[:m.start()] + '''
 open(p, "w").write(s)
 PY
 
-# Sentence case first: the diffs are made against sentence-cased files.
+# Sentence case and secondary text first: the diffs are made against files after both.
 python3 "$SRC/sentence-case" "$ROOT"
+python3 "$SRC/secondary-text" "$ROOT"
 for d in "$SRC"/patches/*.diff; do
   if patch -s -f -N -p1 -d "$ROOT" --dry-run -r - --no-backup-if-mismatch <"$d" >/dev/null 2>&1; then
     patch -s -f -N -p1 -d "$ROOT" -r - --no-backup-if-mismatch <"$d" >/dev/null

@@ -1,6 +1,6 @@
---- a/shell/Ui/PanelSlider.qml	2026-12-07 15:53:10.775324505 +0300
-+++ b/shell/Ui/PanelSlider.qml	2026-12-07 15:53:10.827740874 +0300
-@@ -11,13 +11,18 @@
+--- a/shell/Ui/PanelSlider.qml	2026-12-07 16:05:07.031893579 +0300
++++ b/shell/Ui/PanelSlider.qml	2026-12-07 16:05:07.106157186 +0300
+@@ -11,20 +11,24 @@
    property real maximum: 1
    property real step: 0.05
    property bool integer: false
@@ -18,13 +18,35 @@
 +  property real trackHeight: Math.max(16, Math.round(Style.spacing.controlHeight * 0.7))
 +  property real knobSize: trackHeight
    property real liveValue: value
+-
+-  // macOS-style notches. When > 1, that many evenly-spaced tick marks are cut
+-  // into the track (drawn in the panel background color, so only the part
+-  // crossing the track shows). Purely visual — snapping is the caller's job via
+-  // `integer`/`step` or an index-based value. Default 0 leaves the track plain.
 +  // Omaglass: a live level (0..1) shown inside the track, as macOS shows the input level
 +  // in the input slider; < 0 hides it.
 +  property real level: -1
++
++  // macOS-style notches: when > 1, that many short marks under the track, as macOS
++  // draws them (cutting them into the capsule split the fill into segments). Purely
++  // visual — snapping is the caller's job via `integer`/`step` or an index-based value.
+   property int tickCount: 0
+-  property color tickColor: bar ? bar.background : Commons.Color.background
++  property color tickColor: Util.alpha(bar ? bar.foreground : Commons.Color.foreground, 0.3)
  
-   // macOS-style notches. When > 1, that many evenly-spaced tick marks are cut
-   // into the track (drawn in the panel background color, so only the part
-@@ -44,8 +49,9 @@
+   onValueChanged: if (!dragging) liveValue = value
+ 
+@@ -36,7 +40,8 @@
+   signal rightClicked()
+ 
+   implicitWidth: Style.space(200)
+-  implicitHeight: Math.max(Style.space(22), knobSize + Style.spacing.md)
++  readonly property real baseHeight: Math.max(Style.space(22), knobSize + Style.spacing.md)
++  implicitHeight: baseHeight + (tickCount > 1 ? Style.space(10) : 0)
+ 
+   readonly property real range: Math.max(0.0001, maximum - minimum)
+   readonly property real progress: Math.max(0, Math.min(1, (liveValue - minimum) / range))
+@@ -44,46 +49,66 @@
    // In a mirrored (right-to-left) layout the anchored fill already starts at
    // the right; the knob, ticks, and pointer are placed by x, so they flip here.
    readonly property bool mirrored: LayoutMirroring.enabled
@@ -35,8 +57,10 @@
    }
  
    Rectangle {
-@@ -53,26 +59,44 @@
-     anchors.verticalCenter: parent.verticalCenter
+     id: track
+-    anchors.verticalCenter: parent.verticalCenter
++    // With notches the track sits at the top and the marks go in the room below.
++    y: ((root.tickCount > 1 ? root.baseHeight : root.height) - height) / 2
      anchors.left: parent.left
      anchors.right: parent.right
 -    anchors.leftMargin: root.knobSize / 2
@@ -83,7 +107,22 @@
    }
  
    Repeater {
-@@ -94,19 +118,14 @@
+     model: root.tickCount > 1 ? root.tickCount : 0
+     Rectangle {
+       required property int index
+-      width: Math.max(1, Style.space(2))
+-      height: root.trackHeight + Style.space(4)
+-      radius: 1
++      width: Math.max(1, Style.space(1))
++      height: Style.space(5)
++      radius: width / 2
+       color: root.tickColor
+-      anchors.verticalCenter: track.verticalCenter
++      y: track.y + track.height + Style.space(5)
+       x: root.trackX(index / (root.tickCount - 1)) - width / 2
+     }
+   }
+@@ -94,19 +119,14 @@
      height: root.knobSize
      radius: root.knobSize / 2
      color: root.knobColor
@@ -104,7 +143,7 @@
    }
  
    MouseArea {
-@@ -118,7 +137,7 @@
+@@ -118,7 +138,7 @@
  
      function valueFromX(x) {
        if (track.width <= 0) return root.minimum

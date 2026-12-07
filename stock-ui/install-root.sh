@@ -17,7 +17,7 @@ fi
 [[ -x $DST/apply ]] && OMAGLASS_STOCK_UI=$DST "$DST/apply" restore
 install -d "$DST/patches" /etc/pacman.d/hooks
 install -m644 "$HERE/PanelToolTip.qml" "$DST/"
-install -m755 "$HERE/apply" "$HERE/sentence-case" "$DST/"
+install -m755 "$HERE/apply" "$HERE/sentence-case" "$HERE/secondary-text" "$DST/"
 rm -f "$DST"/patches/*.diff; install -m644 "$HERE"/patches/*.diff "$DST/patches/"
 install -m644 "$HERE/omaglass-stock-ui.hook" /etc/pacman.d/hooks/
 "$DST/apply"
