@@ -3403,17 +3403,19 @@ Item {
       Rectangle {
         id: openPanelIndicator
 
-        readonly property int inset: Style.space(5)
+        // Same as the workspace marker: a circle for an icon, a capsule
+        // as tall for a text label; 0.16 stays under the bar's hyprglass
+        // mask threshold (0.18), which would otherwise cut it with a jagged edge.
+        readonly property real size: Math.min(Style.space(20), root.vertical ? parent.width : parent.height)
 
         visible: opacity > 0
         opacity: slot.panelOpen && !slot.dragSource ? 1 : 0
-        color: Util.alpha(root.barForeground, 0.2)
-        radius: Math.min(width, height) / 2
-        width: root.vertical ? parent.width - 2 * inset : slot.panelIndicatorExtent
-        height: root.vertical ? slot.panelIndicatorExtent : parent.height - 2 * inset
-        x: root.vertical ? inset : Math.round(slot.panelIndicatorCenter - width / 2)
-        y: root.vertical ? Math.round(slot.panelIndicatorCenter - height / 2) : inset
-        // Behind the widget, so its glyphs stay crisp.
+        color: Util.alpha(root.barForeground, 0.16)
+        radius: size / 2
+        width: root.vertical ? size : Math.max(size, slot.panelIndicatorMark ? size : slot.panelIndicatorExtent)
+        height: root.vertical ? Math.max(size, slot.panelIndicatorMark ? size : slot.panelIndicatorExtent) : size
+        x: root.vertical ? Math.round((parent.width - width) / 2) : Math.round(slot.panelIndicatorCenter - width / 2)
+        y: root.vertical ? Math.round(slot.panelIndicatorCenter - height / 2) : Math.round((parent.height - height) / 2)
         z: -1
 
         Behavior on opacity {
