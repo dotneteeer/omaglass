@@ -11,11 +11,18 @@ It sits on top of stock Omarchy and comes off again with one command.
 
 - **Liquid Glass** on the bar, dock, menus, notifications and OSD (via the [hyprglass](https://github.com/hyprnux/hyprglass) Hyprland plugin), plus a glass rim on windows.
 - **Menu bar** in the macOS style: clear over the wallpaper, text color picked per wallpaper so it always reads, SF Symbols for weather.
-- **Dock**: frosted shelf, macOS-sized icons on one squircle grid, dots under open apps, a divider before unpinned ones, name tips on hover, a bounce on launch. The apps grid rises out of the dock.
+  Its panels (sound, network, display, Bluetooth, calendar) look like Control Center modules: blue switches with a
+  white knob, capsule sliders, segmented controls, grey secondary text and the red "today" circle.
+- **Dock**: frosted shelf, macOS-sized icons on one squircle grid, dots under open apps, a divider before unpinned ones,
+  name tips on hover, a bounce on launch. The apps grid rises out of the dock; the selected app gets a soft rounded tile.
+- **Notifications** as macOS banners: an app icon on every card (the system one when the sender has none), a one-line
+  title, actions that appear on hover.
 - **Accent colors** like System Settings → Appearance: blue, purple, pink, red, orange, yellow, green, graphite. Pick one in Super+Space → Appearance → Accent Color, or `omaglass accent purple`. Folders follow it.
 - **Light and dark** switch by themselves at sunrise and sunset.
 - **SF Pro / SF Mono** (downloaded from Apple), the **MacTahoe** icon theme, the macOS cursor and the Ocean sound theme.
 - **Themes**: Omaglass and Omaglass Night (Apple's system colors). Any Omarchy theme works too: the glass takes its colors from the theme's `colors.toml`.
+
+### Menu and apps
 
 | Super+Space menu | Accent colors |
 |---|---|
@@ -23,7 +30,24 @@ It sits on top of stock Omarchy and comes off again with one command.
 
 ![Apps grid](docs/screenshots/apps.jpg)
 
-![Dock](docs/screenshots/dock.jpg)
+![Dock, light and dark](docs/screenshots/dock.jpg)
+
+### Menu bar panels
+
+![Sound, display and calendar panels](docs/screenshots/panels-light.jpg)
+![Network, Bluetooth and sound panels in the dark theme](docs/screenshots/panels-dark.jpg)
+
+### Notifications and OSD
+
+![Notifications, light and dark](docs/screenshots/notifications.jpg)
+
+![Volume OSD, light and dark](docs/screenshots/osd.jpg)
+
+### Pickers
+
+![Emoji picker, light and dark](docs/screenshots/emoji.jpg)
+
+![Theme picker](docs/screenshots/themes.jpg)
 
 ## Wallpapers
 
