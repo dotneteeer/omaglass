@@ -399,9 +399,9 @@ Item {
               var entry = DesktopEntries.heuristicLookup(name)
               return entry ? thumb.entryIcon(entry.icon) : ""
             }),
-            // user.notifications: macOS gives every banner an icon; a script's notification
-            // (notify-send, Omarchy actions) without one of its own gets the system one.
-            card.anonymous && !card.glyphLed && !String(card.row.glyph || "")
+            // user.notifications: macOS gives every banner an icon; a notification with no
+            // icon of its own (scripts, apps without one) gets the system one, not a letter.
+            !card.glyphLed && !String(card.row.glyph || "")
               ? thumb.entryIcon("preferences-system-notifications") : ""]
           return found.filter(function(url, i) { return url && found.indexOf(url) === i })
         }
