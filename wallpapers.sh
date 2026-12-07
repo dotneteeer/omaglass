@@ -45,6 +45,12 @@ fetch() {  # url[#flags] dest.jpg
 }
 
 while read -r set fam rest; do
+  # A theme's own picture (theme <theme> <url>): into that theme's backgrounds/.
+  if [[ $set == theme ]]; then
+    mkdir -p ~/.config/omarchy/themes/"$fam"/backgrounds
+    fetch "$rest" ~/.config/omarchy/themes/"$fam"/backgrounds/"$(basename "${rest%%#*}")"
+    continue
+  fi
   [[ $set =~ $sets ]] || continue
   echo "$fam"
   read -ra urls <<< "$rest"

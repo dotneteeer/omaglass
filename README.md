@@ -184,4 +184,10 @@ Built on [Omarchy](https://github.com/basecamp/omarchy) (MIT): the shell plugins
 are modified copies of Omarchy's own. Glass by [hyprglass](https://github.com/hyprnux/hyprglass), icons by
 [MacTahoe](https://github.com/vinceliuice/MacTahoe-icon-theme), cursor by
 [apple_cursor](https://github.com/ful1e5/apple_cursor). SF fonts and macOS wallpapers are Apple's and are downloaded,
-not redistributed; the other wallpapers belong to their authors on wallhaven.
+not redistributed; the other wallpapers (Firewatch's included) belong to their authors on wallhaven and are downloaded too.
+
+## License
+
+[MIT](LICENSE), except parts that keep their own license: the calculator in `extra/calculator`
+(a fork of GNOME Calculator, GPL-3.0-or-later) and the icons in `files/.local/share/icons/MacTahoe-*`
+(based on MacTahoe, GPL-3.0).
