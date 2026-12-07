@@ -46,7 +46,9 @@ BarWidget {
   readonly property bool barDragging: !!bar && bar.traySectionDragActive === true
   readonly property bool holdOpen: trayMenuOpen || managePopupOpen || barDragging || (!!bar && bar.traySectionPopoutOpen === true)
   // The mark under the bar sits under the icon whose menu is open.
-  readonly property Item openPanelIndicatorItem: trayMenuOpen ? activeTrayAnchor : null
+  // The manage popup opens from the chevron, so its mark sits under that.
+  readonly property Item openPanelIndicatorItem: trayMenuOpen ? activeTrayAnchor
+    : managePopupOpen && trayContent.item ? trayContent.item.chevron : null
   // Expand briskly on hover and collapse slightly faster so the drawer stays crisp.
   readonly property int expandDuration: 200
   readonly property int collapseDuration: 135
@@ -317,6 +319,7 @@ BarWidget {
     Item {
       id: horizontalTrayRoot
 
+      readonly property Item chevron: expandIcon
       readonly property int chevronWidth: root.hasDrawer ? expandIcon.implicitWidth : 0
       readonly property var sectionShown: root.shownSection(drawerArea.x + trayClip.x, trayClip.width, drawerArea.x + trayClip.x + drawerContent.x + section.x, section.width)
 
@@ -407,6 +410,7 @@ BarWidget {
     Item {
       id: verticalTrayRoot
 
+      readonly property Item chevron: expandIcon
       readonly property int chevronHeight: root.hasDrawer ? expandIcon.implicitHeight : 0
       readonly property var sectionShown: root.shownSection(drawerArea.y + trayClip.y, trayClip.height, drawerArea.y + trayClip.y + drawerContent.y + section.y, section.height)
 
