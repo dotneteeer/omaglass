@@ -1,5 +1,5 @@
---- a/shell/Ui/PanelSlider.qml	2026-12-07 15:39:42.780933158 +0300
-+++ b/shell/Ui/PanelSlider.qml	2026-12-07 15:39:42.832461516 +0300
+--- a/shell/Ui/PanelSlider.qml	2026-12-07 15:53:10.775324505 +0300
++++ b/shell/Ui/PanelSlider.qml	2026-12-07 15:53:10.827740874 +0300
 @@ -11,13 +11,18 @@
    property real maximum: 1
    property real step: 0.05

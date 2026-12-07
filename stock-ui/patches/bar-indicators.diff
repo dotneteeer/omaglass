@@ -1,5 +1,5 @@
---- a/shell/plugins/bar/widgets/Indicators.qml	2026-12-07 15:39:42.775933075 +0300
-+++ b/shell/plugins/bar/widgets/Indicators.qml	2026-12-07 15:39:42.825140226 +0300
+--- a/shell/plugins/bar/widgets/Indicators.qml	2026-12-07 15:53:10.771324432 +0300
++++ b/shell/plugins/bar/widgets/Indicators.qml	2026-12-07 15:53:10.820037877 +0300
 @@ -19,7 +19,11 @@
    readonly property bool alwaysShowIndicators: setting("alwaysShow", false) === true
    // The tray's drawer already hides them until hovered, and an empty widget
@@ -13,3 +13,14 @@
    // The active block sits against the widget's fixed edge, and everything that
    // grows the widget (revealed inactive icons, newly active ones) goes on its
    // far side, so the icons already showing keep their click targets. A
+@@ -247,6 +251,10 @@
+   Item {
+     objectName: "hiddenBlockZone"
+     z: -1
++    // Omaglass: with no reveal on hover the zone has nothing to do, and placed right of
++    // the tray it reached over the tray's chevron and kept its drawer from opening.
++    visible: root.alwaysShowIndicators
++    enabled: visible
+ 
+     readonly property real reach: (orientationLoader.item ? orientationLoader.item.inactiveLength : 0) * (root.revealInactiveIndicators ? 0.5 : 1)
+     readonly property real alongStart: root.fixedAtStart ? 0 : -reach

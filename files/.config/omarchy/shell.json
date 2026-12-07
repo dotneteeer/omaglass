@@ -19,13 +19,13 @@
       ],
       "right": [
         {
+          "id": "user.tray"
+        },
+        {
           "id": "omarchy.indicators"
         },
         {
           "id": "omarchy.system-update"
-        },
-        {
-          "id": "user.tray"
         },
         {
           "id": "user.keyboard-layout"

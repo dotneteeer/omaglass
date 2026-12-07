@@ -1,5 +1,5 @@
---- a/shell/plugins/panels/audio/Panel.qml	2026-12-07 15:39:42.817991743 +0300
-+++ b/shell/plugins/panels/audio/Panel.qml	2026-12-07 15:39:42.839800882 +0300
+--- a/shell/plugins/panels/audio/Panel.qml	2026-12-07 15:53:10.813031169 +0300
++++ b/shell/plugins/panels/audio/Panel.qml	2026-12-07 15:53:10.835462671 +0300
 @@ -1009,7 +1009,7 @@
                  anchors.leftMargin: Style.space(6)
                  anchors.rightMargin: Style.space(6)

@@ -1,5 +1,5 @@
---- a/shell/plugins/panels/network/Panel.qml	2026-12-07 15:39:42.817366402 +0300
-+++ b/shell/plugins/panels/network/Panel.qml	2026-12-07 15:39:42.847269209 +0300
+--- a/shell/plugins/panels/network/Panel.qml	2026-12-07 15:53:10.812417905 +0300
++++ b/shell/plugins/panels/network/Panel.qml	2026-12-07 15:53:10.843033868 +0300
 @@ -1793,10 +1793,38 @@
            fontFamily: root.bar.fontFamily
          }

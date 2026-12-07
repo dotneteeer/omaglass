@@ -1,5 +1,5 @@
---- a/shell/Ui/CursorSurface.qml	2026-12-07 15:39:42.782933190 +0300
-+++ b/shell/Ui/CursorSurface.qml	2026-12-07 15:39:42.836122862 +0300
+--- a/shell/Ui/CursorSurface.qml	2026-12-07 15:53:10.778324560 +0300
++++ b/shell/Ui/CursorSurface.qml	2026-12-07 15:53:10.831594491 +0300
 @@ -27,14 +27,14 @@
  
    radius: Style.cornerRadius
