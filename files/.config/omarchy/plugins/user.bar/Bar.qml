@@ -2235,8 +2235,7 @@ Item {
 
       visible: root.tooltipShown && root.tooltipTarget !== null && root.tooltipText !== "" && root.targetBelongsToWindow(root.tooltipTarget, barWindow)
       color: "transparent"
-      // user: room around the bubble for its shadow.
-      readonly property int shadowRoom: 8
+      readonly property int shadowRoom: 0
       implicitWidth: Math.ceil(tooltipBubble.implicitWidth) + 2 * shadowRoom
       implicitHeight: Math.ceil(tooltipBubble.implicitHeight) + 2 * shadowRoom
 
@@ -2290,15 +2289,9 @@ Item {
       BorderSurface {
         id: tooltipBubble
         opacity: tooltipWindow.revealed ? 1 : 0
-        // user: macOS help tag (as Safari's): compact, ~4px corners, soft shadow.
+        // user: macOS help tag (as Safari's): compact, ~4px corners.
         anchors.centerIn: parent
-        layer.enabled: true
-        layer.effect: MultiEffect {
-          shadowEnabled: true
-          shadowColor: "#33000000"
-          shadowBlur: 0.35
-          shadowVerticalOffset: 1
-        }
+        // No shadow: the bar's blur_popups (ignore_alpha 0.01) frosts any shadow pixels into a halo.
         implicitWidth: tooltipLabel.implicitWidth + 16
         implicitHeight: tooltipLabel.implicitHeight + 8
         color: Commons.Color.tooltip.background
