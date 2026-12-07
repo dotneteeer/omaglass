@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/logo.png" width="128" alt="Omaglass"></p>
+
 # Omaglass
 
 A macOS-style glass layer for [Omarchy](https://omarchy.org) 4: Liquid Glass panels, a Tahoe-like
