@@ -2235,8 +2235,10 @@ Item {
 
       visible: root.tooltipShown && root.tooltipTarget !== null && root.tooltipText !== "" && root.targetBelongsToWindow(root.tooltipTarget, barWindow)
       color: "transparent"
-      implicitWidth: Math.ceil(tooltipBubble.implicitWidth)
-      implicitHeight: Math.ceil(tooltipBubble.implicitHeight)
+      // user: room around the bubble for its shadow.
+      readonly property int shadowRoom: 8
+      implicitWidth: Math.ceil(tooltipBubble.implicitWidth) + 2 * shadowRoom
+      implicitHeight: Math.ceil(tooltipBubble.implicitHeight) + 2 * shadowRoom
 
       // Each show maps a fresh surface at a whole-number scale before Qt receives
       // the output's fractional one. Keep the bubble transparent until it matches the bar.
@@ -2276,6 +2278,7 @@ Item {
             localY = target.height / 2 - popupHeight / 2
           }
 
+          localY -= tooltipWindow.shadowRoom
           var point = barWindow.contentItem.mapFromItem(target, localX, localY)
           // qmllint disable unresolved-type
           tooltipWindow.anchor.rect.x = Math.round(point.x)
@@ -2287,12 +2290,22 @@ Item {
       BorderSurface {
         id: tooltipBubble
         opacity: tooltipWindow.revealed ? 1 : 0
-        // user: macOS help tag: compact, small radius (not a capsule at the card radius).
+        // user: macOS help tag (as Safari's): compact, ~4px corners, soft shadow.
+        anchors.centerIn: parent
+        layer.enabled: true
+        layer.effect: MultiEffect {
+          shadowEnabled: true
+          shadowColor: "#33000000"
+          shadowBlur: 0.35
+          shadowVerticalOffset: 1
+        }
         implicitWidth: tooltipLabel.implicitWidth + 16
         implicitHeight: tooltipLabel.implicitHeight + 8
         color: Commons.Color.tooltip.background
         borderSpec: Border.surfaceSpec("tooltip", "border", Commons.Color.tooltip.border, 1)
-        radius: 6
+        width: implicitWidth
+        height: implicitHeight
+        radius: 4
 
         Text {
           id: tooltipLabel

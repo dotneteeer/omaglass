@@ -59,9 +59,10 @@ fi
 # Tooltips as macOS help tags: an opaque box a step off the panels' tone with a hairline
 # border, so a tooltip over a white card no longer reads as white on white.
 if [[ $mode == light ]]; then
-  tip_bg=$(mix "$bg" 0 6) tip_border="#0000002e"
+  # Measured off Safari's "Show sidebar" tag: #f0f0f0 box, #d8d8d8 hairline, #585858 text.
+  tip_bg=$(mix "$bg" 0 3) tip_border="#00000026" tip_text="#4a4a4c"
 else
-  tip_bg=$(mix "$bg" 255 14) tip_border="#ffffff29"
+  tip_bg=$(mix "$bg" 255 14) tip_border="#ffffff29" tip_text="#e5e5e7"
 fi
 # Liquid glass (hyprglass plugin, ~/.config/hypr/liquidglass.lua): the compositor draws tint, blur,
 # refraction and rim, so the cards only need a thin wash that keeps text readable.
@@ -126,6 +127,7 @@ border-width = 1
 # macOS help tag: opaque, a step off the panel tone, hairline border (see tip_bg above).
 background = "#$tip_bg"
 background-alpha = 1.0
+text = "$tip_text"
 border = "$tip_border"
 border-alpha = 1.0
 border-width = 1

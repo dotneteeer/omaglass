@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import qs.Commons
 import qs.Ui
 
@@ -39,9 +40,17 @@ PanelToolTip {
     return Math.max(inset - at.x, Math.min(centered, c.width - inset - width - at.x))
   }
 
+  // Safari's tags: ~4px corners and a soft shadow under a hairline.
   background: BorderSurface {
     color: tag.panelBackground
     borderSpec: tag.panelBorderSpec
-    radius: 6
+    radius: 4
+    layer.enabled: true
+    layer.effect: MultiEffect {
+      shadowEnabled: true
+      shadowColor: "#33000000"
+      shadowBlur: 0.35
+      shadowVerticalOffset: 1
+    }
   }
 }
