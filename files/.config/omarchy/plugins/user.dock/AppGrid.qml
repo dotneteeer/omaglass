@@ -431,6 +431,17 @@ Item {
               opacity: rowIn * Math.max(0, root.closeFade * 2 - 1)
               transform: Translate { y: (1 - cell.rowIn) * Style.space(14) }
 
+              // user.dock: as Tahoe's Apps view, the selection is a soft rounded tile behind the
+              // icon and its name (stock put an accent pill behind the name only).
+              Rectangle {
+                anchors.fill: parent
+                anchors.margins: root.cellGutter
+                radius: Style.cornerRadius
+                color: Util.alpha(Commons.Color.menu.text, 0.1)
+                opacity: cell.selected ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+              }
+
               Image {
                 id: icon
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -447,15 +458,6 @@ Item {
                 mipmap: true
               }
 
-              // The selection marks the app's name, not the whole cell.
-              Rectangle {
-                anchors.centerIn: label
-                width: Math.min(cell.width - root.cellGutter * 2, label.contentWidth + Style.spacing.md * 2)
-                height: label.contentHeight + Style.spacing.xs * 2
-                radius: Style.cornerRadius
-                color: cell.selected ? Commons.Color.menu.selectedBackground : "transparent"
-              }
-
               Text {
                 id: label
                 anchors.top: icon.bottom
@@ -464,7 +466,7 @@ Item {
                 width: parent.width - (root.cellGutter + Style.spacing.md) * 2
                 textFormat: Text.PlainText
                 text: root.appLibrary ? root.appLibrary.entryName(cell.modelData) : ""
-                color: cell.selected ? Commons.Color.menu.selectedText : Commons.Color.menu.text
+                color: Commons.Color.menu.text
                 font.family: Style.font.menuFamily
                 font.pixelSize: Style.font.body
                 horizontalAlignment: Text.AlignHCenter
