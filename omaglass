@@ -102,7 +102,7 @@ cmd_off() {
   say "Theme: $theme"
   OMARCHY_THEME_SKIP_BACKGROUND=$same OMARCHY_THEME_WAIT=1 omarchy theme set "$theme" >/dev/null
 
-  ((root)) && slurp_wrapper off && sudo "$HERE/extra/stock-tooltips/install-root.sh" remove
+  ((root)) && slurp_wrapper off && sudo "$HERE/stock-tooltips/install-root.sh" remove
   echo off > "$MODE_FILE"
   reload_desktop
   say "Stock Omarchy. Back with: omaglass on$( ((root)) && echo ' --root')"
@@ -136,7 +136,7 @@ cmd_on() {
   local theme; theme=$(cat ~/.local/state/omarchy/current/theme.name)
   say "Theme: $theme"
   OMARCHY_THEME_SKIP_BACKGROUND=1 OMARCHY_THEME_WAIT=1 omarchy theme set "$theme" >/dev/null
-  ((root)) && slurp_wrapper on && sudo "$HERE/extra/stock-tooltips/install-root.sh"
+  ((root)) && slurp_wrapper on && sudo "$HERE/stock-tooltips/install-root.sh"
   echo on > "$MODE_FILE"
   reload_desktop
   say "Omaglass is back."
