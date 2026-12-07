@@ -10,7 +10,7 @@
 # ~/.local/state/omaglass/stash-<time>.tgz, then puts Omarchy's stock file in place of each one
 # (or removes it). Themes, apps and machine paths stay: app rules and keybindings live in
 # ~/.config/hypr/apps.lua, which the stock hyprland.lua gets a require for. `on` unpacks the newest stash.
-# Root bits (the /usr/local/bin/slurp wrapper) need --root: `omaglass off --root`, `omaglass on --root`.
+# Root bits (the /usr/local/bin/slurp wrapper, stock-shell tooltip patch) need --root: `omaglass off --root`, `omaglass on --root`.
 set -euo pipefail
 
 HERE=$(dirname "$(readlink -f "$0")")
@@ -102,7 +102,7 @@ cmd_off() {
   say "Theme: $theme"
   OMARCHY_THEME_SKIP_BACKGROUND=$same OMARCHY_THEME_WAIT=1 omarchy theme set "$theme" >/dev/null
 
-  ((root)) && slurp_wrapper off
+  ((root)) && slurp_wrapper off && sudo "$HERE/extra/stock-tooltips/install-root.sh" remove
   echo off > "$MODE_FILE"
   reload_desktop
   say "Stock Omarchy. Back with: omaglass on$( ((root)) && echo ' --root')"
@@ -136,7 +136,7 @@ cmd_on() {
   local theme; theme=$(cat ~/.local/state/omarchy/current/theme.name)
   say "Theme: $theme"
   OMARCHY_THEME_SKIP_BACKGROUND=1 OMARCHY_THEME_WAIT=1 omarchy theme set "$theme" >/dev/null
-  ((root)) && slurp_wrapper on
+  ((root)) && slurp_wrapper on && sudo "$HERE/extra/stock-tooltips/install-root.sh"
   echo on > "$MODE_FILE"
   reload_desktop
   say "Omaglass is back."
