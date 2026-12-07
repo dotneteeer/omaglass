@@ -64,3 +64,14 @@ apps .local/share/omarchy-google-dark
 machine .config/hypr/input.lua
 machine .config/hypr/monitors.lua
 machine .config/systemd/user/session.slice.d/50-ui-priority.conf
+apps .local/share/applications/omarchy-browser.desktop
+apps .local/share/applications/footclient.desktop
+apps .local/share/applications/foot-server.desktop
+apps .local/share/applications/qv4l2.desktop
+apps .local/share/applications/qvidcap.desktop
+apps .local/share/applications/lstopo.desktop
+apps .local/share/applications/uuctl.desktop
+apps .local/share/applications/cmake-gui.desktop
+apps .local/share/applications/limine-snapper-restore.desktop
+apps .local/share/applications/org.gnome.GTK4ThemeSwitcher.desktop
+apps .local/share/applications/omarchy-terminal.desktop
