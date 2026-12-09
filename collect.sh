@@ -14,6 +14,15 @@ mapfile -t paths < <(sed -nE 's/^(ui|theme|apps|machine)[[:space:]]+//p' "$HERE/
 # Aether's marker would let Aether regenerate (overwrite) the hand-tuned colors.
 # Theme pictures are downloaded by wallpapers.sh, not stored.
 tar cf - --exclude='.config/omarchy/themes/*/backgrounds/*' --exclude=.aether-managed --exclude='*.bak*' --exclude=__pycache__ "${paths[@]}" | tar xf - -C "$OUT"
+# shell.json without the owner's dock pins and idle timings: those go to extra/shell-personal.json
+# (install.sh puts them on only with the apps layer). Another user keeps their own.
+SJ=$OUT/.config/omarchy/shell.json
+jq '{dock: {pinned: .dock.pinned}, idle: .idle} | del(..|nulls)' "$SJ" > "$EXTRA/shell-personal.json"
+jq 'del(.dock.pinned, .idle)' "$SJ" > "$SJ.tmp" && mv "$SJ.tmp" "$SJ"
+# The theme hook rewrites the Qt icon theme on every light/dark switch: store the light one so the
+# snapshot doesn't change with the time of day (install.sh applies a theme, which sets the right one).
+QT=$OUT/.config/qtengine/config.json
+jq '.theme.iconTheme = "MacTahoe-light"' "$QT" > "$QT.tmp" && mv "$QT.tmp" "$QT"
 cp /usr/local/bin/slurp "$EXTRA/slurp"
 # Weather widget location; auto-appearance needs it for sunrise/sunset.
 cp ~/.local/state/omarchy/settings/weather.json "$EXTRA/weather.json" 2>/dev/null || true

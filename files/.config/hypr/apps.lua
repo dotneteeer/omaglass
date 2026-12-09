@@ -143,3 +143,6 @@ o.exec_on_start("command -v seafile-applet >/dev/null && exec seafile-applet")
 -- like any other app, filling an empty workspace.
 hl.window_rule({ match = { class = "^org.gnome.Papers$" }, tag = "-floating-window" })
 hl.window_rule({ match = { class = "^org.gnome.Papers$" }, float = false })
+
+-- Obsidian is not installed: free its key.
+hl.unbind("SUPER + SHIFT + O")

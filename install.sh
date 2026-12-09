@@ -96,7 +96,12 @@ for d in $(cd "$SRC" && ls -d .config/omarchy/plugins/user.*) \
          .config/omarchy/polish-bin .local/share/icons/polish-tiles; do
   rm -rf "${HOME:?}/$d"
 done
+# Your own dock pins and idle timings survive the new shell.json (the owner's come with the apps layer).
+SJ=~/.config/omarchy/shell.json
+keep=$(jq -c '{dock: {pinned: .dock.pinned}, idle: .idle} | del(..|nulls)' "$SJ" 2>/dev/null || echo '{}')
 (cd "$SRC" && tar cf - "${paths[@]}") | (cd ~ && tar xf - --no-same-owner)
+((APPS)) && [[ -s $EXTRA/shell-personal.json ]] && keep=$(cat "$EXTRA/shell-personal.json")
+jq --argjson k "$keep" '. * $k' "$SJ" > "$SJ.tmp" && mv "$SJ.tmp" "$SJ"
 chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/omarchy-popover-dismiss
 # Without the apps layer, hyprland.lua's require of apps.lua finds nothing: give it an empty file.
 [[ -f ~/.config/hypr/apps.lua ]] || echo "-- Your apps' window rules and keybindings go here." > ~/.config/hypr/apps.lua
@@ -246,8 +251,8 @@ systemctl --user daemon-reload
 systemctl --user enable --now auto-appearance.timer >/dev/null 2>&1 || true
 # "Downloaded" notifications (web-app windows have no toolbar for Chrome's own popup).
 systemctl --user enable --now download-notify.service >/dev/null 2>&1 || true
-# Agents widget limits: keep the Claude Code OAuth token fresh (only the CLI can refresh it).
-systemctl --user enable --now claude-token-refresh.timer >/dev/null 2>&1 || true
+# Agents widget limits: keep the Claude Code OAuth token fresh (only the CLI can refresh it). Apps layer.
+((APPS)) && { systemctl --user enable --now claude-token-refresh.timer >/dev/null 2>&1 || true; }
 
 # Weather location (also drives auto-appearance; without one it asks geo.omarchy.org); keep one the widget already has.
 W=~/.local/state/omarchy/settings/weather.json

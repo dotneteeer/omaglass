@@ -454,7 +454,9 @@ Item {
           // Constant, so the slot resizing never reloads the image.
           // Decoded at twice the slot and scaled down smoothly: a 40px decode of a full-screen
           // shot came out blocky.
-          sourceSize.width: thumb.slot * 1.8 * 2 * Screen.devicePixelRatio
+          // A square for an app icon: the theme's icon provider centres the icon on the canvas
+          // it is asked for, and a 16:9 one shrank it to half the slot.
+          sourceSize.width: thumb.slot * (thumb.photo ? 1.8 : 1) * 2 * Screen.devicePixelRatio
           sourceSize.height: thumb.slot * 2 * Screen.devicePixelRatio
           smooth: true
           mipmap: true

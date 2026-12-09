@@ -2,27 +2,32 @@
 
 # Omaglass
 
-A macOS-style glass layer for [Omarchy](https://omarchy.org) 4: Liquid Glass panels, a Tahoe-like
-menu bar and dock, SF Pro, MacTahoe icons, spring animations, and light/dark wallpapers that follow the sun.
-It sits on top of stock Omarchy and comes off again with one command.
+macOS Tahoe's look for [Omarchy](https://omarchy.org) 4: Liquid Glass panels, a macOS menu bar and dock, SF Pro,
+MacTahoe icons, accent colors, and light/dark themes and wallpapers that follow the sun.
+
+Omaglass restyles Omarchy's own bar, dock, menus, panels, notifications and OSD; it adds no new apps or panels and
+keeps Omarchy's keys. `omaglass off` puts the stock look back.
+
+![Omaglass: the dock, the Super+Space menu, menu bar panels, a notification and the switch from light to dark](docs/demo.avif)
+
+[Full-quality video (MP4)](docs/demo.mp4)
 
 ![Omaglass, light](docs/screenshots/light.jpg)
 ![Omaglass Night, dark](docs/screenshots/dark.jpg)
 
 ## What you get
 
-- **Liquid Glass** on the bar, dock, menus, notifications and OSD (via the [hyprglass](https://github.com/hyprnux/hyprglass) Hyprland plugin), plus a glass rim on windows.
-- **Menu bar** in the macOS style: clear over the wallpaper, text color picked per wallpaper so it always reads, SF Symbols for weather.
-  Its panels (sound, network, display, Bluetooth, calendar) look like Control Center modules: blue switches with a
-  white knob, capsule sliders, segmented controls, grey secondary text and the red "today" circle.
-- **Dock**: frosted shelf, macOS-sized icons on one squircle grid, dots under open apps, a divider before unpinned ones,
-  name tips on hover, a bounce on launch. The apps grid rises out of the dock; the selected app gets a soft rounded tile.
-- **Notifications** as macOS banners: an app icon on every card (the system one when the sender has none), a one-line
-  title, actions that appear on hover.
-- **Accent colors** like System Settings → Appearance: blue, purple, pink, red, orange, yellow, green, graphite. Pick one in Super+Space → Appearance → Accent Color, or `omaglass accent purple`. Folders follow it.
-- **Light and dark** switch by themselves at sunrise and sunset.
-- **SF Pro / SF Mono** (downloaded from Apple), the **MacTahoe** icon theme, the macOS cursor and the Ocean sound theme.
-- **Themes**: Omaglass and Omaglass Night (Apple's system colors). Any Omarchy theme works too: the glass takes its colors from the theme's `colors.toml`.
+- **Liquid Glass** on the bar, dock, menus, notifications and OSD (the [hyprglass](https://github.com/hyprnux/hyprglass)
+  Hyprland plugin), and a glass rim on windows.
+- **Menu bar**: clear over the wallpaper, its text color picked per wallpaper. The sound, network, display, Bluetooth
+  and calendar panels look like Control Center modules.
+- **Dock**: a frosted shelf with macOS-sized icons, dots under open apps, magnification and a bounce on launch.
+  The apps grid rises out of it.
+- **Notifications** as macOS banners, with the app's icon on every card and actions on hover.
+- **Accent colors** as in macOS: blue, purple, pink, red, orange, yellow, green, graphite. Folders follow them.
+- **Light and dark** switch at sunrise and sunset, wallpaper included.
+- **SF Pro / SF Mono** (downloaded from Apple), the **MacTahoe** icons, the macOS cursor and the Ocean sound theme.
+- **Themes** Omaglass and Omaglass Night. Any other Omarchy theme works too: the glass takes its colors.
 
 ### Menu and apps
 
@@ -51,14 +56,13 @@ It sits on top of stock Omarchy and comes off again with one command.
 
 ## Wallpapers
 
-Wallpapers come in **families**: one name in both themes, so switching light ↔ dark (by hand or at sunset)
-keeps the same picture in its other variant. **Dynamic** families change through the day
-(dawn, day, dusk, night), as macOS does:
+Each wallpaper has a light and a dark version under one name, so switching light ↔ dark keeps the picture.
+**Dynamic** wallpapers also change through the day (dawn, day, dusk, night), as in macOS:
 
 ![Golden Gate through the day](docs/screenshots/golden-gate-day.jpg)
 
-Some dynamic families are real photos of one place through the day: New York from above, downtown Los Angeles,
-the Alps, the Matterhorn and the sea at Rayong, and Apple's own Catalina and Mojave dynamic desktops:
+Some are real photos of one place through the day: New York, Los Angeles, the Alps, the Matterhorn, Rayong, and
+Apple's Catalina and Mojave dynamic desktops:
 
 ![Midtown New York at dawn, day, dusk and night](docs/screenshots/new-york-day.webp)
 
@@ -66,14 +70,11 @@ the Alps, the Matterhorn and the sea at Rayong, and Apple's own Catalina and Moj
 
 ![Tahoe, Sonoma, Monterey and Sequoia in light; Sequoia and Golden Gate in dark](docs/screenshots/desktops.webp)
 
-Double-click the desktop to open the wallpaper picker (a right double-click opens the theme picker):
-
 ![Wallpaper picker](docs/screenshots/wallpapers.jpg)
 
-The set is macOS wallpapers (Tahoe, Golden Gate, Sequoia, Sonoma, Ventura, Monterey, Big Sur…), photo sets from
-dynamicwallpaper.club and a selection from wallhaven. None of them are in this repository: `wallpapers.sh` downloads them from their sources at install time.
-Your own wallpapers go in `~/.config/omarchy/backgrounds/omaglass{,-night}/`, with the same file name in both
-folders to make a pair.
+The set: macOS wallpapers (Tahoe, Golden Gate, Sequoia, Sonoma, Ventura, Monterey, Big Sur…), photo sets from
+dynamicwallpaper.club and a selection from wallhaven. None are stored here: `wallpapers.sh` downloads them from
+their sources.
 
 ## Install
 
@@ -81,26 +82,59 @@ On Omarchy 4.6 (Hyprland 0.57):
 
 ```bash
 git clone https://github.com/dotneteeer/omaglass && cd omaglass
-./install.sh --no-apps --no-machine    # Omaglass and its themes only
-./install.sh --no-apps --no-machine --extra-wallpapers   # plus ~20 more wallpaper families
+./install.sh --no-apps --no-machine
 ```
 
-Then log out and back in once (cursor, fonts, environment). The installer is idempotent and backs up everything it
-replaces to `~/.local/state/omaglass/backup-*.tgz`. It builds hyprglass from source; `--no-glass` skips it and leaves
-plain blur. `--theme <name>` picks the theme to apply (default `omaglass`, `none` keeps yours).
+Then log out and back in once. Use `--no-apps --no-machine`: without them you also get the author's own apps, keys
+and hardware settings (see [Layers](#layers)).
 
-`--no-apps` and `--no-machine` leave out the author's own apps, keybindings and hardware settings
-(see [Layers](#layers)). Other options: `--no-root` skips the steps that need sudo, `--no-punto` skips Punto Switcher.
+Options:
 
-## Commands
+| Option | Effect |
+|---|---|
+| `--extra-wallpapers` | ~25 more wallpaper families |
+| `--theme <name>` | the theme to apply: `omaglass` (default), `omaglass-night`, any installed one, or `none` to keep yours |
+| `--no-root` | skip the steps that need sudo (see below) |
+| `--no-glass` | don't build hyprglass: plain blur instead of Liquid Glass |
+
+The installer can be run again (to update after `git pull`). It keeps your dock pins and lock timings, and backs up
+every file it replaces to `~/.local/state/omaglass/backup-*.tgz`.
+
+### Requirements
+
+- **Omarchy 4.6, Hyprland 0.57.** Other versions get a warning: the shell plugins are modified copies of that
+  version's stock ones.
+- **sudo**, for two things: the macOS restyle of Omarchy's own panels (files in `/usr/share/omarchy`, re-applied by a
+  pacman hook after each Omarchy update) and the `/usr/local/bin/slurp` wrapper (screenshot selection without the frame).
+- **Packages** from the repos and the AUR, listed in [What it installs](#what-it-installs).
+- **`base-devel`** to build hyprglass. If the build fails, you get plain blur.
+- **Internet**: the SF fonts come from apple.com, the wallpapers from their sources (many are 6K originals).
+
+## Settings
+
+| What | How |
+|---|---|
+| Light or dark | Pick Omaglass or Omaglass Night in Omarchy's theme picker (Super+Space → Appearance → Theme), or right double-click the desktop. |
+| Automatic light/dark | On after install: switches at sunrise and sunset for your location (Omarchy's weather location, else your IP's). A manual switch holds until the next sunrise or sunset. Turn off: `systemctl --user disable --now auto-appearance.timer`. |
+| Wallpaper | Double-click the desktop. Your own: put a file in `~/.config/omarchy/backgrounds/omaglass/` and one with the same name in `omaglass-night/` to make a light/dark pair. |
+| More wallpapers | `./wallpapers.sh --extra` in the repo folder. |
+| Accent color | Super+Space → Appearance → Accent Color, or `omaglass accent <color>` (`omaglass accent list`). |
+| Volume/brightness position | `omaglass osd top-right` (under the menu bar, as in macOS) or `omaglass osd bottom` (default, above the dock). |
+| Dock | Omarchy's own settings: Super+Space → Appearance → Dock, or `omarchy dock` (position, visibility, pins). Right-click an icon to pin or unpin it. |
+| Liquid Glass off | Delete the `require("hypr.liquidglass")` line in `~/.config/hypr/looknfeel.lua`. |
+| Everything off | `omaglass off` (below). |
+
+## Removing it
 
 ```bash
-omaglass off              # back to the stock Omarchy look; themes, wallpapers and apps stay
-omaglass on               # exactly the state `off` saved
+omaglass off --root   # the stock Omarchy look, panel restyle and slurp wrapper included
+omaglass off          # the same without sudo: the panel restyle and the wrapper stay
+omaglass on           # back to exactly what `off` saved (add --root if you used it)
 omaglass status
-omaglass off --root       # also remove the slurp wrapper (sudo); back with `omaglass on --root`
-omaglass accent [color]   # print or set the accent color; `omaglass accent list` for the choices
 ```
+
+`off` takes away the Omaglass layer only. Themes, wallpapers, fonts and packages stay: switch to another theme with
+`omarchy theme set <name>` and remove the packages with `pacman` if you don't want them.
 
 ## Layers
 
@@ -131,8 +165,6 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
   row, sentence-case headings ("Output", not "OUTPUT"), grey secondary text in light themes too, notches under sliders, the calendar's red "today" circle and ‹ • › header, and segmented
   controls (DNS, scale, resolution, refresh rate). A pacman hook re-applies it after each `omarchy` update; a part that
   no longer fits a new version is skipped and left stock. Undo: `sudo stock-ui/install-root.sh remove`.
-- **OSD position:** `omaglass osd top-right` puts volume/brightness under the menu bar as in macOS; `omaglass osd bottom`
-  (default) centres it above the dock.
 - **Fonts:** SF Pro / SF Mono, bundled (`collect.sh --with-fonts`) or downloaded from apple.com into `~/.local/share/fonts/apple`.
 - **GNOME settings:** `macOS` cursor, hinting off with grayscale antialiasing, `ocean` sound theme, the GTK close button
   (`button-layout 'appmenu:close'`, which 4.6 hides), the `original` app icon set (MacTahoe). GTK theme, UI fonts and
@@ -169,7 +201,7 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
 - **sudo:** `/etc/opt/chrome/policies/managed`.
 
 ### Machine (`--no-machine` skips)
-`monitors.lua` (HDMI-A-1, 1920×1080@165), `input.lua`, `MemoryLow` for user slices (sudo), the en_GB locale and
+`monitors.lua` (HDMI-A-1, 1920×1080@165), `input.lua` (US+RU on Alt+Shift; F10/F11/F12 = mute/volume, Fn+F10–F12 = real F keys), `MemoryLow` for user slices (sudo), the en_GB locale and
 `/etc/papersize` = a4 (sudo; A4 and millimetres in print dialogs), the weather city from `extra/weather.json`.
 
 ## Maintaining

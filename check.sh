@@ -101,6 +101,10 @@ done
 
 # Files: what the update (or anything else) changed since the last collect.sh
 changed=$(cd ~ && manifest_paths | while read -r p; do compgen -G "$p"; done | while read -r p; do
+  case $p in  # collect.sh normalises these two: compare without the personal/time-of-day keys
+    .config/omarchy/shell.json) cmp -s <(jq -S 'del(.dock.pinned, .idle)' ~/"$p") <(jq -S . "$HERE/files/$p") || echo "$p"; continue ;;
+    .config/qtengine/config.json) cmp -s <(jq -S 'del(.theme.iconTheme)' ~/"$p") <(jq -S 'del(.theme.iconTheme)' "$HERE/files/$p") || echo "$p"; continue ;;
+  esac
   diff -rq --no-dereference --exclude=.aether-managed --exclude='*.bak*' --exclude=__pycache__ ~/"$p" "$HERE/files/$p" >/dev/null 2>&1 || echo "$p"; done)
 [[ -z $changed ]] && ok "live files match the repo" || note "differ from the repo (update overwrote them, or not collected yet):"$'\n'"$(sed 's/^/      /' <<<"$changed")"
 

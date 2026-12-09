@@ -29,8 +29,8 @@ ui .config/gtk-4.0/gtk.css
 ui .config/qtengine/config.json
 ui .config/systemd/user/auto-appearance.service
 ui .config/systemd/user/auto-appearance.timer
-ui .config/systemd/user/claude-token-refresh.service
-ui .config/systemd/user/claude-token-refresh.timer
+apps .config/systemd/user/claude-token-refresh.service
+apps .config/systemd/user/claude-token-refresh.timer
 ui .config/systemd/user/download-notify.service
 ui .local/bin/omarchy-popover-dismiss
 ui .icons/default/index.theme
