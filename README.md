@@ -8,7 +8,7 @@ MacTahoe icons, accent colors, and light/dark themes and wallpapers that follow 
 Omaglass restyles Omarchy's own bar, dock, menus, panels, notifications and OSD; it adds no new apps or panels and
 keeps Omarchy's keys. `omaglass off` puts the stock look back.
 
-![Omaglass: the dock, the Super+Space menu, menu bar panels, a notification and the switch from light to dark](docs/demo.avif)
+![Omaglass: the dock and apps grid, a window opening, the Super+Space menu and accent colors, the volume OSD, moving a window between workspaces, menu bar panels, a notification, the wallpaper picker and the switch from light to dark](docs/demo.avif)
 
 [Full-quality video (MP4)](docs/demo.mp4)
 
