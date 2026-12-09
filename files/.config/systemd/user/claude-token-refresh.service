@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh Claude Code OAuth token (for agents widget limits)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'claude auth status >/dev/null'
+Nice=19

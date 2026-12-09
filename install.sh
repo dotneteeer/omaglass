@@ -246,6 +246,8 @@ systemctl --user daemon-reload
 systemctl --user enable --now auto-appearance.timer >/dev/null 2>&1 || true
 # "Downloaded" notifications (web-app windows have no toolbar for Chrome's own popup).
 systemctl --user enable --now download-notify.service >/dev/null 2>&1 || true
+# Agents widget limits: keep the Claude Code OAuth token fresh (only the CLI can refresh it).
+systemctl --user enable --now claude-token-refresh.timer >/dev/null 2>&1 || true
 
 # Weather location (also drives auto-appearance; without one it asks geo.omarchy.org); keep one the widget already has.
 W=~/.local/state/omarchy/settings/weather.json

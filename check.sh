@@ -80,7 +80,7 @@ fi
   bad "clones lag behind stock: run ./clones.sh status"
 
 # Services and settings
-for u in punto.service auto-appearance.timer download-notify.service; do
+for u in punto.service auto-appearance.timer download-notify.service claude-token-refresh.timer; do
   systemctl --user is-active -q "$u" && ok "$u" || bad "$u not active"
 done
 failed=$(systemctl --user --failed --no-legend --plain | awk '{print $1}')

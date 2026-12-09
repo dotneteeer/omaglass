@@ -20,7 +20,7 @@ MODE_FILE=$STATE/mode
 OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
 STOCK=$OMARCHY_PATH/config
 GLASS=~/.local/share/hyprglass/src/hyprglass.so
-UNITS=(auto-appearance.timer download-notify.service)
+UNITS=(auto-appearance.timer download-notify.service claude-token-refresh.timer)
 DCONF_KEYS=/org/gnome/desktop/
 
 say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
