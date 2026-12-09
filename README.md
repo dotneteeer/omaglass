@@ -87,7 +87,7 @@ git clone https://github.com/dotneteeer/omaglass && cd omaglass
 ./install.sh --no-apps --no-machine
 ```
 
-Then log out and back in once. Use `--no-apps --no-machine`: without them you also get the author's own apps, keys
+Then log out and back in once. Use `--no-apps --no-machine`: without them you also get my own apps, keys
 and hardware settings (see [Layers](#layers)).
 
 Options:
@@ -146,7 +146,7 @@ Every installed path belongs to one layer, listed in `manifest`:
 |---|---|---|
 | **Omaglass** (`ui`) | window glass rim, Liquid Glass in the shell, spring animations, SF Pro, MacTahoe icons, macOS cursor, Ocean sounds, the `user.*` shell plugins (bar, menu, dock, notifications, OSD…), screenshot preview, file search in the menu, automatic light/dark | always; `omaglass off` removes only this layer |
 | **Themes** (`theme`) | Omaglass / Omaglass Night (default); wallpapers come from `wallpapers.sh` | always |
-| **Apps** (`apps`) | the author's apps: Punto Switcher, Omarchy Calculator (F4), Gmail (F3), Claude, Nautilus, JetBrains rules, printing, default apps; their window rules and keybindings live in `~/.config/hypr/apps.lua` | skip with `--no-apps` |
+| **Apps** (`apps`) | my own apps: Punto Switcher, Omarchy Calculator (F4), Gmail (F3), Claude, Nautilus, JetBrains rules, printing, default apps; their window rules and keybindings live in `~/.config/hypr/apps.lua` | skip with `--no-apps` |
 | **Machine** (`machine`) | monitor, input, UI memory protection, A4 paper, weather city | skip with `--no-machine` |
 
 Omaglass is not an Omarchy theme: a theme installed from a repo (`omarchy theme install`) is a palette and
