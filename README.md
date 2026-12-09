@@ -49,8 +49,6 @@ It sits on top of stock Omarchy and comes off again with one command.
 
 ![Emoji picker, light and dark](docs/screenshots/emoji.jpg)
 
-![Theme picker](docs/screenshots/themes.jpg)
-
 ## Wallpapers
 
 Wallpapers come in **families**: one name in both themes, so switching light ↔ dark (by hand or at sunset)
@@ -58,6 +56,12 @@ keeps the same picture in its other variant. **Dynamic** families change through
 (dawn, day, dusk, night), as macOS does:
 
 ![Golden Gate through the day](docs/screenshots/golden-gate-day.jpg)
+
+![Tahoe, Sonoma, Monterey and Sequoia in light; Sequoia and Golden Gate in dark](docs/screenshots/desktops.webp)
+
+Double-click the desktop to open the wallpaper picker (a right double-click opens the theme picker):
+
+![Wallpaper picker](docs/screenshots/wallpapers.jpg)
 
 The set is macOS wallpapers (Tahoe, Golden Gate, Sequoia, Sonoma, Ventura, Monterey, Big Sur…) and a selection from
 wallhaven. None of them are in this repository: `wallpapers.sh` downloads them from their sources at install time.
