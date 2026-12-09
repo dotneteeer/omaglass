@@ -8,7 +8,7 @@ MacTahoe icons, accent colors, and light/dark themes and wallpapers that follow 
 Omaglass restyles Omarchy's own bar, dock, menus, panels, notifications and OSD; it adds no new apps or panels and
 keeps Omarchy's keys. `omaglass off` puts the stock look back.
 
-![Omaglass: the dock and apps grid, a window opening, the Super+Space menu and accent colors, the volume OSD, moving a window between workspaces, menu bar panels, a notification, the wallpaper picker and the switch from light to dark](docs/demo.avif)
+![Omaglass: the dock and apps grid, a window opening, the Super+Space menu and accent colors, file search, the volume OSD, moving a window between workspaces, menu bar panels, a notification, the wallpaper picker and the switch from light to dark](docs/demo.avif)
 
 [Full-quality video (MP4)](docs/demo.mp4)
 
@@ -23,6 +23,8 @@ keeps Omarchy's keys. `omaglass off` puts the stock look back.
   and calendar panels look like Control Center modules.
 - **Dock**: a frosted shelf with macOS-sized icons, dots under open apps, magnification and a bounce on launch.
   The apps grid rises out of it.
+- **Spotlight-like search** in the Super+Space menu: type to find menu items and files in your home folder,
+  with a preview of the selected file; Enter opens it. A query typed in the Russian layout matches too.
 - **Notifications** as macOS banners, with the app's icon on every card and actions on hover.
 - **Accent colors** as in macOS: blue, purple, pink, red, orange, yellow, green, graphite. Folders follow them.
 - **Light and dark** switch at sunrise and sunset, wallpaper included.
