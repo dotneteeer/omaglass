@@ -57,14 +57,21 @@ keeps the same picture in its other variant. **Dynamic** families change through
 
 ![Golden Gate through the day](docs/screenshots/golden-gate-day.jpg)
 
+Some dynamic families are real photos of one place through the day: New York from above, downtown Los Angeles,
+the Alps, the Matterhorn and the sea at Rayong, and Apple's own Catalina and Mojave dynamic desktops:
+
+![Midtown New York at dawn, day, dusk and night](docs/screenshots/new-york-day.webp)
+
+![Catalina, the Alps and Rayong in light; Los Angeles, the Matterhorn and Mojave in dark](docs/screenshots/photos.webp)
+
 ![Tahoe, Sonoma, Monterey and Sequoia in light; Sequoia and Golden Gate in dark](docs/screenshots/desktops.webp)
 
 Double-click the desktop to open the wallpaper picker (a right double-click opens the theme picker):
 
 ![Wallpaper picker](docs/screenshots/wallpapers.jpg)
 
-The set is macOS wallpapers (Tahoe, Golden Gate, Sequoia, Sonoma, Ventura, Monterey, Big Sur…) and a selection from
-wallhaven. None of them are in this repository: `wallpapers.sh` downloads them from their sources at install time.
+The set is macOS wallpapers (Tahoe, Golden Gate, Sequoia, Sonoma, Ventura, Monterey, Big Sur…), photo sets from
+dynamicwallpaper.club and a selection from wallhaven. None of them are in this repository: `wallpapers.sh` downloads them from their sources at install time.
 Your own wallpapers go in `~/.config/omarchy/backgrounds/omaglass{,-night}/`, with the same file name in both
 folders to make a pair.
 
@@ -75,7 +82,7 @@ On Omarchy 4.6 (Hyprland 0.57):
 ```bash
 git clone https://github.com/dotneteeer/omaglass && cd omaglass
 ./install.sh --no-apps --no-machine    # Omaglass and its themes only
-./install.sh --no-apps --no-machine --extra-wallpapers   # plus ~25 more wallpaper families
+./install.sh --no-apps --no-machine --extra-wallpapers   # plus ~20 more wallpaper families
 ```
 
 Then log out and back in once (cursor, fonts, environment). The installer is idempotent and backs up everything it
@@ -187,7 +194,8 @@ Built on [Omarchy](https://github.com/basecamp/omarchy) (MIT): the shell plugins
 are modified copies of Omarchy's own. Glass by [hyprglass](https://github.com/hyprnux/hyprglass), icons by
 [MacTahoe](https://github.com/vinceliuice/MacTahoe-icon-theme), cursor by
 [apple_cursor](https://github.com/ful1e5/apple_cursor). SF fonts and macOS wallpapers are Apple's and are downloaded,
-not redistributed; the other wallpapers belong to their authors on wallhaven.
+not redistributed; the other wallpapers belong to their authors on
+wallhaven and dynamicwallpaper.club.
 
 ## License
 
