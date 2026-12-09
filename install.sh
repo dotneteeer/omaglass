@@ -72,8 +72,8 @@ echo "saved to $B"
 step "Packages"
 # poppler: PDF previews in the menu (polish-bin/menu-preview)
 # swayidle: closes the screensaver on any input (polish-bin/screensaver-wake)
-# inotify-tools: "Downloaded" notifications; imagemagick: wallpapers.sh; 7zip: SF fonts from Apple's dmg
-omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle inotify-tools imagemagick
+# inotify-tools: "Downloaded" notifications; imagemagick, libheif: wallpapers.sh; 7zip: SF fonts from Apple's dmg
+omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle inotify-tools imagemagick libheif
 # MacTahoe icons (themes' icons.theme), macOS cursor
 omarchy-pkg-aur-add mactahoe-icon-theme-git apple_cursor
 if ((APPS)); then
