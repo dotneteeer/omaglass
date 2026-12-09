@@ -35,8 +35,8 @@ Reference: `ref/4.6.0/` (`./ref.sh`). `./check.sh`: all green.
   The open-file dialog is GTK with fast previews (`portal-fastpreview`, now in firewatch).
 - **Video:** Showtime (GNOME Video Player) for every video format; Omaview removed 12-06 (disliked),
   `~/.local/bin/omaview` is a wrapper for the "Open" buttons in screen-recording and download notifications (→ xdg-open).
-  Celluloid installed as an alternative. mpv stays only as a dependency of owe.
-  Music: Decibels (GNOME Audio Player), Amberol as an alternative; playlists (m3u, pls): cliamp. Images: Loupe.
+  mpv stays only as a dependency of owe (and opens the rare .pls playlist). Celluloid removed 12-07.
+  Music: Amberol for every audio file and m3u playlists; Decibels and cliamp removed 12-07. Images: Loupe.
 - **App icons:** Original (MacTahoe). Papercraft/Arcade were tried and work; with them the theme's icons are Adwaita.
 - **Dock:** `first-app` (visible on an empty workspace), 21 pinned apps by importance.
 - **Toasts** are muted only during fullscreen *video* (our logic); stock mutes them for any fullscreen window.
