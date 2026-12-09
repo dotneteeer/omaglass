@@ -6,3 +6,12 @@ html.og-dark { filter: invert(1) hue-rotate(180deg) contrast(.88) !important; ba
 html.og-dark :is(img, video, picture, .og-media, [style*="background-image"]):not(:is(picture, .og-media, [style*="background-image"]) *) {
   filter: contrast(1.136) invert(1) hue-rotate(180deg) !important;
 }
+/* Maps draws Street View, photos and satellite into <canvas>: flip it back there.
+   The plain map (URL "@lat,lng,15z") stays inverted, which is what makes it dark. */
+html.og-dark.og-canvas-photo canvas:not(.og-scrim *),
+/* Translucent black panels (tagged by dark.js) are dark already: flip them back with what they hold. */
+html.og-dark .og-scrim:not(.og-scrim *) { filter: contrast(1.136) invert(1) hue-rotate(180deg) !important; }
+html.og-dark .og-scrim :is(img, video, picture, canvas, .og-media, [style*="background-image"]) { filter: none !important; }
+/* Pictures drawn for a light page: use the ones the site's own dark theme shows. */
+html.og-dark img[src*="logo_gmail_lockup_default"] { content: url("https://ssl.gstatic.com/ui/v1/icons/mail/rfr/logo_gmail_lockup_dark_2x_r7.png"); }
+html.og-dark img[src*="/translate/drag_and_drop"]:not([src*="_dark"]) { content: url("https://ssl.gstatic.com/translate/drag_and_drop_dark_3x.png"); }
