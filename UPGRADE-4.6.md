@@ -53,3 +53,10 @@ Reference: `ref/4.6.0/` (`./ref.sh`). `./check.sh`: all green.
 - `~/.config/hypr/apps.lua`: app bindings moved out of `bindings.lua`, so they also live in stock.
 - `clones.sh` + `bases/`: map of the clones, status, 3-way merge, the base for the next update.
 - `check.sh` (+ `--against` for the preflight check), `ref.sh`, `UPDATE.md`.
+
+## 4.6.1 (2026-12-10)
+
+Kernel 7.3.6-17, Hyprland 0.57.2 rebuilt (same version, hyprglass works without a rebuild). Clean merge of two clones:
+`user.menu/MenuModel.js` (new `important` menu field) and `user.notifications/Service.qml` (`dismissBySummary`).
+The 9 new migrations are hardware-specific (ASUS/HP/Snapdragon/T2), none apply here. Stock template changes
+(lid on gpio-keys, game cursor hiding, AMD GFX6-8 env) need nothing from us.
