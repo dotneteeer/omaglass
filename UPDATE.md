@@ -66,7 +66,7 @@ Rollback if everything is bad: `sudo snapper rollback <number>` + reboot; for `$
 - **The shell's internal types** (`ScreenMoveRemap`, `DockWindow`, `services/*`) are the main source of breakage: `--against`
   sees them disappear as `GONE`/`UPSTREAM`. Imports from stock go through `file:/usr/share/omarchy/shell/...`,
   not relative paths.
-- **Defensive code in configs:** bindings for external programs only if the program is there (like Punto in `apps.lua`);
+- **Defensive code in configs:** bindings for external programs only if the program is there (like Punto in `apps/punto.lua`);
   Hyprland plugins behind a check (`if hl.plugin.hyprglass`).
 - **hyprglass: release tags only**, rebuilt in the same step as the Hyprland update.
 - **Upstream.** What we keep clones for (a double click on a widget doesn't change the bar background, `clickTargets` for `user.*`

@@ -4,13 +4,15 @@
 #            MacTahoe icons, macOS cursor, Ocean sounds, cloned shell widgets, screenshot thumbnail,
 #            Spotlight-style file search, auto light/dark at sunrise/sunset)
 #   theme    Omaglass / Omaglass Night; wallpapers downloaded by wallpapers.sh
-#   apps     this machine's apps and their fixes (Punto Switcher, Omarchy Calculator, Gmail PWA,
-#            JetBrains, Nautilus, printing helper, default apps)
+#   apps     app groups anyone can pick (--apps): files, viewers, calculator, punto, chrome, vscode,
+#            clipboard; plus the owner's own apps and fixes (Gmail PWA, Claude, JetBrains…, --owner)
 #   machine  monitor, input, UI memory protection, A4 paper, weather location
 #
-# Usage: ./install.sh [--theme NAME|none] [--owner] [--extra-wallpapers] [--no-root] [--no-glass] [--no-punto]
+# Usage: ./install.sh [--theme NAME|none] [--apps[=LIST]] [--owner] [--extra-wallpapers] [--no-root] [--no-glass] [--no-punto]
 #   (no layer flags)    Omaglass and the themes: what anyone installs
-#   --owner             also the owner's apps and machine layers (apps, keys, monitor, input…)
+#   --apps              also pick app groups from a list (see README, "Apps")
+#   --apps=files,viewers   the same without asking; groups: files viewers calculator punto chrome vscode clipboard
+#   --owner             everything of the owner's: all app groups, their own apps, the machine layer (monitor, input…)
 #   --theme NAME        theme to apply (default omaglass; none = keep the current one)
 #   --no-apps, --no-machine   accepted for old instructions; they are the default now
 #   --extra-wallpapers  also the extra wallpaper families (≈25 more)
@@ -25,13 +27,15 @@ ARGS=("$@")
 HERE=$(dirname "$(readlink -f "$0")")
 SRC=$HERE/files  # mirrors $HOME
 EXTRA=$HERE/extra
-THEME=omaglass ROOT=1 GLASS=1 PUNTO=1 APPS=0 MACHINE=0 EXTRA_WP=
+THEME=omaglass ROOT=1 GLASS=1 PUNTO=1 OWNER=0 MACHINE=0 PICK=0 GIVEN=0 APPS= EXTRA_WP=
+ALL_GROUPS="files viewers calculator punto chrome vscode clipboard"
 while (($#)); do
   case $1 in
     --theme) THEME=$2; shift ;;
-    --owner) APPS=1 MACHINE=1 ;;
-    --no-apps) APPS=0 ;;
-    --no-machine) MACHINE=0 ;;
+    --owner) OWNER=1 MACHINE=1 APPS=$ALL_GROUPS ;;
+    --apps) PICK=1 GIVEN=1 ;;
+    --apps=*) GIVEN=1 APPS=${1#--apps=}; APPS=${APPS//,/ } ;;
+    --no-apps|--no-machine) ;;
     --extra-wallpapers) EXTRA_WP=--extra ;;
     --no-root) ROOT=0 ;;
     --no-glass) GLASS=0 ;;
@@ -54,10 +58,31 @@ made=$(sed -n 's/^omarchy //p' "$EXTRA/versions" 2>/dev/null)
 [[ ${ver%%-*} == "${made%%-*}" ]] || warn "Made on Omarchy $made, this is $ver: shell clones may need ./clones.sh merge (see UPDATE.md)."
 [[ $THEME == none || -d $SRC/.config/omarchy/themes/$THEME || -d ~/.config/omarchy/themes/$THEME || -d ${OMARCHY_PATH:-/usr/share/omarchy}/themes/$THEME ]] ||
   { echo "Unknown theme: $THEME" >&2; exit 1; }
-((APPS)) || PUNTO=0
+# App groups: a list to tick (--apps), checked names, and the result saved for `omaglass update`.
+if ((PICK && !OWNER)); then
+  [[ -t 0 ]] || { echo "--apps asks which groups to install: run it in a terminal or name them, --apps=files,viewers" >&2; exit 2; }
+  picked=$(gum choose --no-limit --height 12 --header "App groups to install (x ticks, Enter installs; README, \"Apps\")" \
+    "files       Nautilus as the file manager, Space = Quick Look, Open in Terminal, Print" \
+    "viewers     Loupe, Papers, Text Editor, Showtime, Amberol, File Roller as default apps" \
+    "calculator  Omarchy Calculator on F4 (built from source, a minute or two)" \
+    "punto       Punto Switcher: fix text typed in the wrong layout (EN/RU), Pause" \
+    "chrome      Google Chrome as the browser" \
+    "vscode      VS Code for code files" \
+    "clipboard   Super+C / V / X / A copy, paste, cut, select all in every app") || exit 1
+  APPS=$(awk '{print $1}' <<<"$picked" | xargs)
+fi
+# A re-run without --apps keeps the groups picked last time.
+((OWNER || GIVEN)) || APPS=$(cat ~/.local/state/omaglass/app-groups 2>/dev/null || true)
+for g in $APPS; do [[ " $ALL_GROUPS " == *" $g "* ]] || { echo "Unknown app group: $g (groups: $ALL_GROUPS)" >&2; exit 2; }; done
+has() { [[ " $APPS " == *" $1 "* ]]; }
+for i in "${!ARGS[@]}"; do [[ ${ARGS[i]} == --apps* ]] && unset 'ARGS[i]'; done
+((OWNER)) || [[ -z $APPS ]] || ARGS+=("--apps=${APPS// /,}")
+ARGS=("${ARGS[@]}")
+has punto || PUNTO=0
 
 # The layers to install, as paths in files/ (globs from ./manifest).
-layers=ui\|theme; ((APPS)) && layers+=\|apps; ((MACHINE)) && layers+=\|machine
+layers=ui\|theme; ((OWNER)) && layers+=\|apps; ((MACHINE)) && layers+=\|machine
+for g in $APPS; do layers+="|apps:$g"; done
 mapfile -t paths < <(cd "$SRC" && sed -nE "s/^($layers)[[:space:]]+//p" "$HERE/manifest" | while read -r p; do compgen -G "$p" || true; done)
 
 # ---------------------------------------------------------------- backup
@@ -78,17 +103,22 @@ step "Packages"
 omarchy-pkg-add adw-gtk-theme ocean-sound-theme 7zip poppler python swayidle inotify-tools imagemagick libheif
 # MacTahoe icons (themes' icons.theme), macOS cursor
 omarchy-pkg-aur-add mactahoe-icon-theme-git apple_cursor
-if ((APPS)); then
-  # Default apps (set under "Default apps"): loupe images, papers PDF + print preview (gtk settings.ini,
-  # print-file), gnome-text-editor text, file-roller archives, google-chrome browser, VS Code code files.
-  # Nautilus + sushi (Space preview) instead of 4.6's Folio; GTK file chooser with the fast-preview shim.
-  omarchy-pkg-drop folio omaview 2>/dev/null || true
-  omarchy-pkg-add nautilus nautilus-python sushi showtime amberol
-  omarchy-pkg-add loupe papers gnome-text-editor file-roller
-  # Omarchy Calculator (F4) build deps: toolchain + libs (extra/calculator/src/install.sh checks the rest)
-  omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
-  omarchy-pkg-aur-add google-chrome visual-studio-code-bin
+# App groups (default apps are set under "Default apps").
+# files: Nautilus + sushi (Space preview) instead of 4.6's Folio; GTK file chooser with the fast-preview shim.
+if has files; then
+  omarchy-pkg-drop folio 2>/dev/null || true
+  omarchy-pkg-add nautilus nautilus-python sushi python-gobject poppler-glib
 fi
+# viewers: Loupe images, Papers PDF + print preview (gtk settings.ini), Text Editor, File Roller, Showtime video,
+# Amberol music; Omaview goes (`omaview` becomes a shim to the default app).
+if has viewers; then
+  omarchy-pkg-drop omaview 2>/dev/null || true
+  omarchy-pkg-add loupe papers gnome-text-editor file-roller showtime amberol
+fi
+# calculator: build deps, toolchain + libs (extra/calculator/src/install.sh checks the rest)
+has calculator && omarchy-pkg-add base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc
+has chrome && omarchy-pkg-aur-add google-chrome
+has vscode && omarchy-pkg-aur-add visual-studio-code-bin
 
 # ---------------------------------------------------------------- files
 step "Config files"
@@ -98,7 +128,7 @@ for d in $(cd "$SRC" && ls -d .config/omarchy/plugins/user.*) \
          .config/omarchy/polish-bin .local/share/icons/polish-tiles .local/share/icons/polish-variants; do
   rm -rf "${HOME:?}/$d"
 done
-# Your own dock pins and idle timings survive the new shell.json (the owner's come with the apps layer).
+# Your own dock pins and idle timings survive the new shell.json (the owner's come with --owner).
 # A re-run over Omaglass also keeps your bar (widgets added or removed, clock format): only a first
 # install brings ours.
 SJ=~/.config/omarchy/shell.json
@@ -106,7 +136,7 @@ mine='{dock: {pinned: .dock.pinned}, idle: .idle}'
 rerun=0; [[ $(cat ~/.local/state/omaglass/mode 2>/dev/null) == on ]] && rerun=1 && mine='{dock: {pinned: .dock.pinned}, idle: .idle, bar: .bar}'
 keep=$(jq -c "$mine | del(..|nulls)" "$SJ" 2>/dev/null || echo '{}')
 (cd "$SRC" && tar cf - "${paths[@]}") | (cd ~ && tar xf - --no-same-owner)
-((APPS)) && [[ -s $EXTRA/shell-personal.json ]] && keep=$(cat "$EXTRA/shell-personal.json")
+((OWNER)) && [[ -s $EXTRA/shell-personal.json ]] && keep=$(cat "$EXTRA/shell-personal.json")
 jq --argjson k "$keep" '. * $k' "$SJ" > "$SJ.tmp" && mv "$SJ.tmp" "$SJ"
 # The menu bar clock in 12 hours where the locale has it (en_US: 10:07 AM), as macOS does.
 if ((!rerun)) && [[ $(locale t_fmt 2>/dev/null) =~ %[rIlp] ]]; then
@@ -119,17 +149,32 @@ if ((rerun)) && [[ ! -e ~/.local/state/omaglass/media-added ]]; then
 fi
 mkdir -p ~/.local/state/omaglass && touch ~/.local/state/omaglass/media-added
 chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/omarchy-popover-dismiss
-# Without the apps layer, hyprland.lua's require of apps.lua finds nothing: give it an empty file.
+# Without --owner, hyprland.lua's require of apps.lua finds nothing: give it a file of the user's own that
+# loads the app groups (~/.config/hypr/apps/*.lua); an older one gets the loader added once.
 [[ -f ~/.config/hypr/apps.lua ]] || echo "-- Your apps' window rules and keybindings go here." > ~/.config/hypr/apps.lua
+grep -qF 'require("hypr.apps." .. g)' ~/.config/hypr/apps.lua || cat >> ~/.config/hypr/apps.lua <<'LUA'
+
+-- Omaglass app groups chosen at install (`./install.sh --apps`), one file each in ~/.config/hypr/apps/.
+for _, g in ipairs({ "files", "viewers", "calculator", "punto", "chrome", "clipboard" }) do
+  local f = io.open(os.getenv("HOME") .. "/.config/hypr/apps/" .. g .. ".lua")
+  if f then f:close(); require("hypr.apps." .. g) end
+end
+LUA
+# Groups not picked this time: their keybindings go (their apps and packages stay).
+for g in $ALL_GROUPS; do has "$g" || rm -f ~/.config/hypr/apps/"$g".lua; done
 # `omaglass off|on|status` on PATH; this install is the "on" state.
 ln -sfn "$HERE/omaglass" ~/.local/bin/omaglass
 mkdir -p ~/.local/state/omaglass && echo on > ~/.local/state/omaglass/mode
 # For `omaglass update` (same options again) and the version warning after Omarchy updates.
 printf '%q ' "${ARGS[@]}" > ~/.local/state/omaglass/install-flags
 echo "$made" > ~/.local/state/omaglass/made-for
+echo "$APPS" > ~/.local/state/omaglass/app-groups
 
-if ((APPS)); then
-  chmod +x ~/.local/bin/{agent-bypass,print-file,omaview} ~/.local/share/nautilus-python/extensions/*.py
+((OWNER)) && chmod +x ~/.local/bin/agent-bypass
+has viewers && chmod +x ~/.local/bin/omaview
+[[ -d ~/.local/share/nautilus-python/extensions ]] && chmod +x ~/.local/share/nautilus-python/extensions/*.py
+if has files; then
+  chmod +x ~/.local/bin/print-file
   # File chooser previews from the thumbnail cache, Space -> sushi (portal-gtk LD_PRELOAD drop-in).
   FP=~/.local/lib/portal-fastpreview
   gcc -shared -fPIC -O2 -o "$FP/fastpreview.so" "$FP/fastpreview.c" $(pkg-config --cflags --libs gtk+-3.0) -ldl ||
@@ -199,7 +244,7 @@ if ((ROOT)); then
   # macOS tooltips in Omarchy's stock panels (patched over the stock files; a pacman hook re-applies).
   sudo "$HERE/stock-ui/install-root.sh"
   # Chrome follows the theme color (omarchy-theme-set-browser writes color.json here).
-  ((APPS)) && sudo install -d -m755 /etc/opt/chrome/policies/managed
+  has chrome && sudo install -d -m755 /etc/opt/chrome/policies/managed
   if ((MACHINE)); then
     # Keep Hyprland/quickshell in RAM under memory pressure: memory.low must be set on every parent.
     for u in user.slice "user-$UID.slice" "user@$UID.service"; do sudo systemctl set-property "$u" MemoryLow=4G; done
@@ -212,8 +257,8 @@ if ((ROOT)); then
 fi
 
 # ---------------------------------------------------------------- Omarchy Calculator
-((APPS)) && step "Omarchy Calculator"
-if ((!APPS)); then :
+has calculator && step "Omarchy Calculator"
+if ! has calculator; then :
 elif [[ -x $EXTRA/calculator/src/install.sh ]]; then
   # Build in a scratch copy so the bundle stays clean; installs to ~/.local (no sudo).
   build=$(mktemp -d)
@@ -227,7 +272,7 @@ fi
 # ---------------------------------------------------------------- Rider
 # XWayland toolkit (native Wayland broke dialogs/focus on Hyprland) and the OpenGL pipeline
 # (smooth at high refresh rates). Rider's popup rules live in hyprland.lua.
-if ((APPS)) && [[ -s $EXTRA/rider.vmoptions ]]; then
+if ((OWNER)) && [[ -s $EXTRA/rider.vmoptions ]]; then
   step "Rider vmoptions"
   shopt -s nullglob
   dirs=(~/.config/JetBrains/Rider*/)
@@ -267,7 +312,7 @@ fi
 
 # ---------------------------------------------------------------- user services, apps
 step "User services and app settings"
-((APPS)) && { update-desktop-database ~/.local/share/applications 2>/dev/null || true; }
+[[ -n $APPS ]] && { update-desktop-database ~/.local/share/applications 2>/dev/null || true; }
 systemctl --user daemon-reload
 # Appearance: Auto — light/dark theme pair at sunrise/sunset (location from the weather widget).
 systemctl --user enable --now auto-appearance.timer >/dev/null 2>&1 || true
@@ -278,32 +323,36 @@ systemctl --user enable --now omaglass-icon-tiles.path >/dev/null 2>&1 || true
 systemctl --user enable --now omaglass-version-check.path >/dev/null 2>&1 || true
 systemctl --user enable omaglass-version-check.service >/dev/null 2>&1 || true
 # Agents widget limits: keep the Claude Code OAuth token fresh (only the CLI can refresh it). Apps layer.
-((APPS)) && { systemctl --user enable --now claude-token-refresh.timer >/dev/null 2>&1 || true; }
+((OWNER)) && { systemctl --user enable --now claude-token-refresh.timer >/dev/null 2>&1 || true; }
 
 # Weather location (also drives auto-appearance; without one it asks geo.omarchy.org); keep one the widget already has.
 W=~/.local/state/omarchy/settings/weather.json
 ((MACHINE)) && [[ ! -f $W && -f $EXTRA/weather.json ]] && install -Dm644 "$EXTRA/weather.json" "$W"
 
 # ---------------------------------------------------------------- default apps
-if ((APPS)); then
-step "Default apps"
+[[ -n $APPS ]] && step "Default apps"
 mimes_of() { sed -n 's/^MimeType=//p' "/usr/share/applications/$1" | tr ';' ' '; }
+if has viewers; then
 # Loupe opens every image type (hyprland.lua keeps it opaque).
 xdg-mime default org.gnome.Loupe.desktop $(mimes_of org.gnome.Loupe.desktop) image/heif image/jpg image/pjpeg image/x-png image/x-bmp image/pbm image/x-targa
 xdg-mime default org.gnome.Papers.desktop application/pdf
 xdg-mime default org.gnome.TextEditor.desktop text/plain text/markdown text/x-log
-# VS Code: code and unknown files (plain text, markdown, logs stay in Text Editor).
-xdg-mime default com.microsoft.VSCode.desktop application/yaml application/x-yaml text/x-shellscript application/x-shellscript text/x-csrc \
-  application/json text/x-python text/x-python3 application/javascript text/javascript application/x-typescript \
-  text/css application/toml application/xml text/xml text/x-c++src text/x-c++hdr text/x-chdr \
-  text/x-java text/x-go text/x-rust text/x-lua application/x-php application/sql application/octet-stream
 xdg-mime default org.gnome.FileRoller.desktop $(mimes_of org.gnome.FileRoller.desktop)
-xdg-mime default org.gnome.Nautilus.desktop inode/directory application/x-gnome-saved-search
 # GNOME players next to Loupe: Showtime for every video type, Amberol for every audio file and m3u
 # playlists (also the aliases only mpv lists; pls excluded). Decibels, Celluloid and cliamp were dropped 2026-12-07.
 media() { { mimes_of "$1"; mimes_of mpv.desktop 2>/dev/null; } | tr ' ' '\n' | grep "^$2/" | grep -v scpls | sort -u; }
 xdg-mime default org.gnome.Showtime.desktop $(media org.gnome.Showtime.desktop video)
 xdg-mime default io.bassi.Amberol.desktop $(media io.bassi.Amberol.desktop audio)
+fi
+if has vscode; then
+# VS Code: code and unknown files (plain text, markdown, logs stay in Text Editor).
+xdg-mime default com.microsoft.VSCode.desktop application/yaml application/x-yaml text/x-shellscript application/x-shellscript text/x-csrc \
+  application/json text/x-python text/x-python3 application/javascript text/javascript application/x-typescript \
+  text/css application/toml application/xml text/xml text/x-c++src text/x-c++hdr text/x-chdr \
+  text/x-java text/x-go text/x-rust text/x-lua application/x-php application/sql application/octet-stream
+fi
+has files && xdg-mime default org.gnome.Nautilus.desktop inode/directory application/x-gnome-saved-search
+if has chrome; then
 # Chrome is the browser; links still go through omarchy-browser.desktop (hyprland-mimeapps.list) to focus it.
 xdg-settings set default-web-browser google-chrome.desktop 2>/dev/null || true
 xdg-mime default google-chrome.desktop text/html application/xhtml+xml x-scheme-handler/about x-scheme-handler/unknown x-scheme-handler/mailto
@@ -342,4 +391,4 @@ step "Done"
 echo "Log out and back in once so the cursor, fonts and env (FREETYPE_PROPERTIES) reach every app."
 echo "Themes: omarchy theme set omaglass | omaglass-night (or any Omarchy theme)"
 echo "Wallpapers: omarchy background (families keep their picture across light/dark)"
-if ((APPS)); then echo "Dark Gmail/Maps/Translate: chrome://extensions → Developer mode → Load unpacked → ~/.local/share/omarchy-google-dark"; fi
+if ((OWNER)); then echo "Dark Gmail/Maps/Translate: chrome://extensions → Developer mode → Load unpacked → ~/.local/share/omarchy-google-dark"; fi

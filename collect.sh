@@ -8,7 +8,7 @@ rm -rf "$OUT" "$EXTRA" && mkdir "$OUT" "$EXTRA"
 cd ~  # globs below resolve in $HOME
 
 # Every path in ./manifest (all layers); globs expand here in $HOME.
-mapfile -t paths < <(sed -nE 's/^(ui|theme|apps|machine)[[:space:]]+//p' "$HERE/manifest" | while read -r p; do compgen -G "$p" || true; done)
+mapfile -t paths < <(sed -nE 's/^(ui|theme|apps(:[a-z]+)?|machine)[[:space:]]+//p' "$HERE/manifest" | while read -r p; do compgen -G "$p" || true; done)
 [[ ${1:-} == --with-fonts ]] && paths+=(.local/share/fonts/apple)
 
 # Aether's marker would let Aether regenerate (overwrite) the hand-tuned colors.

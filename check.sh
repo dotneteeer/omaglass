@@ -13,7 +13,7 @@ bad()  { printf '\033[31mFAIL\033[0m %s\n' "$*"; fails=$((fails + 1)); }
 note() { printf '\033[33m -- \033[0m %s\n' "$*"; }
 want() { local v; v=$(sed -n "s/^$1 //p" "$HERE/extra/versions" 2>/dev/null); echo "${v:-?}"; }
 
-manifest_paths() { sed -nE "s/^(${1:-ui|theme|apps|machine})[[:space:]]+//p" "$HERE/manifest"; }
+manifest_paths() { sed -nE "s/^(${1:-ui|theme|apps(:[a-z]+)?|machine})[[:space:]]+//p" "$HERE/manifest"; }
 
 if [[ ${1:-} == --against ]]; then
   shift

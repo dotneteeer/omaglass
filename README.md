@@ -17,26 +17,16 @@ keeps Omarchy's keys. `omaglass off` puts the stock look back.
 
 ## What you get
 
-- **Liquid Glass** on the bar, dock, menus, notifications and OSD (the [hyprglass](https://github.com/hyprnux/hyprglass)
-  Hyprland plugin), and a glass rim on windows.
-- **Menu bar**: clear over the wallpaper, its text color picked per wallpaper. The sound, network, display, Bluetooth
-  and calendar panels look like Control Center modules.
-- **Dock**: a frosted shelf with macOS-sized icons, dots under open apps, magnification and a bounce on launch.
-  The apps grid rises out of it.
-- **Spotlight-like search** in the Super+Space menu: type to find menu items and files in your home folder,
-  with a preview of the selected file; Enter opens it. A query typed in the Russian layout matches too.
-- **Notifications** as macOS banners, with the app's icon on every card and actions on hover.
-- **Now Playing** in the menu bar while music plays (any MPRIS player: Spotify, Amberol, a browser tab): an
-  icon, the track on hover, and a Control Center-style card with cover, scrubber and ⏮ ⏯ ⏭. The cover opens
-  the player; with several playing, the card lists them to pick one. On the icon: right click plays/pauses,
-  middle click or the wheel skips; in the card, ← → skip and Space plays/pauses. It leaves the menu bar a
-  minute after you pause.
-- **Accent colors** as in macOS: blue, purple, pink, red, orange, yellow, green, graphite. Folders follow them.
-- **Light and dark** switch at sunrise and sunset, wallpaper included.
-- **SF Pro / SF Mono** (downloaded from Apple), the **MacTahoe** icons, the macOS cursor and the Ocean sound theme.
-- **Every app icon in the Mac style**: an app MacTahoe doesn't draw (Omarchy's agents and web apps, a web app you
-  make yourself) gets a squircle tile, as macOS 26 does with older icons. New apps get theirs as they install.
-- **Themes** Omaglass and Omaglass Night. Any other Omarchy theme works too: the glass takes its colors.
+- **Liquid Glass** on the bar, dock, menus, notifications and OSD ([hyprglass](https://github.com/hyprnux/hyprglass)),
+  a glass rim on windows.
+- **Menu bar** clear over the wallpaper, with panels styled as Control Center modules.
+- **Dock** with macOS-sized icons, magnification and a bounce on launch; the apps grid rises out of it.
+- **Spotlight-like search** in the Super+Space menu: menu items and files, with a preview.
+- **Notifications** as macOS banners.
+- **Now Playing** in the menu bar while music plays.
+- **Accent colors**, and **light/dark** switching at sunrise and sunset, wallpaper included.
+- **SF Pro**, **MacTahoe** icons, the macOS cursor and sounds; apps MacTahoe lacks get a Mac-style tile.
+- **Themes** Omaglass and Omaglass Night; any other Omarchy theme works too.
 
 ### Menu and apps
 
@@ -54,6 +44,10 @@ keeps Omarchy's keys. `omaglass off` puts the stock look back.
 ![Network, Bluetooth and sound panels in the dark theme](docs/screenshots/panels-dark.jpg)
 
 ![Now Playing, light and dark](docs/screenshots/now-playing.jpg)
+
+Now Playing works with any MPRIS player (Spotify, Amberol, a browser tab). The cover opens the player; with several
+playing, the card lists them. On the icon: right click plays/pauses, middle click or the wheel skips; in the card,
+← → skip and Space plays/pauses. It leaves the menu bar a minute after you pause.
 
 ### Notifications and OSD
 
@@ -102,6 +96,8 @@ Options:
 
 | Option | Effect |
 |---|---|
+| `--apps` | also pick [app groups](#apps) from a list: a Mac-like file manager, viewers, a calculator… |
+| `--apps=files,viewers` | the same without the list (groups: `files viewers calculator punto chrome vscode clipboard`) |
 | `--extra-wallpapers` | ~25 more wallpaper families |
 | `--theme <name>` | the theme to apply: `omaglass` (default), `omaglass-night`, any installed one, or `none` to keep yours |
 | `--no-root` | skip the steps that need sudo (see below) |
@@ -157,7 +153,8 @@ Every installed path belongs to one layer, listed in `manifest`:
 |---|---|---|
 | **Omaglass** (`ui`) | window glass rim, Liquid Glass in the shell, spring animations, SF Pro, MacTahoe icons, macOS cursor, Ocean sounds, the `user.*` shell plugins (bar, menu, dock, notifications, OSD…), screenshot preview, file search in the menu, automatic light/dark | always; `omaglass off` removes only this layer |
 | **Themes** (`theme`) | Omaglass / Omaglass Night (default); wallpapers come from `wallpapers.sh` | always |
-| **Apps** (`apps`) | my own apps: Punto Switcher, Omarchy Calculator (F4), Gmail (F3), Claude, Nautilus, JetBrains rules, printing, default apps; their window rules and keybindings live in `~/.config/hypr/apps.lua` | only with `--owner` |
+| **App groups** (`apps:<group>`) | apps you pick (see [Apps](#apps)); each group's keybindings and window rules are `~/.config/hypr/apps/<group>.lua` | with `--apps` |
+| **Owner's apps** (`apps`) | my own: Gmail (F3), Claude, Yandex Weather, JetBrains rules, hidden launcher entries, my dock pins; `~/.config/hypr/apps.lua` | only with `--owner` |
 | **Machine** (`machine`) | monitor, input, UI memory protection, A4 paper, weather city | only with `--owner` |
 
 Omaglass is not an Omarchy theme: a theme installed from a repo (`omarchy theme install`) is a palette and
@@ -190,28 +187,29 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
 ### Themes
 - **Omaglass / Omaglass Night:** macOS system colors (gray window / near-black, system blue accent), MacTahoe icons.
 
-### Apps (only with `--owner`)
-- **Packages:** `nautilus nautilus-python sushi showtime amberol loupe papers gnome-text-editor file-roller`;
-  for the calculator `base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc`;
-  for Punto `wl-clipboard`; AUR `google-chrome visual-studio-code-bin`. Folio and Omaview are removed.
-- **Rules and keys** in `~/.config/hypr/apps.lua`: calculator (F4), Gmail (F3), Claude (Super+Shift+A), agent
-  (Super+Shift+Ctrl+A), Punto (Pause…), a universal clipboard by keycode, Nautilus (Super+Shift+F), JetBrains/Rider,
-  calculator and Loupe window rules, autostart (Chrome warm-up, Seafile).
-- **Scripts in `~/.local/bin`:** `agent-bypass`, `print-file` (printing from Nautilus), `omaview` (shim to Showtime).
-- **Dark Google** (Gmail/Maps/Translate): the extension in `~/.local/share/omarchy-google-dark`; load it once in
-  `chrome://extensions` → Developer mode → Load unpacked. In Chrome, turn off `chrome://settings/downloads` →
-  "Show downloads when they're done" once.
-- **VS Code** smooth scrolling, by hand in `settings.json`: `editor.smoothScrolling`, `workbench.list.smoothScrolling`,
-  `terminal.integrated.smoothScrolling` = true, `editor.cursorSmoothCaretAnimation` = "on", `editor.cursorBlinking` = "smooth".
-- **Nautilus** instead of Folio: "Open in Terminal", "Open with Claude", "Open with VS Code", "Print…". The file chooser is
-  GTK's, with a fast preview from the thumbnail cache and Space → sushi (`~/.local/lib/portal-fastpreview`).
-- **Punto Switcher** (Pause / Shift+Pause / Alt+Pause / Alt+Scroll_Lock), built from `extra/punto`.
-- **Omarchy Calculator** (F4), built from `extra/calculator` into `~/.local`.
-- **Gmail PWA** (F3): a `.desktop` file (second account) and its icon.
-- **Default apps:** Loupe for images, Papers for PDF, Text Editor for text/markdown/logs, VS Code for code and unknown
-  files, File Roller for archives, Showtime for video, Amberol for music, Chrome as the browser.
-- **Rider:** `-Dawt.toolkit.name=XToolkit -Dsun.java2d.opengl=true` in every `~/.config/JetBrains/Rider*/rider64.vmoptions`.
-- **sudo:** `/etc/opt/chrome/policies/managed`.
+### Apps
+
+`./install.sh --apps` shows a list to tick (`x` ticks, Enter installs); `--apps=files,viewers` picks without it.
+`omaglass update` and a plain re-run keep your choice; run `--apps` again to change it (a group you untick loses its
+keys and rules, its apps stay installed).
+
+| Group | What you get | Packages |
+|---|---|---|
+| `files` | Nautilus as the file manager (Super+Shift+F) with Space = Quick Look (sushi), "Open in Terminal" and "Print…"; the file chooser previews from the thumbnail cache. Replaces Folio | `nautilus nautilus-python sushi python-gobject poppler-glib` |
+| `viewers` | default apps: Loupe for images, Papers for PDF (and print preview), Text Editor for text, Showtime for video, Amberol for music, File Roller for archives. Replaces Omaview | `loupe papers gnome-text-editor showtime amberol file-roller` |
+| `calculator` | Omarchy Calculator on F4: a gnome-calculator fork with Google-style input and exact fractions, built from `extra/calculator` | build tools: `base-devel meson vala blueprint-compiler…` |
+| `punto` | Punto Switcher: Pause retypes the last word in the other layout (EN/RU), Shift+Pause the selection; built from `extra/punto`, sudo once | `wl-clipboard` |
+| `chrome` | Google Chrome as the default browser, following the theme color (sudo), quicker to open after login | AUR `google-chrome` |
+| `vscode` | VS Code for code files, "Open with VS Code" in Nautilus | AUR `visual-studio-code-bin` |
+| `clipboard` | Super+C / V / X / A copy, paste, cut and select all in every app, terminals included, in any layout | — |
+
+**With `--owner` only** (my own setup): all the groups above plus Gmail (F3, second account), Claude
+(Super+Shift+A), agent with bypassed permissions (Super+Shift+Ctrl+A), Yandex Weather, my personal icon tiles, dark
+Google pages (`~/.local/share/omarchy-google-dark`, load once in `chrome://extensions` → Developer mode → Load
+unpacked), JetBrains/Rider rules and `-Dawt.toolkit.name=XToolkit -Dsun.java2d.opengl=true` in `rider64.vmoptions`,
+Seafile at login, hidden launcher entries, my dock pins.
+VS Code smooth scrolling is by hand in `settings.json`: `editor.smoothScrolling`, `workbench.list.smoothScrolling`,
+`terminal.integrated.smoothScrolling` = true, `editor.cursorSmoothCaretAnimation` = "on", `editor.cursorBlinking` = "smooth".
 
 ### Machine (only with `--owner`)
 `monitors.lua` (HDMI-A-1, 1920×1080@165), `input.lua` (US+RU on Alt+Shift; F10/F11/F12 = mute/volume, Fn+F10–F12 = real F keys), `MemoryLow` for user slices (sudo), the en_GB locale and
@@ -226,8 +224,9 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
   `./check.sh` after, `./clones.sh merge` for the shell plugin clones, and a visual check against `ref/<version>/`.
 - **After changing the live config:** `./collect.sh` copies it into `files/` and `extra/` (`--with-fonts` also bundles the
   Apple fonts, ~310 MB). A new persistent file goes into `manifest` with its layer: `ui` (look and behaviour, removed by
-  `omaglass off`), `theme`, `apps` or `machine` (hardware and personal). App window rules and keybindings belong in
-  `hypr/apps.lua`, not `hyprland.lua` or `bindings.lua`.
+  `omaglass off`), `theme`, `apps:<group>` (an app group anyone can pick), `apps` (only mine) or `machine` (hardware
+  and personal). App window rules and keybindings belong in `hypr/apps/<group>.lua` or `hypr/apps.lua`, not
+  `hyprland.lua` or `bindings.lua`.
 - **Versions:** made on the Omarchy and Hyprland in `extra/versions` (4.6.0 / 0.57.2; the moves are in `UPGRADE-4.5.md`,
   `UPGRADE-4.6.md`). The `user.*` clones are merged onto that version's stock plugins; `bases/` holds that stock for
   `clones.sh merge`. On another version `install.sh` warns.
