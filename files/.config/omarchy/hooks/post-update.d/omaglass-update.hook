@@ -1,0 +1,6 @@
+#!/bin/bash
+# Update Omaglass right after Omarchy (Update → Omarchy runs post-update hooks in the same terminal):
+# git pull, then install.sh with the options of the last install.
+[[ -x ~/.local/bin/omaglass ]] || exit 0
+echo
+~/.local/bin/omaglass update

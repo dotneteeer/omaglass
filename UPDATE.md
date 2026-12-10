@@ -25,7 +25,8 @@ but then the live clones break until the shell restarts on the new version; usua
 
 ## 2. The update
 
-`omarchy update`. Don't log out until step 3 is done (hyprglass is loaded from the config only at login).
+`omarchy update` (it runs `omaglass update` at the end: the post-update hook `omaglass-update.hook`). Don't log out
+until step 3 is done (hyprglass is loaded from the config only at login).
 
 ## 3. After the update
 

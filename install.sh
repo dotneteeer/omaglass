@@ -27,11 +27,11 @@ ARGS=("$@")
 HERE=$(dirname "$(readlink -f "$0")")
 SRC=$HERE/files  # mirrors $HOME
 EXTRA=$HERE/extra
-THEME=omaglass ROOT=1 GLASS=1 PUNTO=1 OWNER=0 MACHINE=0 PICK=0 GIVEN=0 APPS= EXTRA_WP=
+THEME=omaglass THEME_SET=0 ROOT=1 GLASS=1 PUNTO=1 OWNER=0 MACHINE=0 PICK=0 GIVEN=0 APPS= EXTRA_WP=
 ALL_GROUPS="files viewers calculator punto chrome vscode clipboard"
 while (($#)); do
   case $1 in
-    --theme) THEME=$2; shift ;;
+    --theme) THEME=$2 THEME_SET=1; shift ;;
     --owner) OWNER=1 MACHINE=1 APPS=$ALL_GROUPS ;;
     --apps) PICK=1 GIVEN=1 ;;
     --apps=*) GIVEN=1 APPS=${1#--apps=}; APPS=${APPS//,/ } ;;
@@ -263,7 +263,9 @@ elif [[ -x $EXTRA/calculator/src/install.sh ]]; then
   # Build in a scratch copy so the bundle stays clean; installs to ~/.local (no sudo).
   build=$(mktemp -d)
   cp -r "$EXTRA/calculator/src/." "$build"
-  (cd "$build" && ./install.sh)
+  # The calculator is in place before its last step, the icon cache, which GTK refuses for any non-ASCII
+  # icon name in ~/.local/share/icons/hicolor (a web app named in Cyrillic): not worth stopping the install.
+  (cd "$build" && ./install.sh) || warn "Calculator installed, but its icon cache step failed (non-ASCII icon name in ~/.local/share/icons/hicolor?)"
   rm -rf "$build"
 else
   warn "No calculator source in $EXTRA/calculator (collect.sh copies it from ~/Work/ClaudeProjects); F4 will do nothing"
@@ -299,7 +301,10 @@ if ((PUNTO)); then
     # Build in a scratch copy so the bundle stays clean.
     build=$(mktemp -d)
     cp -r "$EXTRA/punto/src/." "$build"
+    # Its installer appends the keys to bindings.lua; they live in hypr/apps/punto.lua (twice = Pause undoes itself).
+    cp ~/.config/hypr/bindings.lua "$build/bindings.lua.keep"
     (cd "$build" && ./install.sh)
+    cp "$build/bindings.lua.keep" ~/.config/hypr/bindings.lua
     rm -rf "$build"
     mkdir -p ~/.config/punto ~/.local/share/punto
     [[ -f $EXTRA/punto/config ]] && cp "$EXTRA/punto/config" ~/.config/punto/config
@@ -350,6 +355,8 @@ xdg-mime default com.microsoft.VSCode.desktop application/yaml application/x-yam
   application/json text/x-python text/x-python3 application/javascript text/javascript application/x-typescript \
   text/css application/toml application/xml text/xml text/x-c++src text/x-c++hdr text/x-chdr \
   text/x-java text/x-go text/x-rust text/x-lua application/x-php application/sql application/octet-stream
+# The owner reads markdown and logs in VS Code too (only .txt in Text Editor).
+((OWNER)) && xdg-mime default com.microsoft.VSCode.desktop text/markdown text/x-log
 fi
 has files && xdg-mime default org.gnome.Nautilus.desktop inode/directory application/x-gnome-saved-search
 if has chrome; then
@@ -363,8 +370,8 @@ fi
   grep -qs "^export $v=" ~/.config/uwsm/env || { mkdir -p ~/.config/uwsm; echo "export $v=en_GB.UTF-8" >> ~/.config/uwsm/env; }
 done
 
-# Windows: Omarchy 4.5 Glassy mode (blur behind see-through windows; our blur override is gone).
-omarchy hyprland window transparency glassy >/dev/null 2>&1 || true
+# Windows opaque as on macOS (glass stays on the shell: bar, dock, menus).
+omarchy hyprland window transparency opaque >/dev/null 2>&1 || true
 
 # GNOME settings the theme hooks don't set themselves.
 iface=org.gnome.desktop.interface
@@ -378,10 +385,17 @@ omarchy icons set original >/dev/null 2>&1 || true
 hyprctl setcursor macOS 24 >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------- apply
+# A re-run (omaglass update) keeps the theme you are on, unless --theme says otherwise.
+((rerun && !THEME_SET)) && THEME=none
 [[ $THEME == none ]] && THEME=$(cat ~/.local/state/omarchy/current/theme.name)
+# Omaglass at night is Omaglass Night (auto-appearance: sunset/sunrise for the weather city).
+[[ $THEME == omaglass && $(~/.config/omarchy/polish-bin/auto-appearance --print 2>/dev/null) == night* ]] && THEME=omaglass-night
 step "Applying theme $THEME"
 # Runs the theme-set hooks: shell glass tokens, GTK/Qt colors, fonts, icons.
+# Re-applying the theme you are on moves Omarchy to its next wallpaper: keep the one on screen.
+bg=; [[ $THEME == "$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null)" ]] && bg=$(readlink -f ~/.local/state/omarchy/current/background)
 omarchy theme set "$THEME"
+[[ -f $bg && $(readlink -f ~/.local/state/omarchy/current/background) != "$bg" ]] && omarchy-theme-bg-set "$bg"
 hyprctl reload >/dev/null
 omarchy restart shell >/dev/null 2>&1 || true
 errs=$(hyprctl configerrors)

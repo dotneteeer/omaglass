@@ -103,8 +103,10 @@ Options:
 | `--no-root` | skip the steps that need sudo (see below) |
 | `--no-glass` | don't build hyprglass: plain blur instead of Liquid Glass |
 
-**Update:** `omaglass update` (a `git pull`, then the installer with the options you used). Running it again keeps
-your dock pins, lock timings and menu bar (widgets you added or removed, the clock format), and backs up every
+**Update:** Omaglass updates itself with Omarchy: **Update → Omarchy** (or `omarchy update`) runs `omaglass update`
+right after, in the same terminal. By hand: `omaglass update` (a `git pull`, then the installer with the options you
+used). Running it again keeps your theme and wallpaper, dock pins, lock timings and menu bar (widgets you added or
+removed, the clock format), and backs up every
 file it replaces to `~/.local/state/omaglass/backup-*.tgz`. After an Omarchy update to a version Omaglass wasn't
 made for, a notification says so; if the bar or dock break, `omaglass off` brings the stock look back.
 
