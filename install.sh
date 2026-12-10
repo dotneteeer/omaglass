@@ -62,7 +62,7 @@ made=$(sed -n 's/^omarchy //p' "$EXTRA/versions" 2>/dev/null)
 if ((PICK && !OWNER)); then
   [[ -t 0 ]] || { echo "--apps asks which groups to install: run it in a terminal or name them, --apps=files,viewers" >&2; exit 2; }
   picked=$(gum choose --no-limit --height 12 --header "App groups to install (x ticks, Enter installs; README, \"Apps\")" \
-    "files       Nautilus as the file manager, Space = Quick Look, Open in Terminal, Print" \
+    "files       Nautilus as the file manager, preview on Space, Open in Terminal, Print" \
     "viewers     Loupe, Papers, Text Editor, Showtime, Amberol, File Roller as default apps" \
     "calculator  Omarchy Calculator on F4 (built from source, a minute or two)" \
     "punto       Punto Switcher: fix text typed in the wrong layout (EN/RU), Pause" \

@@ -96,7 +96,7 @@ Options:
 
 | Option | Effect |
 |---|---|
-| `--apps` | also pick [app groups](#apps) from a list: a Mac-like file manager, viewers, a calculator… |
+| `--apps` | also pick [app groups](#apps) from a list: a file manager, viewers, a calculator… |
 | `--apps=files,viewers` | the same without the list (groups: `files viewers calculator punto chrome vscode clipboard`) |
 | `--extra-wallpapers` | ~25 more wallpaper families |
 | `--theme <name>` | the theme to apply: `omaglass` (default), `omaglass-night`, any installed one, or `none` to keep yours |
@@ -189,13 +189,16 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
 
 ### Apps
 
+Apps I use with Omaglass, with their settings and keys. They are not restyled for macOS: Omaglass changes only
+Omarchy's own UI.
+
 `./install.sh --apps` shows a list to tick (`x` ticks, Enter installs); `--apps=files,viewers` picks without it.
 `omaglass update` and a plain re-run keep your choice; run `--apps` again to change it (a group you untick loses its
 keys and rules, its apps stay installed).
 
 | Group | What you get | Packages |
 |---|---|---|
-| `files` | Nautilus as the file manager (Super+Shift+F) with Space = Quick Look (sushi), "Open in Terminal" and "Print…"; the file chooser previews from the thumbnail cache. Replaces Folio | `nautilus nautilus-python sushi python-gobject poppler-glib` |
+| `files` | Nautilus as the file manager (Super+Shift+F) with a preview on Space (sushi), "Open in Terminal" and "Print…"; the file chooser previews from the thumbnail cache. Replaces Folio | `nautilus nautilus-python sushi python-gobject poppler-glib` |
 | `viewers` | default apps: Loupe for images, Papers for PDF (and print preview), Text Editor for text, Showtime for video, Amberol for music, File Roller for archives. Replaces Omaview | `loupe papers gnome-text-editor showtime amberol file-roller` |
 | `calculator` | Omarchy Calculator on F4: a gnome-calculator fork with Google-style input and exact fractions, built from `extra/calculator` | build tools: `base-devel meson vala blueprint-compiler…` |
 | `punto` | Punto Switcher: Pause retypes the last word in the other layout (EN/RU), Shift+Pause the selection; built from `extra/punto`, sudo once | `wl-clipboard` |
