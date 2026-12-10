@@ -7,6 +7,7 @@
 #   omaglass update        git pull, then install.sh with the options of the last install
 #   omaglass accent [color|list]   macOS accent color (also Super+Space → Appearance → Accent Color)
 #   omaglass osd [bottom|top-right]   where volume/brightness pop up (default bottom; top-right as macOS)
+#   omaglass now-playing [on|off]     the Now Playing icon in the menu bar (while music plays, and a minute after a pause)
 #
 # `off` saves every "ui" path of ./manifest plus the GNOME settings and icon set into
 # ~/.local/state/omaglass/stash-<time>.tgz, then puts Omarchy's stock file in place of each one
@@ -168,6 +169,25 @@ cmd_osd() {  # kept on the user.osd entry of shell.json, which the OSD watches
   say "OSD: $1"
 }
 
+cmd_now_playing() {  # the user.media entry of bar.layout; an update never brings it back once off
+  local cfg=~/.config/omarchy/shell.json tmp q
+  local has='[.bar.layout[][]? | .id] | index("user.media") != null'
+  if [[ $# -eq 0 ]]; then
+    [[ $(jq "$has" "$cfg") == true ]] && echo on || echo off; return
+  fi
+  case $1 in
+    off) q='.bar.layout |= map_values(map(select(.id != "user.media")))' ;;
+    # In place of Omarchy's own media widget, else right of the tray chevron, as macOS's status items.
+    on) q="if ($has) then . elif ([.bar.layout[][]? | .id] | index(\"omarchy.media\")) then (.bar.layout[][] | select(.id == \"omarchy.media\") | .id) = \"user.media\"
+         else .bar.layout.right |= (([.[].id] | index(\"user.tray\")) as \$t | if \$t then .[:\$t+1] + [{id: \"user.media\"}] + .[\$t+1:] else [{id: \"user.media\"}] + . end) end" ;;
+    *) die "omaglass now-playing on|off" ;;
+  esac
+  tmp=$(mktemp "$cfg.XXXX")
+  jq "$q" "$cfg" >"$tmp" && mv "$tmp" "$cfg"
+  mkdir -p "$STATE" && touch "$STATE/media-added"
+  say "Now Playing: $1"
+}
+
 cmd_update() {
   git -C "$HERE" pull --ff-only || die "git pull failed in $HERE: update by hand"
   local flags=""; flags=$(cat "$STATE/install-flags" 2>/dev/null || true)
@@ -182,5 +202,6 @@ case ${1:-status} in
   update) cmd_update ;;
   accent) shift; exec ~/.config/omarchy/polish-bin/accent "$@" ;;
   osd) shift; cmd_osd "$@" ;;
-  *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  now-playing) shift; cmd_now_playing "$@" ;;
+  *) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

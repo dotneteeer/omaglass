@@ -8,7 +8,7 @@ MacTahoe icons, accent colors, and light/dark themes and wallpapers that follow 
 Omaglass restyles Omarchy's own bar, dock, menus, panels, notifications and OSD; it adds no new apps or panels and
 keeps Omarchy's keys. `omaglass off` puts the stock look back.
 
-![Omaglass: the dock and apps grid, a window opening, the Super+Space menu and accent colors, file search, the volume OSD, moving a window between workspaces, menu bar panels, a notification, the wallpaper picker and the switch from light to dark](docs/demo.avif)
+![Omaglass: the dock and apps grid, a player opening, Now Playing in the menu bar (cover, scrubbing, skip, pause), the Super+Space menu and accent colors, file search, the volume OSD, moving a window between workspaces, menu bar panels, a notification, the wallpaper picker and the switch from light to dark](docs/demo.avif)
 
 [Full-quality video (MP4)](docs/demo.mp4)
 
@@ -26,8 +26,11 @@ keeps Omarchy's keys. `omaglass off` puts the stock look back.
 - **Spotlight-like search** in the Super+Space menu: type to find menu items and files in your home folder,
   with a preview of the selected file; Enter opens it. A query typed in the Russian layout matches too.
 - **Notifications** as macOS banners, with the app's icon on every card and actions on hover.
-- **Now Playing** in the menu bar while music plays (any MPRIS player: Spotify, Amberol, a browser tab), with
-  a Control Center-style card: cover, progress, ⏮ ⏯ ⏭. It hides when nothing plays.
+- **Now Playing** in the menu bar while music plays (any MPRIS player: Spotify, Amberol, a browser tab): an
+  icon, the track on hover, and a Control Center-style card with cover, scrubber and ⏮ ⏯ ⏭. The cover opens
+  the player; with several playing, the card lists them to pick one. On the icon: right click plays/pauses,
+  middle click or the wheel skips; in the card, ← → skip and Space plays/pauses. It leaves the menu bar a
+  minute after you pause.
 - **Accent colors** as in macOS: blue, purple, pink, red, orange, yellow, green, graphite. Folders follow them.
 - **Light and dark** switch at sunrise and sunset, wallpaper included.
 - **SF Pro / SF Mono** (downloaded from Apple), the **MacTahoe** icons, the macOS cursor and the Ocean sound theme.
@@ -49,6 +52,8 @@ keeps Omarchy's keys. `omaglass off` puts the stock look back.
 
 ![Sound, display and calendar panels](docs/screenshots/panels-light.jpg)
 ![Network, Bluetooth and sound panels in the dark theme](docs/screenshots/panels-dark.jpg)
+
+![Now Playing, light and dark](docs/screenshots/now-playing.jpg)
 
 ### Notifications and OSD
 
@@ -126,7 +131,7 @@ made for, a notification says so; if the bar or dock break, `omaglass off` bring
 | Wallpaper | Double-click the desktop. Your own: put a file in `~/.config/omarchy/backgrounds/omaglass/` and one with the same name in `omaglass-night/` to make a light/dark pair. |
 | More wallpapers | `./wallpapers.sh --extra` in the repo folder. |
 | Accent color | Super+Space → Appearance → Accent Color, or `omaglass accent <color>` (`omaglass accent list`). |
-| Now Playing in the menu bar | Off: remove `omarchy.media` from `bar.layout` in `~/.config/omarchy/shell.json`. |
+| Now Playing in the menu bar | `omaglass now-playing off` (and `on`); updates keep your choice. The track title instead of the icon: `{"id": "user.media", "showTitle": true}` in `bar.layout` in `~/.config/omarchy/shell.json`. |
 | Volume/brightness position | `omaglass osd top-right` (under the menu bar, as in macOS) or `omaglass osd bottom` (default, above the dock). |
 | Dock | Omarchy's own settings: Super+Space → Appearance → Dock, or `omarchy dock` (position, visibility, pins). Right-click an icon to pin or unpin it. |
 | Liquid Glass off | Delete the `require("hypr.liquidglass")` line in `~/.config/hypr/looknfeel.lua`. |

@@ -112,6 +112,12 @@ jq --argjson k "$keep" '. * $k' "$SJ" > "$SJ.tmp" && mv "$SJ.tmp" "$SJ"
 if ((!rerun)) && [[ $(locale t_fmt 2>/dev/null) =~ %[rIlp] ]]; then
   jq '(.bar.layout[][] | select(.id == "omarchy.clock") | .format) = "ddd d MMM h:mm AP"' "$SJ" > "$SJ.tmp" && mv "$SJ.tmp" "$SJ"
 fi
+# Now Playing came after the first releases: a kept bar gets it once (`omaglass now-playing off`
+# keeps it away for good).
+if ((rerun)) && [[ ! -e ~/.local/state/omaglass/media-added ]]; then
+  "$HERE/omaglass" now-playing on >/dev/null
+fi
+mkdir -p ~/.local/state/omaglass && touch ~/.local/state/omaglass/media-added
 chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/omarchy-popover-dismiss
 # Without the apps layer, hyprland.lua's require of apps.lua finds nothing: give it an empty file.
 [[ -f ~/.config/hypr/apps.lua ]] || echo "-- Your apps' window rules and keybindings go here." > ~/.config/hypr/apps.lua

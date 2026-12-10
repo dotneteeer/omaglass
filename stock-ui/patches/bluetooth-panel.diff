@@ -1,11 +1,11 @@
---- a/shell/plugins/panels/bluetooth/Panel.qml	2026-12-07 16:05:07.091217320 +0300
-+++ b/shell/plugins/panels/bluetooth/Panel.qml	2026-12-07 16:05:07.117384569 +0300
-@@ -985,11 +985,22 @@
+--- a/shell/plugins/panels/bluetooth/Panel.qml	2026-12-10 18:13:06.195698820 +0300
++++ b/shell/plugins/panels/bluetooth/Panel.qml	2026-12-10 18:13:06.204043735 +0300
+@@ -994,11 +994,23 @@
          id: deviceIcon
          textFormat: Text.PlainText
-         text: row.isConnected ? "󰂱" : "󰂯"
+         text: row.dev && row.dev.groupKey ? (row.dev.expanded ? "⌄" : "›") : row.isConnected ? "󰂱" : "󰂯"
 -        color: row.statusColor
-+        color: row.isConnected ? "#ffffff" : row.statusColor
++        color: row.isConnected && !(row.dev && row.dev.groupKey) ? "#ffffff" : row.statusColor
          font.family: root.bar.fontFamily
          font.pixelSize: Style.font.heading
          anchors.left: parent.left
@@ -16,6 +16,7 @@
 +        Rectangle {
 +          z: -1
 +          anchors.centerIn: parent
++          visible: !(row.dev && row.dev.groupKey)
 +          width: Style.space(26)
 +          height: width
 +          radius: width / 2
