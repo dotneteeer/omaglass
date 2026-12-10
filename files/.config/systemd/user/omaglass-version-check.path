@@ -1,0 +1,9 @@
+[Unit]
+Description=Omaglass: check the Omarchy version after updates
+
+[Path]
+# Any package change (pacman adds/removes entries here); the check itself is a few ms.
+PathChanged=/var/lib/pacman/local
+
+[Install]
+WantedBy=default.target

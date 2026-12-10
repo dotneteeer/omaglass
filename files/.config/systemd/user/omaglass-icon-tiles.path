@@ -1,0 +1,9 @@
+[Unit]
+Description=Omaglass: Tahoe tiles for newly installed apps
+
+[Path]
+PathChanged=%h/.local/share/applications
+PathChanged=/usr/share/applications
+
+[Install]
+WantedBy=default.target

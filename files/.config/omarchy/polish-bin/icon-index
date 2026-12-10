@@ -18,8 +18,11 @@ dirs="$HOME/.local/share/icons/$t /usr/share/icons/$t $HOME/.icons $HOME/.local/
 IFS=":"; for d in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do dirs="$dirs $d/icons"; done; unset IFS
 {
 [[ $set != original ]] && find -L "$HOME/.local/share/icons/hicolor/scalable/apps" -name "*.svg" 2>/dev/null
-# Uniform squircle tiles for third-party icons MacTahoe lacks (generated, see CHANGES-polish.md)
-find "$HOME/.local/share/icons/polish-tiles" -name "*.png" 2>/dev/null
+# Squircle tiles for icons MacTahoe lacks: hand-made (shared, then the owner's apps), then
+# icon-tiles' generated ones; before the theme pass, where a hicolor SVG would beat a PNG.
+for d in polish-tiles polish-tiles-personal omaglass-auto; do
+  find "$HOME/.local/share/icons/$d" -name "*.png" 2>/dev/null
+done
 for ext in svg png; do
   for base in $dirs; do
     [[ -d $base ]] && find -L "$base" \( -path "*/apps/*" -o -path "*/devices/*" -o -path "*/mimes/scalable/*" -o -path "*/places/scalable/*" \) -not -path "*symbolic*" -not -path "*@2x*" -name "*.$ext" 2>/dev/null

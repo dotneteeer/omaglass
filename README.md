@@ -26,9 +26,13 @@ keeps Omarchy's keys. `omaglass off` puts the stock look back.
 - **Spotlight-like search** in the Super+Space menu: type to find menu items and files in your home folder,
   with a preview of the selected file; Enter opens it. A query typed in the Russian layout matches too.
 - **Notifications** as macOS banners, with the app's icon on every card and actions on hover.
+- **Now Playing** in the menu bar while music plays (any MPRIS player: Spotify, Amberol, a browser tab), with
+  a Control Center-style card: cover, progress, ⏮ ⏯ ⏭. It hides when nothing plays.
 - **Accent colors** as in macOS: blue, purple, pink, red, orange, yellow, green, graphite. Folders follow them.
 - **Light and dark** switch at sunrise and sunset, wallpaper included.
 - **SF Pro / SF Mono** (downloaded from Apple), the **MacTahoe** icons, the macOS cursor and the Ocean sound theme.
+- **Every app icon in the Mac style**: an app MacTahoe doesn't draw (Omarchy's agents and web apps, a web app you
+  make yourself) gets a squircle tile, as macOS 26 does with older icons. New apps get theirs as they install.
 - **Themes** Omaglass and Omaglass Night. Any other Omarchy theme works too: the glass takes its colors.
 
 ### Menu and apps
@@ -84,11 +88,10 @@ On Omarchy 4.6 (Hyprland 0.57):
 
 ```bash
 git clone https://github.com/dotneteeer/omaglass && cd omaglass
-./install.sh --no-apps --no-machine
+./install.sh
 ```
 
-Then log out and back in once. Use `--no-apps --no-machine`: without them you also get my own apps, keys
-and hardware settings (see [Layers](#layers)).
+Then log out and back in once.
 
 Options:
 
@@ -99,8 +102,10 @@ Options:
 | `--no-root` | skip the steps that need sudo (see below) |
 | `--no-glass` | don't build hyprglass: plain blur instead of Liquid Glass |
 
-The installer can be run again (to update after `git pull`). It keeps your dock pins and lock timings, and backs up
-every file it replaces to `~/.local/state/omaglass/backup-*.tgz`.
+**Update:** `omaglass update` (a `git pull`, then the installer with the options you used). Running it again keeps
+your dock pins, lock timings and menu bar (widgets you added or removed, the clock format), and backs up every
+file it replaces to `~/.local/state/omaglass/backup-*.tgz`. After an Omarchy update to a version Omaglass wasn't
+made for, a notification says so; if the bar or dock break, `omaglass off` brings the stock look back.
 
 ### Requirements
 
@@ -121,6 +126,7 @@ every file it replaces to `~/.local/state/omaglass/backup-*.tgz`.
 | Wallpaper | Double-click the desktop. Your own: put a file in `~/.config/omarchy/backgrounds/omaglass/` and one with the same name in `omaglass-night/` to make a light/dark pair. |
 | More wallpapers | `./wallpapers.sh --extra` in the repo folder. |
 | Accent color | Super+Space → Appearance → Accent Color, or `omaglass accent <color>` (`omaglass accent list`). |
+| Now Playing in the menu bar | Off: remove `omarchy.media` from `bar.layout` in `~/.config/omarchy/shell.json`. |
 | Volume/brightness position | `omaglass osd top-right` (under the menu bar, as in macOS) or `omaglass osd bottom` (default, above the dock). |
 | Dock | Omarchy's own settings: Super+Space → Appearance → Dock, or `omarchy dock` (position, visibility, pins). Right-click an icon to pin or unpin it. |
 | Liquid Glass off | Delete the `require("hypr.liquidglass")` line in `~/.config/hypr/looknfeel.lua`. |
@@ -146,8 +152,8 @@ Every installed path belongs to one layer, listed in `manifest`:
 |---|---|---|
 | **Omaglass** (`ui`) | window glass rim, Liquid Glass in the shell, spring animations, SF Pro, MacTahoe icons, macOS cursor, Ocean sounds, the `user.*` shell plugins (bar, menu, dock, notifications, OSD…), screenshot preview, file search in the menu, automatic light/dark | always; `omaglass off` removes only this layer |
 | **Themes** (`theme`) | Omaglass / Omaglass Night (default); wallpapers come from `wallpapers.sh` | always |
-| **Apps** (`apps`) | my own apps: Punto Switcher, Omarchy Calculator (F4), Gmail (F3), Claude, Nautilus, JetBrains rules, printing, default apps; their window rules and keybindings live in `~/.config/hypr/apps.lua` | skip with `--no-apps` |
-| **Machine** (`machine`) | monitor, input, UI memory protection, A4 paper, weather city | skip with `--no-machine` |
+| **Apps** (`apps`) | my own apps: Punto Switcher, Omarchy Calculator (F4), Gmail (F3), Claude, Nautilus, JetBrains rules, printing, default apps; their window rules and keybindings live in `~/.config/hypr/apps.lua` | only with `--owner` |
+| **Machine** (`machine`) | monitor, input, UI memory protection, A4 paper, weather city | only with `--owner` |
 
 Omaglass is not an Omarchy theme: a theme installed from a repo (`omarchy theme install`) is a palette and
 wallpapers, and Omarchy strips any `*.lua` from it and installs no packages, plugins or services. Hence a repository
@@ -160,7 +166,7 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
 - **Config** (`files/` mirrors `$HOME`): `~/.config/hypr/{hyprland,autostart,bindings,looknfeel,liquidglass}.lua`,
   `~/.config/omarchy/{shell.json,plugins/user.*,hooks,polish-bin,sf-icons,extensions/omarchy-menu.jsonc}`,
   `fontconfig/conf.d`, `gtk-4.0/gtk.css`, `qtengine/config.json`, user units (auto-appearance: the light/dark pair
-  by sunrise and sunset for the weather city or geo.omarchy.org; download-notify), icon tiles, the `Omarchy SF Icons`
+  by sunrise and sunset for the weather city or geo.omarchy.org; download-notify; icon tiles for apps MacTahoe lacks, `polish-bin/icon-tiles`; a warning after Omarchy updates), the `Omarchy SF Icons`
   font, the default cursor.
 - **Stock-shell macOS patch (sudo):** `stock-ui/` restyles Omarchy's own panels (root-owned files): macOS help-tag
   tooltips, blue switches with a white knob, capsule sliders, an accent circle on the current device instead of a grey
@@ -179,7 +185,7 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
 ### Themes
 - **Omaglass / Omaglass Night:** macOS system colors (gray window / near-black, system blue accent), MacTahoe icons.
 
-### Apps (`--no-apps` skips)
+### Apps (only with `--owner`)
 - **Packages:** `nautilus nautilus-python sushi showtime amberol loupe papers gnome-text-editor file-roller`;
   for the calculator `base-devel meson vala blueprint-compiler gettext git gtk4 libadwaita gtksourceview5 libsoup3 mpfr libmpc`;
   for Punto `wl-clipboard`; AUR `google-chrome visual-studio-code-bin`. Folio and Omaview are removed.
@@ -202,7 +208,7 @@ with an installer; the `themes/omaglass*` folders inside are ordinary Omarchy th
 - **Rider:** `-Dawt.toolkit.name=XToolkit -Dsun.java2d.opengl=true` in every `~/.config/JetBrains/Rider*/rider64.vmoptions`.
 - **sudo:** `/etc/opt/chrome/policies/managed`.
 
-### Machine (`--no-machine` skips)
+### Machine (only with `--owner`)
 `monitors.lua` (HDMI-A-1, 1920×1080@165), `input.lua` (US+RU on Alt+Shift; F10/F11/F12 = mute/volume, Fn+F10–F12 = real F keys), `MemoryLow` for user slices (sudo), the en_GB locale and
 `/etc/papersize` = a4 (sudo; A4 and millimetres in print dialogs), the weather city from `extra/weather.json`.
 
@@ -234,5 +240,5 @@ wallhaven and dynamicwallpaper.club.
 ## License
 
 [MIT](LICENSE), except parts that keep their own license: the calculator in `extra/calculator`
-(a fork of GNOME Calculator, GPL-3.0-or-later) and the icons in `files/.local/share/icons/MacTahoe-*`
-(based on MacTahoe, GPL-3.0).
+(a fork of GNOME Calculator, GPL-3.0-or-later) and the app icon tiles in `files/.local/share/icons`
+(the apps' logos belong to their makers).

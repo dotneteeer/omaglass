@@ -8,11 +8,11 @@
 #            JetBrains, Nautilus, printing helper, default apps)
 #   machine  monitor, input, UI memory protection, A4 paper, weather location
 #
-# Usage: ./install.sh [--theme NAME|none] [--no-apps] [--no-machine] [--extra-wallpapers]
-#                     [--no-root] [--no-glass] [--no-punto]
+# Usage: ./install.sh [--theme NAME|none] [--owner] [--extra-wallpapers] [--no-root] [--no-glass] [--no-punto]
+#   (no layer flags)    Omaglass and the themes: what anyone installs
+#   --owner             also the owner's apps and machine layers (apps, keys, monitor, input…)
 #   --theme NAME        theme to apply (default omaglass; none = keep the current one)
-#   --no-apps           only Omaglass and the themes: skip the apps layer (for another person's PC)
-#   --no-machine        skip this computer's monitor/input/memory/paper/location settings
+#   --no-apps, --no-machine   accepted for old instructions; they are the default now
 #   --extra-wallpapers  also the extra wallpaper families (≈25 more)
 #   --no-root   skip sudo steps (slurp wrapper; with apps/machine: Chrome policy dir, memory protection, A4)
 #   --no-glass  don't build the hyprglass plugin (shell keeps plain blur)
@@ -20,14 +20,16 @@
 # Safe to re-run. Everything it overwrites is saved to ~/.local/state/omaglass/backup-*.tgz first.
 # Afterwards `omaglass off` / `omaglass on` switch between stock Omarchy and Omaglass (see README).
 set -euo pipefail
+ARGS=("$@")
 
 HERE=$(dirname "$(readlink -f "$0")")
 SRC=$HERE/files  # mirrors $HOME
 EXTRA=$HERE/extra
-THEME=omaglass ROOT=1 GLASS=1 PUNTO=1 APPS=1 MACHINE=1 EXTRA_WP=
+THEME=omaglass ROOT=1 GLASS=1 PUNTO=1 APPS=0 MACHINE=0 EXTRA_WP=
 while (($#)); do
   case $1 in
     --theme) THEME=$2; shift ;;
+    --owner) APPS=1 MACHINE=1 ;;
     --no-apps) APPS=0 ;;
     --no-machine) MACHINE=0 ;;
     --extra-wallpapers) EXTRA_WP=--extra ;;
@@ -93,21 +95,32 @@ step "Config files"
 # Whole directories that are ours alone: replace, so stale files from older copies don't linger.
 for d in $(cd "$SRC" && ls -d .config/omarchy/plugins/user.*) \
          $(cd "$SRC" && ls -d .config/omarchy/themes/*) \
-         .config/omarchy/polish-bin .local/share/icons/polish-tiles; do
+         .config/omarchy/polish-bin .local/share/icons/polish-tiles .local/share/icons/polish-variants; do
   rm -rf "${HOME:?}/$d"
 done
 # Your own dock pins and idle timings survive the new shell.json (the owner's come with the apps layer).
+# A re-run over Omaglass also keeps your bar (widgets added or removed, clock format): only a first
+# install brings ours.
 SJ=~/.config/omarchy/shell.json
-keep=$(jq -c '{dock: {pinned: .dock.pinned}, idle: .idle} | del(..|nulls)' "$SJ" 2>/dev/null || echo '{}')
+mine='{dock: {pinned: .dock.pinned}, idle: .idle}'
+rerun=0; [[ $(cat ~/.local/state/omaglass/mode 2>/dev/null) == on ]] && rerun=1 && mine='{dock: {pinned: .dock.pinned}, idle: .idle, bar: .bar}'
+keep=$(jq -c "$mine | del(..|nulls)" "$SJ" 2>/dev/null || echo '{}')
 (cd "$SRC" && tar cf - "${paths[@]}") | (cd ~ && tar xf - --no-same-owner)
 ((APPS)) && [[ -s $EXTRA/shell-personal.json ]] && keep=$(cat "$EXTRA/shell-personal.json")
 jq --argjson k "$keep" '. * $k' "$SJ" > "$SJ.tmp" && mv "$SJ.tmp" "$SJ"
+# The menu bar clock in 12 hours where the locale has it (en_US: 10:07 AM), as macOS does.
+if ((!rerun)) && [[ $(locale t_fmt 2>/dev/null) =~ %[rIlp] ]]; then
+  jq '(.bar.layout[][] | select(.id == "omarchy.clock") | .format) = "ddd d MMM h:mm AP"' "$SJ" > "$SJ.tmp" && mv "$SJ.tmp" "$SJ"
+fi
 chmod +x ~/.config/omarchy/polish-bin/* ~/.config/omarchy/hooks/*/*.sh ~/.local/bin/omarchy-popover-dismiss
 # Without the apps layer, hyprland.lua's require of apps.lua finds nothing: give it an empty file.
 [[ -f ~/.config/hypr/apps.lua ]] || echo "-- Your apps' window rules and keybindings go here." > ~/.config/hypr/apps.lua
 # `omaglass off|on|status` on PATH; this install is the "on" state.
 ln -sfn "$HERE/omaglass" ~/.local/bin/omaglass
 mkdir -p ~/.local/state/omaglass && echo on > ~/.local/state/omaglass/mode
+# For `omaglass update` (same options again) and the version warning after Omarchy updates.
+printf '%q ' "${ARGS[@]}" > ~/.local/state/omaglass/install-flags
+echo "$made" > ~/.local/state/omaglass/made-for
 
 if ((APPS)); then
   chmod +x ~/.local/bin/{agent-bypass,print-file,omaview} ~/.local/share/nautilus-python/extensions/*.py
@@ -143,7 +156,10 @@ fi
 fc-cache -f >/dev/null
 
 # ---------------------------------------------------------------- icons
-for d in ~/.local/share/icons/MacTahoe-*; do gtk-update-icon-cache -f -q -t "$d" 2>/dev/null || true; done
+# Tahoe tiles for apps MacTahoe lacks, linked into every MacTahoe accent variant
+# (omaglass-icon-tiles.path redraws them when apps are installed).
+step "App icons"
+~/.config/omarchy/polish-bin/icon-tiles || warn "icon tiles failed: apps without a MacTahoe icon keep their own"
 
 # ---------------------------------------------------------------- Liquid Glass plugin
 if ((GLASS)); then
@@ -251,6 +267,10 @@ systemctl --user daemon-reload
 systemctl --user enable --now auto-appearance.timer >/dev/null 2>&1 || true
 # "Downloaded" notifications (web-app windows have no toolbar for Chrome's own popup).
 systemctl --user enable --now download-notify.service >/dev/null 2>&1 || true
+systemctl --user enable --now omaglass-icon-tiles.path >/dev/null 2>&1 || true
+# A notification when an Omarchy update moves past the version this Omaglass was made for.
+systemctl --user enable --now omaglass-version-check.path >/dev/null 2>&1 || true
+systemctl --user enable omaglass-version-check.service >/dev/null 2>&1 || true
 # Agents widget limits: keep the Claude Code OAuth token fresh (only the CLI can refresh it). Apps layer.
 ((APPS)) && { systemctl --user enable --now claude-token-refresh.timer >/dev/null 2>&1 || true; }
 

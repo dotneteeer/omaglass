@@ -37,7 +37,11 @@ ui .icons/default/index.theme
 ui .local/share/fonts/omarchy-sf-icons.ttf
 ui .local/share/icons/claude-clean.png
 ui .local/share/icons/polish-tiles
-ui .local/share/icons/MacTahoe-*
+ui .local/share/icons/polish-variants
+ui .config/systemd/user/omaglass-icon-tiles.path
+ui .config/systemd/user/omaglass-icon-tiles.service
+ui .config/systemd/user/omaglass-version-check.path
+ui .config/systemd/user/omaglass-version-check.service
 
 theme .config/omarchy/themes/omaglass
 theme .config/omarchy/themes/omaglass-night
@@ -48,6 +52,7 @@ apps .config/gtk-4.0/settings.ini
 apps .config/systemd/user/app-claude@autostart.service.d/wait-tray.conf
 apps .local/share/applications/Gmail.desktop
 apps .local/share/icons/hicolor/256x256/apps/gmail.png
+apps .local/share/icons/polish-tiles-personal
 apps .local/share/applications/Yandex Weather.desktop
 apps .local/share/icons/hicolor/256x256/apps/yandex-weather.png
 apps .local/share/icons/hicolor/512x512/apps/yandex-weather.png

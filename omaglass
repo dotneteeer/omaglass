@@ -4,6 +4,7 @@
 #   omaglass off [theme]   stock Omarchy look and behaviour; the theme stays (or switch to [theme])
 #   omaglass on            back to exactly the state `off` saved, with the theme you are on now
 #   omaglass status
+#   omaglass update        git pull, then install.sh with the options of the last install
 #   omaglass accent [color|list]   macOS accent color (also Super+Space → Appearance → Accent Color)
 #   omaglass osd [bottom|top-right]   where volume/brightness pop up (default bottom; top-right as macOS)
 #
@@ -20,7 +21,8 @@ MODE_FILE=$STATE/mode
 OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
 STOCK=$OMARCHY_PATH/config
 GLASS=~/.local/share/hyprglass/src/hyprglass.so
-UNITS=(auto-appearance.timer download-notify.service)
+UNITS=(auto-appearance.timer download-notify.service omaglass-icon-tiles.path omaglass-version-check.path)
+TILES=~/.config/omarchy/polish-bin/icon-tiles
 DCONF_KEYS=/org/gnome/desktop/
 
 say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -71,6 +73,9 @@ cmd_off() {
   systemctl --user stop "auto-appearance-at-*.timer" >/dev/null 2>&1 || true
   pkill -f "$HOME/.local/bin/omarchy-popover-dismiss" || true
   [[ -e $GLASS ]] && hyprctl plugin unload "$GLASS" >/dev/null 2>&1 || true
+
+  # Generated icon tiles and their links into MacTahoe (not in the stash: `on` redraws them).
+  [[ -x $TILES ]] && "$TILES" --remove
 
   say "Putting stock Omarchy files in place"
   # Hooks first: the theme switch below must not run them.
@@ -132,6 +137,7 @@ cmd_on() {
   setsid -f ~/.local/bin/omarchy-popover-dismiss >/dev/null 2>&1 < /dev/null || true
   hyprctl setcursor "$(gsettings get org.gnome.desktop.interface cursor-theme | tr -d "'")" 24 >/dev/null 2>&1 || true
   omarchy icons set "$(cat "$tmp/icons.name")" >/dev/null 2>&1 || true
+  "$TILES" >/dev/null || true
   [[ -e $GLASS ]] && hyprctl plugin load "$GLASS" >/dev/null 2>&1 || true
 
   local theme; theme=$(cat ~/.local/state/omarchy/current/theme.name)
@@ -162,11 +168,19 @@ cmd_osd() {  # kept on the user.osd entry of shell.json, which the OSD watches
   say "OSD: $1"
 }
 
+cmd_update() {
+  git -C "$HERE" pull --ff-only || die "git pull failed in $HERE: update by hand"
+  local flags=""; flags=$(cat "$STATE/install-flags" 2>/dev/null || true)
+  say "install.sh $flags"
+  eval "\"$HERE/install.sh\" $flags"
+}
+
 case ${1:-status} in
   off) shift; cmd_off "$@" ;;
   on) shift; cmd_on "$@" ;;
   status) cmd_status ;;
+  update) cmd_update ;;
   accent) shift; exec ~/.config/omarchy/polish-bin/accent "$@" ;;
   osd) shift; cmd_osd "$@" ;;
-  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

@@ -1,0 +1,10 @@
+[Unit]
+Description=Omaglass: warn when Omarchy is a version Omaglass wasn't made for
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/omarchy/polish-bin/version-check
+
+[Install]
+WantedBy=graphical-session.target

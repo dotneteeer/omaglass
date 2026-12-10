@@ -1,0 +1,11 @@
+#!/bin/bash
+# After package updates (omaglass-version-check.path watches the pacman db), and at login:
+# if Omarchy is no longer the version Omaglass was installed for, say so once per version.
+made=$(cat ~/.local/state/omaglass/made-for 2>/dev/null) || exit 0
+now=$(omarchy version 2>/dev/null) || exit 0
+seen=~/.local/state/omaglass/warned-for
+[[ ${now%%-*} == "${made%%-*}" || $(cat "$seen" 2>/dev/null) == "$now" ]] && exit 0
+[[ $(cat ~/.local/state/omaglass/mode 2>/dev/null) == on ]] || exit 0
+notify-send -a Omaglass -i dialog-information "Omarchy $now" \
+  "Omaglass was made for Omarchy $made. If the bar, dock or menus look broken: run \`omaglass off\`, then \`omaglass update\` once a new Omaglass is out."
+echo "$now" > "$seen"

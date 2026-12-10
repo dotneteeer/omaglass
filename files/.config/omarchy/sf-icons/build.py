@@ -39,6 +39,11 @@ MAP = {
     0xE3AD: 0x1D1,  # sleet -> cloud.sleet.fill
     0xE31D: 0x1E1,  # thunderstorm -> cloud.bolt.rain.fill
     0xE318: 0x1C7,  # rain -> cloud.rain.fill
+    # media (Now Playing in the bar, its popup, players in the sound panel)
+    0xF040A: 0x284,  # play -> play.fill
+    0xF03E4: 0x286,  # pause -> pause.fill
+    0xF04AE: 0x28A,  # skip previous -> backward.fill
+    0xF04AD: 0x28C,  # skip next -> forward.fill
 }
 
 font = TTFont(SRC)

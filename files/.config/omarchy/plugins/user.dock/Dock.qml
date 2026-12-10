@@ -221,7 +221,14 @@ Item {
   // scan skips the symlinked MacTahoe-* trees and the polish-tiles overrides.
   property var iconIndex: ({})
   property var pendingIconIndex: ({})
+  // polish-bin/icon-tiles touches this after drawing tiles for newly installed apps.
+  FileView {
+    path: Quickshell.env("HOME") + "/.cache/omaglass-icons.stamp"
+    watchChanges: true
+    onFileChanged: if (!iconScan.running) iconScan.running = true
+  }
   Process {
+    id: iconScan
     running: true
     command: [Quickshell.env("HOME") + "/.config/omarchy/polish-bin/icon-index"]
     onStarted: root.pendingIconIndex = ({})

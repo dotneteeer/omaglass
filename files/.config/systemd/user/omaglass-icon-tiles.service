@@ -1,0 +1,7 @@
+[Unit]
+Description=Omaglass: Tahoe tiles for app icons MacTahoe lacks
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/omarchy/polish-bin/icon-tiles
+Nice=10

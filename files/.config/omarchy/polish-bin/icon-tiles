@@ -1,0 +1,159 @@
+#!/bin/bash
+# Tahoe squircle tiles for app icons MacTahoe doesn't draw, as macOS 26 does with legacy icons.
+#
+# For every app in the launcher whose Icon= name has no MacTahoe icon and no hand-made tile
+# (polish-tiles, polish-tiles-personal), draws ~/.local/share/icons/omaglass-auto/<name>.png:
+#   - an icon that already fills its square is clipped to the squircle;
+#   - any other sits on a light squircle plate.
+# Then links every tile MacTahoe lacks into each MacTahoe-*-light/dark variant in
+# ~/.local/share/icons, so GTK, Qt and notifications find them whatever the accent color.
+# Icons MacTahoe already draws are never replaced. Run by omaglass-icon-tiles.path on app
+# installs and by install.sh.
+#
+#   icon-tiles           tiles for new apps, links refreshed
+#   icon-tiles --force   redraw every generated tile
+#   icon-tiles --remove  remove generated tiles and links (omaglass off)
+set -uo pipefail
+
+ICONS=~/.local/share/icons
+AUTO=$ICONS/omaglass-auto
+MASK=$(dirname "$(readlink -f "$0")")/tile-mask.png
+TILES=("$ICONS/polish-tiles" "$ICONS/polish-tiles-personal" "$AUTO")
+VARIANTS=$(cd /usr/share/icons && ls -d MacTahoe*-light MacTahoe*-dark 2>/dev/null)
+# Plate size and art box on the 256 px canvas, as the hand-made tiles (FIX-GUIDE C6).
+SIZE=256 PLATE=228 ART=156
+
+unlink_all() {  # our links only; real files (polish-variants) are re-linked below
+  local v
+  for v in $VARIANTS; do
+    [[ -d $ICONS/$v/apps/scalable ]] && find "$ICONS/$v/apps/scalable" -maxdepth 1 -type l -delete
+    rm -f "$ICONS/$v/icon-theme.cache"  # a stale cache would hide new files
+  done
+}
+
+if [[ ${1:-} == --remove ]]; then
+  unlink_all
+  rm -rf "$AUTO"
+  exit 0
+fi
+
+# Names MacTahoe draws (apps of every size; the color variants share them).
+declare -A mac
+while read -r n; do mac[$n]=1; done < <(find -L /usr/share/icons/MacTahoe/apps -type f \( -name '*.svg' -o -name '*.png' \) -printf '%f\n' 2>/dev/null | sed 's/\.[a-z]*$//')
+((${#mac[@]})) || { echo "icon-tiles: MacTahoe icons not installed" >&2; exit 1; }
+
+declare -A hand
+for d in "${TILES[@]:0:2}"; do
+  [[ -d $d ]] && while read -r n; do hand[$n]=1; done < <(find "$d" -maxdepth 1 -name '*.png' -printf '%f\n' | sed 's/\.png$//')
+done
+
+# Best source picture for an icon name: an SVG, else the largest PNG.
+source_for() {
+  local n=$1 d f best="" w bw=0
+  local dirs=("$HOME/.local/share/icons/hicolor" "$HOME/.icons")
+  IFS=: read -ra xdg <<<"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+  for d in "${xdg[@]}"; do dirs+=("$d/icons/hicolor"); done
+  for d in "${dirs[@]}"; do
+    [[ -d $d ]] || continue
+    f=$(find -L "$d" -path '*/apps/*' -name "$n.svg" -not -path '*symbolic*' 2>/dev/null | head -1)
+    [[ -n $f ]] && { echo "$f"; return; }
+  done
+  [[ -f /usr/share/pixmaps/$n.svg ]] && { echo "/usr/share/pixmaps/$n.svg"; return; }
+  while read -r f; do
+    w=$(magick identify -format '%w' "$f[0]" 2>/dev/null) || continue
+    ((w > bw)) && { bw=$w; best=$f; }
+  done < <(find -L "${dirs[@]}" /usr/share/pixmaps -maxdepth 4 -name "$n.png" 2>/dev/null)
+  [[ -n $best ]] && echo "$best"
+}
+
+draw() {  # source name
+  local src=$1 n=$2 tmp art cov w h
+  tmp=$(mktemp -d)
+  art=$tmp/art.png
+  if [[ $src == *.svg ]]; then rsvg-convert -w 512 -h 512 -a "$src" -o "$art" 2>/dev/null || { rm -rf "$tmp"; return 1; }
+  else magick "$src[0]" -resize 512x512 "$art" 2>/dev/null || { rm -rf "$tmp"; return 1; }; fi
+  magick "$art" -trim +repage "$art"
+  read -r w h cov < <(magick "$art" -format '%w %h %[fx:mean.a]\n' info:)
+  mkdir -p "$AUTO"
+  if (( w * 10 >= h * 9 && h * 10 >= w * 9 )) && awk -v c="$cov" 'BEGIN{exit !(c > 0.88)}'; then
+    # Already a full tile (square or rounded): take its picture inside our squircle.
+    magick "$art" -resize "${PLATE}x${PLATE}!" -gravity center -background none -extent ${SIZE}x$SIZE \
+      \( "$MASK" \) -compose CopyOpacity -composite "$AUTO/$n.png"
+  else
+    # Light plate (macOS's own frame for icons that aren't squircles), art centred inside.
+    magick -size ${SIZE}x$SIZE gradient:'#ffffff-#e8e8ed' \( "$MASK" \) -compose CopyOpacity -composite \
+      \( "$art" -resize "${ART}x${ART}" \) -gravity center -compose Over -composite "$AUTO/$n.png"
+  fi
+  rm -rf "$tmp"
+}
+
+# Apps in the launcher: Icon= of every visible .desktop file.
+declare -A want
+IFS=: read -ra xdg <<<"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+for d in "$HOME/.local/share/applications" "${xdg[@]/%//applications}"; do
+  [[ -d $d ]] || continue
+  for f in "$d"/*.desktop; do
+    [[ -f $f ]] || continue
+    grep -qE '^(NoDisplay|Hidden)=true' "$f" && continue
+    n=$(sed -n 's/^Icon=//p' "$f" | head -1)
+    [[ -n $n && $n != */* ]] && want[$n]=1
+  done
+done
+
+# Names MacTahoe draws under another name (only exact matches: a guessed prefix strip turned
+# omarchy-agent into Safari's "agent").
+declare -A ALIAS=([omarchy-spotify]=spotify [omarchy-discord]=discord [youtube-music]=appimagekit-youtube-music-desktop-app)
+declare -A alias
+for n in "${!want[@]}"; do
+  [[ -n ${mac[$n]:-} || -n ${hand[$n]:-} ]] && continue
+  for t in "${ALIAS[$n]:-}" "${n,,}"; do
+    [[ -n $t && $t != "$n" && -n ${mac[$t]:-} ]] && { alias[$n]=$t; break; }
+  done
+done
+
+# Tiles of removed apps, or that MacTahoe, an alias or a hand-made tile now covers, go; new apps get one.
+changed=0
+[[ ${1:-} == --force ]] && rm -rf "$AUTO" && changed=1
+for f in "$AUTO"/*.png; do
+  [[ -f $f ]] || continue
+  n=$(basename "$f" .png)
+  [[ -z ${want[$n]:-} || -n ${mac[$n]:-} || -n ${hand[$n]:-} || -n ${alias[$n]:-} ]] && rm -f "$f" && changed=1
+done
+for n in "${!want[@]}"; do
+  [[ -n ${mac[$n]:-} || -n ${hand[$n]:-} || -n ${alias[$n]:-} || -f $AUTO/$n.png ]] && continue
+  src=$(source_for "$n") && [[ -n $src ]] && draw "$src" "$n" && echo "tile: $n" && changed=1
+done
+
+# Links into every variant: tiles for names MacTahoe lacks, aliases, per-variant files.
+unlink_all
+for v in $VARIANTS; do
+  out=$ICONS/$v/apps/scalable
+  mkdir -p "$out"
+  for d in "${TILES[@]}"; do
+    for f in "$d"/*.png; do
+      [[ -f $f ]] || continue
+      n=$(basename "$f" .png)
+      [[ -n ${mac[$n]:-} || -e $out/$n.png ]] && continue
+      ln -s "../../../${d#$ICONS/}/$n.png" "$out/$n.png"
+    done
+  done
+  for n in "${!alias[@]}"; do
+    t=$(find -L /usr/share/icons/MacTahoe/apps/scalable -maxdepth 1 -name "${alias[$n]}.*" | head -1)
+    [[ -n $t && ! -e $out/$n.png ]] && ln -s "$t" "$out/$n.${t##*.}"
+  done
+  for d in "$ICONS/polish-variants/all" "$ICONS/polish-variants/$v"; do
+    for f in "$d"/*.png; do
+      [[ -e $f ]] || continue
+      ln -sf "../../../${d#$ICONS/}/$(basename "$f")" "$out/$(basename "$f")"
+    done
+  done
+done
+
+# The dock and menu keep an icon index (polish-bin/icon-index, cached): drop the cache and
+# touch the stamp they watch, so a new tile shows without a shell restart.
+STAMP=${XDG_CACHE_HOME:-$HOME/.cache}/omaglass-icons.stamp
+if ((changed)) || [[ ! -e $STAMP ]]; then
+  rm -f "${XDG_CACHE_HOME:-$HOME/.cache}"/polish-icon-index-*
+  mkdir -p "$(dirname "$STAMP")" && touch "$STAMP"
+fi
+exit 0
