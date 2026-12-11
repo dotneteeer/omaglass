@@ -166,7 +166,8 @@ for g in $ALL_GROUPS; do has "$g" || rm -f ~/.config/hypr/apps/"$g".lua; done
 ln -sfn "$HERE/omaglass" ~/.local/bin/omaglass
 mkdir -p ~/.local/state/omaglass && echo on > ~/.local/state/omaglass/mode
 # For `omaglass update` (same options again) and the version warning after Omarchy updates.
-printf '%q ' "${ARGS[@]}" > ~/.local/state/omaglass/install-flags
+flags=; ((${#ARGS[@]})) && flags=$(printf '%q ' "${ARGS[@]}")
+echo "$flags" > ~/.local/state/omaglass/install-flags
 echo "$made" > ~/.local/state/omaglass/made-for
 echo "$APPS" > ~/.local/state/omaglass/app-groups
 
@@ -309,7 +310,14 @@ if ((PUNTO)); then
     mkdir -p ~/.config/punto ~/.local/share/punto
     [[ -f $EXTRA/punto/config ]] && cp "$EXTRA/punto/config" ~/.config/punto/config
     [[ -f $EXTRA/punto/exceptions ]] && cp "$EXTRA/punto/exceptions" ~/.local/share/punto/exceptions
-    systemctl --user restart punto.service 2>/dev/null || true
+    # It needs both layouts; without them the service would fail and restart every few seconds.
+    layouts=$(hyprctl getoption input:kb_layout -j 2>/dev/null | jq -r .str)
+    if [[ ,$layouts, == *,us,* && ,$layouts, == *,ru,* ]]; then
+      systemctl --user restart punto.service 2>/dev/null || true
+    else
+      systemctl --user disable --now punto.service 2>/dev/null || true
+      warn "Punto needs the us and ru keyboard layouts (you have: $layouts). Add ru, then: systemctl --user enable --now punto"
+    fi
   else
     warn "No Punto source in $EXTRA/punto (collect.sh copies it from ~/Work/ClaudeProjects)"
   fi
@@ -397,7 +405,7 @@ bg=; [[ $THEME == "$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null)"
 omarchy theme set "$THEME"
 [[ -f $bg && $(readlink -f ~/.local/state/omarchy/current/background) != "$bg" ]] && omarchy-theme-bg-set "$bg"
 hyprctl reload >/dev/null
-omarchy restart shell >/dev/null 2>&1 || true
+omarchy restart shell >/dev/null 2>&1 || warn "The shell did not restart (screen locked?): run omarchy restart shell"
 errs=$(hyprctl configerrors)
 if [[ -n ${errs//[[:space:]]/} ]]; then warn "Hyprland config errors:"; echo "$errs"; fi
 

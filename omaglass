@@ -191,6 +191,8 @@ cmd_now_playing() {  # the user.media entry of bar.layout; an update never bring
 cmd_update() {
   git -C "$HERE" pull --ff-only --no-rebase || die "git pull failed in $HERE: update by hand"
   local flags=""; flags=$(cat "$STATE/install-flags" 2>/dev/null || true)
+  # Installs before 12-10 saved no options as '' (an empty argument install.sh refuses).
+  [[ ${flags// /} == "''" ]] && flags=""
   say "install.sh $flags"
   eval "\"$HERE/install.sh\" $flags"
 }

@@ -17,7 +17,8 @@ mkdir -p $G3 $G4
 if [[ -n $icons ]]; then
   gsettings set org.gnome.desktop.interface icon-theme "$icons"
   qt=~/.config/qtengine/config.json
-  font=$(gsettings get org.gnome.desktop.interface font-name | tr -d "'")
+  # The font tahoe-look.sh sets for every theme (it runs after this hook, so gsettings may still be stock).
+  font="SF Pro Text 11"
   if [[ -f $qt ]] && jq --arg i "$icons" --arg f "${font% *}" --argjson s "${font##* }" \
       '.theme.iconTheme = $i | .theme.font.family = $f | .theme.font.size = $s' "$qt" > "$qt.tmp"; then
     cmp -s "$qt.tmp" "$qt" && rm "$qt.tmp" || mv "$qt.tmp" "$qt"

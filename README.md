@@ -110,6 +110,25 @@ removed, the clock format), and backs up every
 file it replaces to `~/.local/state/omaglass/backup-*.tgz`. After an Omarchy update to a version Omaglass wasn't
 made for, a notification says so; if the bar or dock break, `omaglass off` brings the stock look back.
 
+### What happens, and how long
+
+Rough times on a fresh Omarchy 4.6.1 with a home connection. A first install takes about 20 minutes,
+mostly unattended; keep the terminal in sight, as sudo asks for your password a few times (packages, system files).
+Running it again (`omaglass update`) takes about a minute: nothing is downloaded or built twice.
+
+| Step | What it does | First install |
+|---|---|---|
+| Backing up | the files it will replace go to `~/.local/state/omaglass/backup-*.tgz` | seconds |
+| Packages | repo and AUR packages; the MacTahoe icons and the macOS cursor are built from the AUR | ~7 min |
+| Config files | the shell plugins, Hyprland, theme and hook files | seconds |
+| Wallpapers | downloads the originals and makes the light/dark pairs and dynamic families (~130 MB) | ~12 min |
+| SF fonts | from Apple's dmg | under a minute |
+| App icons | Mac tiles for the apps you have | seconds |
+| hyprglass | builds the Liquid Glass plugin | about a minute |
+| System files | sudo: the panel restyle in `/usr/share/omarchy`, the slurp wrapper | seconds |
+| Services, theme | user services, app settings, then Omaglass (Omaglass Night after sunset) | under a minute |
+| App groups | only with `--apps`: the apps (with all groups ~70 packages, Chrome and VS Code among them), then the calculator and Punto are built | 1–2 min |
+
 ### Requirements
 
 - **Omarchy 4.6, Hyprland 0.57.** Other versions get a warning: the shell plugins are modified copies of that
@@ -203,7 +222,7 @@ keys and rules, its apps stay installed).
 | `files` | Nautilus as the file manager (Super+Shift+F) with a preview on Space (sushi), "Open in Terminal" and "Print…"; the file chooser previews from the thumbnail cache. Replaces Folio | `nautilus nautilus-python sushi python-gobject poppler-glib` |
 | `viewers` | default apps: Loupe for images, Papers for PDF (and print preview), Text Editor for text, Showtime for video, Amberol for music, File Roller for archives. Replaces Omaview | `loupe papers gnome-text-editor showtime amberol file-roller` |
 | `calculator` | Omarchy Calculator on F4: a gnome-calculator fork with Google-style input and exact fractions, built from `extra/calculator` | build tools: `base-devel meson vala blueprint-compiler…` |
-| `punto` | Punto Switcher: Pause retypes the last word in the other layout (EN/RU), Shift+Pause the selection; built from `extra/punto`, sudo once | `wl-clipboard` |
+| `punto` | Punto Switcher: Pause retypes the last word in the other layout (EN/RU), Shift+Pause the selection; built from `extra/punto`, sudo once; needs the us and ru keyboard layouts | `wl-clipboard` |
 | `chrome` | Google Chrome as the default browser, following the theme color (sudo), quicker to open after login | AUR `google-chrome` |
 | `vscode` | VS Code for code files, "Open with VS Code" in Nautilus | AUR `visual-studio-code-bin` |
 | `clipboard` | Super+C / V / X / A copy, paste, cut and select all in every app, terminals included, in any layout | — |
