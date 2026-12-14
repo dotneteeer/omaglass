@@ -103,6 +103,9 @@
     },
     {
       "id": "user.clipboard"
+    },
+    {
+      "id": "user.glass"
     }
   ],
   "version": 1

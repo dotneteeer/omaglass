@@ -2,7 +2,7 @@
 
 # Omaglass
 
-macOS Tahoe's look for [Omarchy](https://omarchy.org) 4: Liquid Glass panels, a macOS menu bar and dock, SF Pro,
+macOS Golden Gate's look for [Omarchy](https://omarchy.org) 4: Liquid Glass panels, a macOS menu bar and dock, SF Pro,
 MacTahoe icons, accent colors, and light/dark themes and wallpapers that follow the sun.
 
 Omaglass restyles Omarchy's own bar, dock, menus, panels, notifications and OSD; it adds no new apps or panels and
@@ -24,7 +24,7 @@ keeps Omarchy's keys. `omaglass off` puts the stock look back.
 - **Spotlight-like search** in the Super+Space menu: menu items and files, with a preview.
 - **Notifications** as macOS banners.
 - **Now Playing** in the menu bar while music plays.
-- **Accent colors**, **Liquid Glass** clear or tinted, and **light/dark** switching at sunrise and sunset, wallpaper included.
+- **Accent colors**, a **Liquid Glass** level slider from clear to tinted, and **light/dark** switching at sunrise and sunset, wallpaper included.
 - **SF Pro**, **MacTahoe** icons, the macOS cursor and sounds; apps MacTahoe lacks get a Mac-style tile.
 - **Themes** Omaglass and Omaglass Night; any other Omarchy theme works too.
 

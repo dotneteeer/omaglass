@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "user.glass",
+  "name": "Liquid Glass",
+  "version": "1.0.0",
+  "author": "Omaglass",
+  "description": "Liquid Glass level slider, as macOS Golden Gate's Appearance setting",
+  "kinds": ["overlay"],
+  "entryPoints": { "overlay": "Glass.qml" }
+}

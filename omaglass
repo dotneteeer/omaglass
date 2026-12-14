@@ -6,7 +6,7 @@
 #   omaglass status
 #   omaglass update        git pull, then install.sh with the options of the last install
 #   omaglass accent [color|list]   macOS accent color (also Super+Space → Appearance → Accent Color)
-#   omaglass glass [clear|tinted]  Liquid Glass look (also Super+Space → Appearance → Liquid Glass)
+#   omaglass glass [0-100|panel]  Liquid Glass level, clear 0 … tinted 100 (also Super+Space → Appearance → Liquid Glass)
 #   omaglass osd [bottom|top-right]   where volume/brightness pop up (default bottom; top-right as macOS)
 #   omaglass now-playing [on|off]     the Now Playing icon in the menu bar (while music plays, and a minute after a pause)
 #

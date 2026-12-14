@@ -57,6 +57,25 @@ errs=$(hyprctl configerrors)
 [[ -z ${errs//[[:space:]]/} ]] && ok "Hyprland config loads" || bad "Hyprland config errors: $errs"
 hyprctl plugin list | grep -q hyprglass && ok "hyprglass loaded" ||
   bad "hyprglass not loaded (rebuild: make -C ~/.local/share/hyprglass/src; load: hyprctl plugin load ~/.local/share/hyprglass/src/hyprglass.so)"
+# A glass config that hangs Hyprland only shows at the next login, as a desktop that never comes
+# (2026-12-14: reading hl.plugin.hyprglass before the plugin was loaded). Boot a nested Hyprland
+# with liquidglass.lua alone and require it to answer.
+boot_test() {
+  local d; d=$(mktemp -d); local before; before=$(ls "$XDG_RUNTIME_DIR/hypr")
+  printf 'hl.config({ misc = { disable_hyprland_logo = true } })\ndofile("%s")\n'  "${OMAGLASS_GLASS_LUA:-$HOME/.config/hypr/liquidglass.lua}" > "$d/cfg.lua"
+  timeout -s KILL 15 Hyprland --config "$d/cfg.lua" >/dev/null 2>&1 & local pid=$!
+  local up=1 sig
+  for _ in $(seq 20); do
+    sleep 0.5
+    sig=$(comm -13 <(echo "$before") <(ls "$XDG_RUNTIME_DIR/hypr") | head -1)
+    [[ -n $sig ]] && HYPRLAND_INSTANCE_SIGNATURE=$sig timeout 1 hyprctl plugin list 2>/dev/null | grep -q hyprglass && { up=0; break; }
+  done
+  kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+  [[ -n $sig ]] && rm -rf "${XDG_RUNTIME_DIR:?}/hypr/$sig"; rm -rf "$d"
+  return $up
+}
+[[ -n ${WAYLAND_DISPLAY:-} ]] && { boot_test && ok "liquidglass.lua boots (nested Hyprland)" ||
+  bad "liquidglass.lua hangs or fails a nested Hyprland: the next login would never reach the desktop"; }
 binds=$(hyprctl binds -j)
 # modmask: SHIFT 1, CTRL 4, ALT 8, SUPER 64
 for b in "65 F File manager" "64 SPACE Omarchy menu" "64 K " "65 A Claude" "0 F4 Calculator" "0 F3 Gmail" "0 Pause Punto: convert last word"; do

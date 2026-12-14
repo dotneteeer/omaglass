@@ -14,6 +14,7 @@ ui .config/hypr/autostart.lua
 ui .config/hypr/bindings.lua
 ui .config/hypr/looknfeel.lua
 ui .config/hypr/liquidglass.lua
+ui .config/hypr/liquidglass-level.lua
 ui .config/hypr/x11-undecorated.sh
 ui .config/omarchy/shell.json
 ui .config/omarchy/plugins
