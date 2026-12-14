@@ -1,0 +1,4 @@
+/* Pictures in an embedded Google widget, flipped back as dark.css does on the page (see frame.js). */
+html.og-frame :is(img, video, picture, [style*="background-image"]):not(:is(picture, [style*="background-image"]) *) {
+  filter: contrast(1.136) invert(1) hue-rotate(180deg) !important;
+}
