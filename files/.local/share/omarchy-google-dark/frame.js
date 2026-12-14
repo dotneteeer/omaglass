@@ -1,14 +1,11 @@
-// Google's widgets that Gmail and Maps embed as iframes (the account menu, the apps grid) are
-// other origins: dark.js never runs in them, yet the inverted page around them inverts them too.
-// Here only flip their pictures back (account photos), when the frame draws light as the page did.
+// Google widgets embedded as iframes (Gmail's account menu, the apps grid, contact cards) are other
+// origins or navigated about:blank frames: dark.js never runs in them, yet the inverted page around
+// them inverts them too. Here only flip their pictures back (account photos), and only while the
+// top page says it is inverted (dark.js answers), so a Google frame on any other site is left alone.
 if (window !== top) {
-  const media = matchMedia("(prefers-color-scheme: dark)");
-  const lightPage = () => {
-    const m = getComputedStyle(document.body || document.documentElement).backgroundColor.match(/\d+/g);
-    return !m || (m.length > 3 && +m[3] === 0) || (m[0] * 0.299 + m[1] * 0.587 + m[2] * 0.114) > 128;
-  };
-  const apply = () => document.documentElement.classList.toggle("og-frame", media.matches && lightPage());
-  media.addEventListener("change", apply);
-  addEventListener("DOMContentLoaded", apply);
-  addEventListener("load", apply);
+  const set = on => document.documentElement.classList.toggle("og-frame", !!on);
+  addEventListener("message", e => {
+    if (e.source === top && e.data && typeof e.data.ogDark === "boolean") set(e.data.ogDark);
+  });
+  top.postMessage({ ogAsk: true }, "*");
 }

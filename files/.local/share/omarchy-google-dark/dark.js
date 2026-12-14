@@ -46,8 +46,17 @@ new MutationObserver(list => {
 
 // The whole page is scanned once per switch-on; while on, the observer sees each new element.
 let scanned = false;
+// Embedded Google frames (frame.js) ask whether this page is inverted; tell them, and again on a switch.
+const tellFrames = target => {
+  const msg = { ogDark: on() };
+  if (target) target.postMessage(msg, "*");
+  else for (let i = 0; i < frames.length; i++) frames[i].postMessage(msg, "*");
+};
+addEventListener("message", e => { if (e.data && e.data.ogAsk && e.source) tellFrames(e.source); });
 const apply = () => {
+  const was = on();
   document.documentElement.classList.toggle("og-dark", media.matches && lightPage());
+  if (on() !== was) tellFrames();
   if (!on()) scanned = false;
   else if (!scanned && document.body) { scanned = true; queue(document.body); }
 };
