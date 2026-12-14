@@ -37,12 +37,12 @@ hg.config({
   -- blur_strength 1.9 … 3.8 is a gaussian of ~13 … 26 px (3 passes of radius 12*strength/3); on
   -- the glass it measured as the Mac's 10 … 20 pt (the rim bends part of it back).
   blur_strength = at(1.9, 3.8),
-  refraction_strength = at(1.0, 0.3),
+  refraction_strength = at(1.0, 0.5),
   chromatic_aberration = at(0.4, 0.1),
-  -- Tint alphas: the cards' own 0.2 QML wash and the presets' brightness included, the backdrop
-  -- shows through as on the Mac (light: 68% … 32%). Dark has no Mac measure: denser, so white
-  -- text keeps reading over a bright wallpaper.
-  dark = { tint_color = 0x1c1c1e00 + alpha(0.20, 0.68) },
-  light = { tint_color = theme_bg(alpha(0.21, 0.63), 0xf5f5f700 + alpha(0.21, 0.63)) },
+  -- Tint alphas: wider than the Mac's measured 68% … 32% of the backdrop through the panels, as
+  -- the slider read too subtle next to the Mac (2026-12-14), most of all in dark over a dark
+  -- wallpaper. The cards' own 0.2 QML wash keeps 0 readable.
+  dark = { tint_color = 0x1c1c1e00 + alpha(0.0, 0.85) },
+  light = { tint_color = theme_bg(alpha(0.10, 0.72), 0xf5f5f700 + alpha(0.10, 0.72)) },
 })
 return theme_bg
