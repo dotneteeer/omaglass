@@ -1,0 +1,16 @@
+#!/bin/bash
+# macOS Liquid Glass look (System Settings → Appearance → Liquid Glass): clear or tinted.
+# Tinted gives the shell's glass (menus, panels, notifications, dock) a denser tint, for legibility.
+# ~/.config/hypr/liquidglass.lua reads the state; Hyprland reloads to apply it.
+#
+#   glass               print the current look
+#   glass clear|tinted  switch
+set -euo pipefail
+STATE=~/.local/state/omaglass/glass
+case ${1:-} in
+  "") cat "$STATE" 2>/dev/null || echo clear ;;
+  clear|tinted)
+    mkdir -p "${STATE%/*}" && echo "$1" > "$STATE"
+    hyprctl reload >/dev/null ;;
+  *) echo "glass: clear or tinted" >&2; exit 1 ;;
+esac

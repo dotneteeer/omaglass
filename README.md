@@ -24,7 +24,7 @@ keeps Omarchy's keys. `omaglass off` puts the stock look back.
 - **Spotlight-like search** in the Super+Space menu: menu items and files, with a preview.
 - **Notifications** as macOS banners.
 - **Now Playing** in the menu bar while music plays.
-- **Accent colors**, and **light/dark** switching at sunrise and sunset, wallpaper included.
+- **Accent colors**, **Liquid Glass** clear or tinted, and **light/dark** switching at sunrise and sunset, wallpaper included.
 - **SF Pro**, **MacTahoe** icons, the macOS cursor and sounds; apps MacTahoe lacks get a Mac-style tile.
 - **Themes** Omaglass and Omaglass Night; any other Omarchy theme works too.
 

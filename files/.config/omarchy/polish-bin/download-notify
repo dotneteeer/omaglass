@@ -11,7 +11,9 @@ inotifywait -m -q -e moved_from -e moved_to --format '%e|%f' "$dir" | while IFS=
   [[ $was == *.crdownload || $was == *.part ]] || continue
   [[ $name == .* || $name == *.crdownload || $name == *.part ]] && continue
   (
-    choice=$(notify-send -a "Downloads" -i folder-download -A "show=Show in Files" "Downloaded" "$name")
+    # A click on the notification opens the file, as on macOS; the button shows it in Files.
+    choice=$(notify-send -a "Downloads" -i folder-download -A "default=Open" -A "show=Show in Files" "Downloaded" "$name")
+    [[ $choice == default ]] && exec xdg-open "$dir/$name"
     [[ $choice == show ]] && gdbus call --session --dest org.freedesktop.FileManager1 \
       --object-path /org/freedesktop/FileManager1 --method org.freedesktop.FileManager1.ShowItems \
       "['file://$dir/$name']" "" >/dev/null

@@ -6,6 +6,7 @@
 #
 #   wallpaper-family theme          theme-set hook: show the previous theme's family in this theme
 #   wallpaper-family phase          auto-appearance (after writing the phase): dynamic family -> its frame
+#   wallpaper-family sync           point the light/dark partner theme at this family (before a theme switch)
 set -uo pipefail
 
 DYN=~/.local/share/omaglass/dynamic
@@ -42,6 +43,41 @@ file_in_theme() {  # family -> its file in the current theme (a dynamic one: the
   return 1
 }
 
+frame_for() {  # mode (light|dark) -> frame name for now
+  local p; p=$(cat "$PHASE_FILE" 2>/dev/null)
+  if [[ $1 == light ]]; then [[ $p == dawn ]] && echo dawn || echo day
+  else [[ $p == dusk ]] && echo dusk || echo night; fi
+}
+
+relink() {  # menu entries of dynamic families point at the frame for now, so a pick shows it at once
+  local d mode e fam f
+  for d in ~/.config/omarchy/backgrounds/*/; do
+    for e in "$d"*; do
+      [[ -L $e && $(readlink "$e") == "$DYN"/*/* ]] || continue
+      fam=$(family_of "$e") || continue
+      grep -qs '^mode *= *"light"' ~/.config/omarchy/themes/"$(basename "$d")"/colors.toml && mode=light || mode=dark
+      f=$(compgen -G "$DYN/$fam/$(frame_for $mode).*" | head -1) || continue
+      [[ $(readlink "$e") == "$f" ]] || ln -sfn "$f" "$e"
+    done
+  done
+}
+
+PARTNER_LIGHT=(omaglass firewatch tahoe-light catppuccin-latte tokyo-day)
+PARTNER_DARK=(omaglass-night firewatch-night tahoe catppuccin-mocha tokyo-night)
+sync_partner() {  # the partner theme remembers this family, so omarchy-theme-set shows it straight away
+  local i other fam f
+  for i in "${!PARTNER_LIGHT[@]}"; do
+    [[ $theme == "${PARTNER_LIGHT[$i]}" ]] && other=${PARTNER_DARK[$i]}
+    [[ $theme == "${PARTNER_DARK[$i]}" ]] && other=${PARTNER_LIGHT[$i]}
+  done
+  [[ -n ${other:-} ]] || return 0
+  fam=$(family_of "$LINK") || return 0
+  for f in ~/.config/omarchy/backgrounds/"$other"/"$fam".*; do
+    [[ -e $f ]] || continue
+    mkdir -p "$REMEMBERED"; readlink -f "$f" > "$REMEMBERED/$other"; return 0
+  done
+}
+
 show() {  # set $1 unless it is already on screen
   [[ $(readlink -f "$LINK") == "$(readlink -f "$1")" ]] || omarchy-theme-bg-set "$1"
 }
@@ -55,11 +91,15 @@ case ${1:-} in
     (( $(date +%s) - $(stat -c %Y "$REMEMBERED/$prev") < 120 )) || exit 0
     fam=$(family_of "$(cat "$REMEMBERED/$prev")") || exit 0
     target=$(file_in_theme "$fam") && show "$target"
+    sync_partner
     ;;
   phase)
+    relink
+    sync_partner
     fam=$(family_of "$LINK") || exit 0
     [[ -d $DYN/$fam ]] || exit 0
     target=$(compgen -G "$DYN/$fam/$(phase).*" | head -1) && show "$target"
     ;;
+  sync) sync_partner ;;
   *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

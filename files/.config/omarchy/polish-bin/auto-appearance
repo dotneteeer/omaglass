@@ -108,7 +108,8 @@ rise, sset = sun_times(loc["latitude"], loc["longitude"], now)
 period = "day" if rise <= now < sset else "night"
 # Dynamic wallpaper frames: dawn around sunrise, dusk around sunset.
 HOUR = 3600
-edges = [(rise - HOUR / 2, "dawn"), (rise + 1.5 * HOUR, "day"), (sset - 1.5 * HOUR, "dusk"), (sset + HOUR / 2, "night")]
+# Kept short: some sets' dawn/dusk frames are still starry (Matterhorn), and a 2-hour dawn read as night.
+edges = [(rise - HOUR, "dawn"), (rise + HOUR / 2, "day"), (sset - HOUR / 2, "dusk"), (sset + HOUR, "night")]
 phase = next((p for t, p in reversed(edges) if now >= t), "night")
 
 if "--print" in sys.argv:
@@ -118,7 +119,7 @@ if "--print" in sys.argv:
 # Arm a one-shot timer for the exact next flip; the 5-minute timer stays as a fallback.
 # The unit name carries the time, so re-arming the same flip is a no-op.
 tomorrow = sun_times(loc["latitude"], loc["longitude"], now + 86400)
-nxt = min(t for t in (rise, sset, *tomorrow, *(t for t, _ in edges), tomorrow[0] - HOUR / 2) if t > now) + 1
+nxt = min(t for t in (rise, sset, *tomorrow, *(t for t, _ in edges), tomorrow[0] - HOUR) if t > now) + 1
 subprocess.run(["systemd-run", "--user", "--quiet", f"--unit=auto-appearance-at-{int(nxt)}",
                 "--on-calendar=" + time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(nxt)),
                 "--timer-property=AccuracySec=1s",
@@ -142,5 +143,7 @@ for light, dark in PAIRS.items():
     if theme in (light, dark):
         want = light if period == "day" else dark
         if theme != want:
+            # The partner theme gets this wallpaper family first: else theme-set shows its own last one for a moment.
+            subprocess.run([os.path.expanduser("~/.config/omarchy/polish-bin/wallpaper-family"), "sync"])
             set_theme_keep_screensaver_black(want)
         break

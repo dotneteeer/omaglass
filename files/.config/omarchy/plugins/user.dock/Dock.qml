@@ -132,7 +132,18 @@ Item {
     // open lands there, out of the dock's own count, and the launch bounced for its full 10 s.
     var counts = {}
     for (var w = 0; w < windows.length; w++) counts[windows[w].key] = (counts[windows[w].key] || 0) + 1
-    var ordered = DockModel.orderItems(DockModel.buildItems(pinned, windows), root.order)
+    var built = DockModel.buildItems(pinned, windows)
+    // user: macOS's recent apps: apps quit lately stay after the open ones, up to recentMax.
+    var shown = {}
+    for (var b = 0; b < built.length; b++) shown[built[b].key] = true
+    for (var r = 0, added = 0; r < root.recent.length && added < root.recentMax; r++) {
+      var rkey = root.recent[r]
+      if (shown[rkey] || !DesktopEntries.byId(rkey)) continue
+      built.push({ key: rkey, pinned: false, recent: true, windows: [] })
+      shown[rkey] = true
+      added++
+    }
+    var ordered = DockModel.orderItems(built, root.order)
     for (var k = 0; k < ordered.length; k++) ordered[k].allWindows = counts[ordered[k].key] || 0
     return ordered
   }
@@ -154,7 +165,38 @@ Item {
 
   ListModel { id: itemModel }
 
-  onItemsChanged: syncItemModel()
+  onItemsChanged: { Qt.callLater(root.noteRecent); syncItemModel() }
+
+  // user: recently quit apps that are not pinned (newest first), kept across restarts.
+  readonly property int recentMax: dockConfig.recentApps !== undefined ? Number(dockConfig.recentApps) : 3
+  property var recent: []
+  property var lastOpen: ({})
+  FileView {
+    id: recentFile
+    path: Quickshell.env("HOME") + "/.local/state/omaglass/dock-recent.json"
+    printErrors: false
+    onLoaded: { try { root.recent = JSON.parse(text()) } catch (e) {} }
+  }
+  function noteRecent() {
+    var open = {}
+    for (var i = 0; i < root.items.length; i++) {
+      var item = root.items[i]
+      if (!item.pinned && item.windows.length > 0) open[item.key] = true
+    }
+    var next = root.recent.filter(function(key) { return !open[key] && !root.isPinned(key) })
+    for (var key in root.lastOpen) {
+      if (!open[key] && !root.isPinned(key)) next = [key].concat(next.filter(function(k) { return k !== key }))
+    }
+    root.lastOpen = open
+    next = next.slice(0, Math.max(root.recentMax, 0) + 5)
+    if (JSON.stringify(next) === JSON.stringify(root.recent)) return
+    root.recent = next
+    recentFile.setText(JSON.stringify(next))
+  }
+  function forgetRecent(key) {
+    root.recent = root.recent.filter(function(k) { return k !== key })
+    recentFile.setText(JSON.stringify(root.recent))
+  }
 
   function shownKeys() {
     return root.items.map(function(item) { return item.key })
@@ -262,6 +304,8 @@ Item {
 
   function launchEntry(entry) {
     if (entry && root.appLibrary) root.appLibrary.launch(entry.id, entry.name)
+    // user: with the scratchpad open, an app already running elsewhere comes into it too.
+    if (entry) Quickshell.execDetached([Quickshell.env("HOME") + "/.config/omarchy/polish-bin/launch-to-special", entry.id])
   }
 
   function activate(item) {

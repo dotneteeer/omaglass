@@ -6,6 +6,7 @@
 #   omaglass status
 #   omaglass update        git pull, then install.sh with the options of the last install
 #   omaglass accent [color|list]   macOS accent color (also Super+Space → Appearance → Accent Color)
+#   omaglass glass [clear|tinted]  Liquid Glass look (also Super+Space → Appearance → Liquid Glass)
 #   omaglass osd [bottom|top-right]   where volume/brightness pop up (default bottom; top-right as macOS)
 #   omaglass now-playing [on|off]     the Now Playing icon in the menu bar (while music plays, and a minute after a pause)
 #
@@ -203,6 +204,7 @@ case ${1:-status} in
   status) cmd_status ;;
   update) cmd_update ;;
   accent) shift; exec ~/.config/omarchy/polish-bin/accent "$@" ;;
+  glass) shift; exec ~/.config/omarchy/polish-bin/glass "$@" ;;
   osd) shift; cmd_osd "$@" ;;
   now-playing) shift; cmd_now_playing "$@" ;;
   *) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;

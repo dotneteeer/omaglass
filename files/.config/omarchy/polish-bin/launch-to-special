@@ -1,0 +1,25 @@
+#!/bin/bash
+# Run after the Super+Space menu or the apps grid launches <desktop-id>. With a scratchpad (or other
+# special workspace) open, a new window lands in it, but an app that is already running (Files, a
+# single-window app) only raises its window on its own workspace, out of sight. Bring that one here.
+set -uo pipefail
+id=${1%.desktop}
+special=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .specialWorkspace.name // ""')
+[[ -n $special ]] || exit 0
+
+file=$(for d in ~/.local/share/applications /usr/local/share/applications /usr/share/applications; do
+  [[ -f $d/$id.desktop ]] && echo "$d/$id.desktop" && break; done)
+wmclass=$([[ -n $file ]] && sed -n 's/^StartupWMClass=//p' "$file" | head -1)
+classes=$(printf '%s\n' "$id" "${id##*.}" "$wmclass" | tr 'A-Z' 'a-z' | grep -v '^$' | jq -R . | jq -sc .)
+app_windows() {  # this app's windows, most recently focused first: address<TAB>workspace
+  hyprctl clients -j | jq -r --argjson c "$classes" \
+    'map(select((.class | ascii_downcase) as $k | $c | index($k))) | sort_by(.focusHistoryID)[] | "\(.address)\t\(.workspace.name)"'
+}
+for _ in $(seq 12); do  # a new window has up to 3 s to land in the special workspace
+  app_windows | grep -q "	$special$" && exit 0
+  sleep 0.25
+done
+addr=$(app_windows | grep -v "	special:" | head -1 | cut -f1)
+[[ -n $addr ]] || exit 0
+hyprctl dispatch "hl.dsp.window.move({ workspace = \"$special\", follow = true, window = \"address:$addr\" })" >/dev/null
+hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null

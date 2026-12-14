@@ -3691,6 +3691,7 @@ Panel {
 
         HelpTag {
           visible: spendDays.hoveredDay >= 0
+          pointer: dayHover.point.position
           text: root.spendDayText(section.spend, section.provider ? section.provider.recentDays : [], spendDays.hoveredDay)
         }
 
@@ -3953,6 +3954,7 @@ Panel {
 
     HelpTag {
       visible: compactHover.hovered && !!compact.window
+      pointer: compactHover.point.position
       text: {
         var lines = []
         if (compact.window) {

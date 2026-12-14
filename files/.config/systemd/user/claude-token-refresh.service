@@ -4,5 +4,6 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c 'claude auth status >/dev/null'
+# 'claude auth status' stopped refreshing in 2.1.x; /cost is a local command (no model call) that does.
+ExecStart=/bin/sh -c 'cd /tmp && claude -p /cost --no-session-persistence </dev/null >/dev/null'
 Nice=19

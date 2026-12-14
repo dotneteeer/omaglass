@@ -1018,8 +1018,11 @@ PanelWindow {
       width: window.vertical ? length : 1
       height: window.vertical ? 1 : length
       color: Util.alpha(Commons.Color.foreground, 0.3)
-      x: window.vertical ? window.leftInset + window.iconInset + (window.iconSize - length) / 2 : 0
-      y: window.vertical ? 0 : window.topInset + window.iconInset + (window.iconSize - length) / 2
+      // Rides the gap between the magnified icons on either side, above both.
+      readonly property real along: appSlot.displayedShift + window.magnifyShift(appSlot.index + 1) - (window.magnifyScale(appSlot.index + 1) - 1) * window.slotSize / 2
+      z: 2
+      x: window.vertical ? window.leftInset + window.iconInset + (window.iconSize - length) / 2 : along
+      y: window.vertical ? along : window.topInset + window.iconInset + (window.iconSize - length) / 2
     }
 
   }
@@ -1160,6 +1163,15 @@ PanelWindow {
         text: menu.item && menu.item.pinned ? Commons.I18n.t("dock.removeFromDock") : Commons.I18n.t("dock.keepInDock")
         onTriggered: {
           window.dock.setPinned(menu.item.key, !menu.item.pinned)
+          window.closeMenu()
+        }
+      }
+
+      PopupMenuRow {
+        visible: !!menu.item && !!menu.item.recent
+        text: Commons.I18n.t("dock.removeFromDock")
+        onTriggered: {
+          window.dock.forgetRecent(menu.item.key)
           window.closeMenu()
         }
       }

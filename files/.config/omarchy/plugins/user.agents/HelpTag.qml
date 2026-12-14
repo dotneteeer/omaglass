@@ -21,10 +21,24 @@ PanelToolTip {
   // Room kept from the card item's edge, which also holds its shadow margin.
   readonly property real inset: Style.space(12)
 
+  // For a wide control (a limit row): set to the pointer in the parent, and the tag
+  // shows under the cursor where it came to rest, as macOS help tags do, not mid-row.
+  property point pointer: Qt.point(NaN, NaN)
+  property point restAt: Qt.point(NaN, NaN)
+  onVisibleChanged: if (visible) restAt = pointer
+  readonly property bool atPointer: !isNaN(restAt.x)
+
   // Below the control, or above it when below would leave the card.
   y: {
     var p = parent
     if (!p) return 0
+    if (atPointer) {
+      var cc = card()
+      var below = restAt.y + 20
+      if (!cc || cc === p) return below
+      var pat = p.mapToItem(cc, 0, 0)
+      return pat.y + below + height <= cc.height - inset ? below : restAt.y - height - 6
+    }
     var c = card()
     if (!c || c === p) return p.height + 4
     var at = p.mapToItem(c, 0, 0)
@@ -33,7 +47,7 @@ PanelToolTip {
   x: {
     var p = parent
     if (!p) return 0
-    var centered = (p.width - width) / 2
+    var centered = atPointer ? restAt.x - 4 : (p.width - width) / 2
     var c = card()
     if (!c || c === p) return centered
     var at = p.mapToItem(c, 0, 0)

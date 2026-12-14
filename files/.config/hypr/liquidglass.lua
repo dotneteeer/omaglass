@@ -36,6 +36,15 @@ local function theme_bg(alpha, fallback)
   return hex and (tonumber(hex, 16) * 256 + alpha) or fallback
 end
 
+-- Liquid Glass look, as macOS's Appearance setting (polish-bin/glass): "clear" (default) or
+-- "tinted", a denser tint over what is behind. tint(clear_alpha, tinted_alpha) picks one.
+local tinted = false
+do
+  local g = io.open(os.getenv("HOME") .. "/.local/state/omaglass/glass")
+  if g then tinted = g:read("l") == "tinted"; g:close() end
+end
+local function tint(clear, dense) return tinted and dense or clear end
+
 hg.config({
   -- Windows stay as they are; glass only on the shell layers listed below.
   enabled = false,
@@ -50,7 +59,7 @@ hg.config({
 hg.preset("liquid", {
   inherits = "pomme",
   -- 1.2 / 2 left text and window chrome under a card legible (app grid over windows).
-  blur_strength = 2.5,
+  blur_strength = tint(2.5, 4),
   blur_iterations = 3,
   edge_thickness_px = 22,
   edge_height = 40,
@@ -63,11 +72,11 @@ hg.preset("liquid", {
   bevel_size = 4,
   bevel_tint = 0.3,
   bevel_shadow = 0.25,
-  dark = { tint_color = 0x1c1c1e8c, brightness = 0.9, saturation = 1.15, vibrancy = 0.2 },
+  dark = { tint_color = 0x1c1c1e00 + tint(0x8c, 0xd9), brightness = 0.9, saturation = 1.15, vibrancy = 0.2 },
   -- tints ~55%: at 20% light text sat on white windows unreadable (polish-33).
   -- Light: the theme's own background at 70% instead of a neutral grey at 55%, so a card
   -- over a light window reads as the theme's paper, not as a grey film.
-  light = { tint_color = theme_bg(0xb3, 0xf5f5f7b3), brightness = 1.08, saturation = 1.2, vibrancy = 0.15 },
+  light = { tint_color = theme_bg(tint(0xb3, 0xe8), 0xf5f5f7b3), brightness = 1.08, saturation = 1.2, vibrancy = 0.15 },
 })
 -- The thin bar: no lens rim (it would just bend the bar's own edge), only light glass.
 hg.preset("liquid_bar", { inherits = "liquid", edge_height = 0, edge_thickness_px = 6, refraction_strength = 0.3 })
@@ -92,8 +101,8 @@ hg.layer("omarchy-keyboard-panel", card)
 -- A see-through tint, as the macOS dock: more of the wallpaper shows than through a menu card.
 hg.preset("liquid_dock", {
   inherits = "liquid",
-  dark = { tint_color = 0x1c1c1e59, brightness = 0.95, saturation = 1.2, vibrancy = 0.2 },
-  light = { tint_color = theme_bg(0x66, 0xf5f5f766), brightness = 1.05, saturation = 1.25, vibrancy = 0.15 },
+  dark = { tint_color = 0x1c1c1e00 + tint(0x59, 0xb3), brightness = 0.95, saturation = 1.2, vibrancy = 0.2 },
+  light = { tint_color = theme_bg(tint(0x66, 0xcc), 0xf5f5f766), brightness = 1.05, saturation = 1.25, vibrancy = 0.15 },
 })
 hg.layer("omarchy-dock", { preset = "liquid_dock", mask_mode = "contour", mask_threshold = 0.12, mask_feather = 0.04 })
 -- Omarchy 4.5 popups that sit over windows: give them the same card glass, otherwise their

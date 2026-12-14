@@ -1111,6 +1111,8 @@ Item {
       isOpen = false
       filterText = ""
       if (root.appLibrary) root.appLibrary.launch(appId, label)
+      // user: with the scratchpad open, an app already running elsewhere comes into it too.
+      Quickshell.execDetached([Quickshell.env("HOME") + "/.config/omarchy/polish-bin/launch-to-special", appId])
     } else if (row.kind === "file") {
       var filePath = row.target
       applySerial = requestSerial
