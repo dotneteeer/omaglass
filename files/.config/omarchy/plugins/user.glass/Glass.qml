@@ -14,7 +14,7 @@ Item {
   property var shell: null
   property var manifest: null
   property bool opened: false
-  property int level: 0
+  property int level: 50
   readonly property string glassBin: Quickshell.env("HOME") + "/.config/omarchy/polish-bin/glass"
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
@@ -44,7 +44,7 @@ Item {
     printErrors: false
     onLoaded: {
       var t = text().trim()
-      root.level = t === "tinted" ? 100 : (parseInt(t) || 0)
+      root.level = t === "tinted" ? 100 : (isNaN(parseInt(t)) ? 50 : parseInt(t))
     }
   }
 
@@ -119,6 +119,7 @@ Item {
           maximum: 100
           step: 1
           integer: true
+          tickCount: 3
           value: root.level
           onMoved: function(v) { root.setLevel(v) }
           onReleased: function(v) { root.setLevel(v) }

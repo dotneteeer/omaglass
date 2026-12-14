@@ -1,7 +1,8 @@
 #!/bin/bash
 # macOS Liquid Glass level (Golden Gate: System Settings → Appearance → Liquid Glass slider),
-# 0 = clear … 100 = tinted: a denser tint on the shell's glass (menus, panels, notifications, dock).
-# Applied live by re-running ~/.config/hypr/liquidglass-level.lua (presets only) in Hyprland.
+# 0 = clear … 100 = tinted, 50 by default: denser, blurrier glass with a flatter rim on the shell's
+# menus, panels and notifications; the dock only blurs more (as on the Mac).
+# Applied live by re-running ~/.config/hypr/liquidglass-level.lua (global hyprglass values, which apply at once) in Hyprland.
 #
 #   glass               print the level (0-100)
 #   glass <0-100>       set it; clear = 0, tinted = 100
@@ -9,8 +10,8 @@
 set -euo pipefail
 STATE=~/.local/state/omaglass/glass
 case ${1:-} in
-  "") v=$(cat "$STATE" 2>/dev/null || echo 0)
-      case $v in tinted) echo 100 ;; clear|"") echo 0 ;; *) echo "$v" ;; esac ;;
+  "") v=$(cat "$STATE" 2>/dev/null || echo 50)
+      case $v in tinted) echo 100 ;; clear|"") echo 50 ;; *) echo "$v" ;; esac ;;
   clear) exec "$0" 0 ;;
   tinted) exec "$0" 100 ;;
   panel) exec omarchy-shell shell toggle user.glass '{}' ;;

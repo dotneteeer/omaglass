@@ -32,8 +32,50 @@ hg.config({
   layers = { enabled = true, live_resample_fps = 0 },
 })
 
--- Presets (liquid, liquid_bar, liquid_dock) and the Liquid Glass level: liquidglass-level.lua.
-dofile(os.getenv("HOME") .. "/.config/hypr/liquidglass-level.lua")
+-- The Liquid Glass level (blur, rim, tint as global values, live): liquidglass-level.lua.
+local theme_bg = dofile(os.getenv("HOME") .. "/.config/hypr/liquidglass-level.lua")
+
+-- Apple-like: a lens rim that bends what is behind it, a soft wide bevel (a strong 1.5px bevel
+-- read as a white outline over dark wallpaper; polish-23). No inherits: every key a preset sets
+-- wins over hg.config, so blur_strength, refraction_strength, chromatic_aberration and
+-- tint_color stay unset here and follow the level. The rest is pomme's with our changes.
+hg.preset("liquid", {
+  blur_iterations = 3,
+  edge_thickness = 0.024,
+  edge_thickness_px = 22,
+  edge_height = 40,
+  refraction_flow = 1.0,
+  refraction_spread = 1.0,
+  lens_distortion = 0.0,
+  glass_opacity = 1.0,
+  fresnel_strength = 0.35,
+  fresnel_reflection = 0.25,
+  fresnel_tint = 0.0,
+  fresnel_color = 0xffffff00,
+  specular_strength = 0.3,
+  specular_angle = 0.0,
+  bevel_strength = 0.3,
+  bevel_size = 4,
+  bevel_tint = 0.3,
+  bevel_angle = 315,
+  bevel_shadow = 0.25,
+  dark = { brightness = 0.9, contrast = 0.9, saturation = 1.15, vibrancy = 0.2, vibrancy_darkness = 0, adaptive_dim = 0, adaptive_boost = 0 },
+  light = { brightness = 1.08, contrast = 1.0, saturation = 1.2, vibrancy = 0.15, vibrancy_darkness = 0, adaptive_dim = 0, adaptive_boost = 0 },
+})
+-- The thin bar: no lens rim (it would just bend the bar's own edge), only light glass. The
+-- macOS menu bar ignores the slider: fixed values.
+hg.preset("liquid_bar", {
+  inherits = "liquid", edge_height = 0, edge_thickness_px = 6, refraction_strength = 0.3,
+  blur_strength = 2.5, chromatic_aberration = 0.4,
+  dark = { tint_color = 0x1c1c1e8c }, light = { tint_color = theme_bg(0xb3, 0xf5f5f7b3) },
+})
+-- The dock's shelf (and its name tips and menus), as the macOS dock: a see-through tint that the
+-- slider leaves as it is (on the Mac only its blur and rim change), more wallpaper than a card.
+hg.preset("liquid_dock", {
+  inherits = "liquid",
+  dark = { tint_color = 0x1c1c1e59, brightness = 0.95, saturation = 1.2, vibrancy = 0.2 },
+  light = { tint_color = theme_bg(0x66, 0xf5f5f766), brightness = 1.05, saturation = 1.25, vibrancy = 0.15 },
+})
 
 -- Cards in full-screen layers: contour gives every card its own rim. Threshold sits above the
 -- cards' QML shadows (glass-tokens hook keeps them faint) and below the glass fill.
