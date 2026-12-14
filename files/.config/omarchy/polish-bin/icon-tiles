@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tahoe squircle tiles for app icons MacTahoe doesn't draw, as macOS 26 does with legacy icons.
+# Mac squircle tiles for app icons MacTahoe doesn't draw, as macOS (Golden Gate) does with legacy icons.
 #
 # For every app in the launcher whose Icon= name has no MacTahoe icon and no hand-made tile
 # (polish-tiles, polish-tiles-personal), draws ~/.local/share/icons/omaglass-auto/<name>.png:

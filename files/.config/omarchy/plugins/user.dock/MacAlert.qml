@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// user: a macOS alert (Tahoe): app icon, bold centred title, two capsule buttons with the
+// user: a macOS alert (Golden Gate): app icon, bold centred title, two capsule buttons with the
 // destructive one red. Same API as Ui/ConfirmDialog (opened, message, selectedIndex,
 // handleKey, canceled/confirmed), so the apps grid and the menu swap it in place.
 Item {

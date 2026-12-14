@@ -1,5 +1,5 @@
 [Unit]
-Description=Omaglass: Tahoe tiles for app icons MacTahoe lacks
+Description=Omaglass: Mac tiles for app icons MacTahoe lacks
 
 [Service]
 Type=oneshot

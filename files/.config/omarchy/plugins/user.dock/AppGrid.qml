@@ -431,7 +431,7 @@ Item {
               opacity: rowIn * Math.max(0, root.closeFade * 2 - 1)
               transform: Translate { y: (1 - cell.rowIn) * Style.space(14) }
 
-              // user.dock: as Tahoe's Apps view, the selection is a soft rounded tile behind the
+              // user.dock: as Golden Gate's Apps view, the selection is a soft rounded tile behind the
               // icon and its name (stock put an accent pill behind the name only).
               Rectangle {
                 anchors.fill: parent

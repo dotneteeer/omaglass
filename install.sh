@@ -208,7 +208,7 @@ fi
 fc-cache -f >/dev/null
 
 # ---------------------------------------------------------------- icons
-# Tahoe tiles for apps MacTahoe lacks, linked into every MacTahoe accent variant
+# Mac tiles for apps MacTahoe lacks, linked into every MacTahoe accent variant
 # (omaglass-icon-tiles.path redraws them when apps are installed).
 step "App icons"
 ~/.config/omarchy/polish-bin/icon-tiles || warn "icon tiles failed: apps without a MacTahoe icon keep their own"
