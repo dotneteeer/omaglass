@@ -27,6 +27,16 @@ require("default.hypr.toggles")
 
 -- Personal Hyprland configuration below.
 
+-- Opaque windows: the toggle's rule matches a tag that Omarchy adds by class in the same pass, so
+-- a newly opened window kept 0.985/0.96 until the next reload (Hyprland 0.57). Match the classes too.
+do
+  local f = io.open(os.getenv("HOME") .. "/.local/state/omarchy/toggles/hypr/window-opaque.lua")
+  if f then
+    f:close()
+    o.window("(omawrite|1[pP]assword|com\\.onepassword\\.OnePassword|org\\.gnome\\.Nautilus|folio|(org\\.localsend\\.)?localsend(_app)?)", { opacity = "1 1" })
+  end
+end
+
 hl.config({ misc = { size_limits_tiled = true } })
 
 -- Bar popups hold a focus grab: the screensaver opens unfocused and not
@@ -45,7 +55,7 @@ end)
 -- Light themes: Glassy's stock blur (size 4, passes 2, brightness 0.75) is tuned for dark
 -- themes. Over a light theme it greyed the lower half of every window (dark wallpaper
 -- showing through at 0.75 brightness) and left the wallpaper's shapes readable. Wider,
--- brighter blur and denser Files; the terminal's alpha is raised by the theme-set hook
+-- brighter blur; the terminal's alpha is raised by the theme-set hook
 -- light-density.sh. Dark themes keep the stock values. Runs after default.hypr.toggles,
 -- which loads window-glassy.lua.
 do
@@ -64,7 +74,6 @@ do
     -- (12% over 15px on a light window). 28px stays inside the gap and still tells the
     -- focused window from the rest.
     hl.config({ decoration = { shadow = { range = 28, offset = { 0, 10 } } } })
-    o.window("(org\\.gnome\\.Nautilus|folio)", { opacity = "0.92 0.92" })
   end
 end
 
